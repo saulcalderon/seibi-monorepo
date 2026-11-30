@@ -757,7 +757,14 @@
       "contact": "Escríbenos",
       "mailFailed": "No pudimos abrir tu correo. Escríbenos a {{email}}."
     },
-    "version": "Seibi · {{version}}"
+    "version": "Seibi · {{version}}",
+    "sentryTest": {
+      "title": "Pruebas",
+      "action": "Enviar un error de prueba",
+      "sent": "Error de prueba enviado.",
+      "crash": "Forzar un cierre por error",
+      "crashHint": "La app se cerrará. Ábrela de nuevo para enviar el informe."
+    }
   },
   "theme": {
     "label": "Tema",
