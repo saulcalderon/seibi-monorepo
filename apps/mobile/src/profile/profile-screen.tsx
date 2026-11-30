@@ -9,7 +9,7 @@ import { deleteAccount, signOut, useAuth } from '@/auth/session';
 import { useProfile } from '@/data/profile/queries';
 import { levelTitle } from '@/lib/knowledge';
 import { CONTACT_EMAIL, openLegal, type LegalDocument } from '@/lib/legal';
-import { sendSentryTestError, SENTRY_ENVIRONMENT } from '@/lib/sentry';
+import { sendSentryTestError, SENTRY_TESTS_AVAILABLE, throwSentryTestCrash } from '@/lib/sentry';
 import { identityFromUser, initials } from '@/shell/identity';
 import { TabScroll } from '@/shell/tab-scroll';
 import { setThemePreference, THEME_PREFERENCES, useThemePreference } from '@/theme/preference';
@@ -30,7 +30,7 @@ const DEV = process.env.EXPO_PUBLIC_APP_VARIANT === 'development';
  * who is signed in; «Tú» (name, Knowledge level, location), each opening its
  * own sheet; «Preferencias» (notifications, «Tema»); «Legal y ayuda»;
  * sign-out and account deletion. In Seibi Dev it also links to the
- * development screens; in a preview build it can send Sentry a test error.
+ * development screens; in a preview build, Sentry's test errors.
  */
 export function ProfileScreen() {
   return (
@@ -41,7 +41,7 @@ export function ProfileScreen() {
       <LegalAndHelp />
       <Account />
       {DEV ? <DevSection /> : null}
-      {SENTRY_ENVIRONMENT === 'preview' ? <SentryTest /> : null}
+      {SENTRY_TESTS_AVAILABLE ? <SentryTest /> : null}
     </TabScroll>
   );
 }
@@ -247,10 +247,7 @@ function DevSection() {
   );
 }
 
-/**
- * Preview builds that report to Sentry only (never Seibi Dev or the store
- * app): sends a test error, to prove it arrives with a readable stack trace.
- */
+/** «Pruebas» (SENTRY_TESTS_AVAILABLE): a handled test error, and a crash that closes the app. */
 function SentryTest() {
   const { t } = useTranslation();
   function send() {
@@ -262,6 +259,14 @@ function SentryTest() {
       <SectionHeader title={t('profile.sentryTest.title')} />
       <Card style={styles.list}>
         <ListRow testID="send-sentry-test-error" title={t('profile.sentryTest.action')} onPress={send} chevron={false} />
+        <RowDivider />
+        <ListRow
+          testID="throw-sentry-test-crash"
+          title={t('profile.sentryTest.crash')}
+          subtitle={t('profile.sentryTest.crashHint')}
+          onPress={throwSentryTestCrash}
+          chevron={false}
+        />
       </Card>
     </View>
   );

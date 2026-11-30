@@ -696,7 +696,9 @@
     "sentryTest": {
       "title": "Pruebas",
       "action": "Enviar un error de prueba",
-      "sent": "Error de prueba enviado."
+      "sent": "Error de prueba enviado.",
+      "crash": "Forzar un cierre por error",
+      "crashHint": "La app se cerrará. Ábrela de nuevo para enviar el informe."
     }
   },
   "theme": {

@@ -101,7 +101,7 @@ const withSentryBuild: ConfigPlugin = (config) =>
     // same variables at upload time.
     organization: process.env.SENTRY_ORG,
     project: process.env.SENTRY_PROJECT,
-    url: process.env.SENTRY_URL || 'https://sentry.io/',
+    url: 'https://sentry.io/',
     disableAutoUpload: !process.env.SENTRY_AUTH_TOKEN,
   });
 

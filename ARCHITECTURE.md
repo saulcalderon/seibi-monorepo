@@ -253,7 +253,8 @@ The migration's order, scope and tickets are in
   `preview` and `production` build the same variant: channel `preview` →
   environment `preview`, `production` → `production`; Seibi Dev, a Metro
   bundle, a build without `EXPO_PUBLIC_SENTRY_DSN` and a build with no
-  channel report nothing. Release and dist are the SDK's (bundle id,
+  channel (a local Release build, or expo-updates failing to start)
+  report nothing. Release and dist are the SDK's (bundle id,
   version, build number), and the SDK adds the update id and channel to
   each event.
   - **Source maps** match their bundle by debug ID: `metro.config.js`
@@ -262,8 +263,9 @@ The migration's order, scope and tickets are in
     and Gradle steps the Sentry plugin adds (`withSentryBuild` in
     `app.config.ts`); an EAS Update uploads them with `pnpm
     sentry:sourcemaps` (`sentry-expo-upload-sourcemaps dist`), which
-    `pnpm update:*` runs when `SENTRY_AUTH_TOKEN` is in the shell. Debug
-    builds never upload.
+    `pnpm update:*` runs when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and
+    `SENTRY_PROJECT` are in the shell (with only some, it stops before
+    publishing). Debug builds never upload.
   - **No token, no upload:** without `SENTRY_AUTH_TOKEN` the plugin turns
     the upload off, so a build with no Sentry setup still succeeds. The
     plugin is applied in code, not listed in `plugins`, so its options stay
@@ -273,8 +275,10 @@ The migration's order, scope and tickets are in
   - **Settings:** `EXPO_PUBLIC_SENTRY_DSN` (public, in the bundle) in the
     `preview` and `production` EAS environments; `SENTRY_ORG` and
     `SENTRY_PROJECT` (plain) and `SENTRY_AUTH_TOKEN` (secret) for the
-    upload. A preview build's Perfil has «Pruebas → Enviar un error de
-    prueba», which sends one handled error; no other build shows it.
+    upload, to sentry.io. A preview build's Perfil has «Pruebas»
+    (`SENTRY_TESTS_AVAILABLE`): «Enviar un error de prueba» sends one
+    handled error, «Forzar un cierre por error» throws an uncaught one
+    (the app closes and reports it); no other build shows it.
 - **Splash and fonts:** the native splash (`expo-splash-screen` in
   `app.config.ts`, SEI-56) is the logo mark on the phone's screen
   background: `#F2F4F7` with dark ticks (`splash-icon.png`), or in dark
