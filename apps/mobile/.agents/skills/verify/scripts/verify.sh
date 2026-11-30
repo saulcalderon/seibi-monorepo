@@ -403,7 +403,12 @@ seed_photos() {
       if [[ -n "$SIMSLIM" ]] && "$SIMSLIM" verify "$device" >/dev/null 2>&1; then
         "$SIMSLIM" enable "$device" photos >&2 || log "WARN: simslim could not turn the photo library back on"
       fi
-      xcrun simctl addmedia "$device" "$file" || die "simctl addmedia $file failed"
+      # CoreSimulator can't read a checkout under a TCC-protected folder
+      # (~/Desktop, ~/Documents): addmedia then hangs instead of failing.
+      # Hand it a copy in this run's state dir.
+      mkdir -p "$STATE_DIR/media"
+      cp "$file" "$STATE_DIR/media/" || die "could not stage $photo in $STATE_DIR/media"
+      xcrun simctl addmedia "$device" "$STATE_DIR/media/$(basename "$file")" || die "simctl addmedia $file failed"
     else
       "$ADB" -s "$device" push "$file" "/sdcard/Pictures/$(basename "$file")" >/dev/null || die "adb push $file failed"
       "$ADB" -s "$device" shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
