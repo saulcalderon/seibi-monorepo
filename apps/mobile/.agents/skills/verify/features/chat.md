@@ -92,6 +92,20 @@ spends one).
   sees them.
 - The question is typed without accents: Maestro's `inputText` is
   unreliable with them on iOS.
+- On iOS `inputText` types as a hardware keyboard: the on-screen keyboard
+  goes down while the field keeps focus, and the next touch brings it back
+  before it lands, so a tap aimed at «Enviar» hits a key and nothing is
+  sent. The flow brings the keyboard back with a short drag on the thread
+  (or a tap on the field when the drag put it away) and checks a key is
+  showing before it sends. Never put the keyboard away with
+  `hideKeyboard`: on iOS it taps the middle of the screen, which sends a
+  starter on an empty thread; the flow drags instead
+  (`service-hide-keyboard.yaml`).
+- With the keyboard up, `KeyboardStickyView` lifts the field by the
+  keyboard's height less `lift`, the field's resting height. `lift` uses
+  the window's bottom inset (Unistyles' `rt.insets`), the same one as the
+  [+]: inside NativeTabs, `useSafeAreaInsets()` on iOS already counts the
+  tab bar, which left the field 49 pt behind the keyboard.
 - The newest question's spoken label starts with «Tú:», so the flow
   matches the words inside the copied text rather than the whole of it.
 - Where the field rests differs by platform: on iOS the screen runs under

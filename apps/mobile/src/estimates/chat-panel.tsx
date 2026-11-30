@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Pressable, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, { cubicBezier, FadeInDown, interpolate, LayoutAnimationConfig, useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import type { ChatMessage } from '@/data/chat/messages';
@@ -48,7 +47,7 @@ function announce(message: string) {
  */
 export function ChatPanel({ vehicle, header }: { vehicle: VehicleView; header: ReactNode }) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
+  const { rt } = useUnistyles();
   const reduced = useReducedMotion();
   const chat = useChat();
   const send = useSendChat();
@@ -66,7 +65,9 @@ export function ChatPanel({ vehicle, header }: { vehicle: VehicleView; header: R
   // Where the field rests: level with the [+], whose bottom is measured from the window. On iOS the
   // screen runs under the tab bar, so the field keeps clear of it; on Android the screen ends at the bar.
   // With the keyboard up the field sits a small gap above it; this is how much nearer it comes than the keyboard's height.
-  const lift = actionsButtonBottom(insets.bottom) - space[2];
+  // The window's inset, as the [+] and the dock use: inside NativeTabs, useSafeAreaInsets() already counts the
+  // tab bar on iOS, which counted it twice and left the field behind the keyboard.
+  const lift = actionsButtonBottom(rt.insets.bottom) - space[2];
 
   // A new message or the typing line brings the end of the thread into view once it is laid out.
   // Armed before the layout's size change can fire.

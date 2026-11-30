@@ -47,9 +47,38 @@ name: Chat de Seibi answers one question about the Vehicle
 - tapOn:
     id: chat-input
 - inputText: Cada cuanto cambio el aceite de mi carro?
+# On iOS Maestro types as a hardware keyboard: the on-screen keyboard goes
+# down while the field keeps focus, and the next touch brings it back before
+# landing, so a tap aimed at «Enviar» would hit a key. A short drag on the
+# thread brings it back and presses nothing; if the drag put it away
+# instead, a tap on the field brings it up.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 50%, 40%
+          end: 50%, 50%
+          duration: 800
+      - waitForAnimationToEnd
+      - runFlow:
+          when:
+            notVisible:
+              id: delete
+          commands:
+            - tapOn:
+                id: chat-input
+            - waitForAnimationToEnd
 - waitForAnimationToEnd
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: delete
 - assertVisible:
     id: chat-input
+    text: Cada cuanto cambio el aceite de mi carro\?
 - assertVisible:
     id: chat-send
 - takeScreenshot: chat-02-keyboard
@@ -85,7 +114,8 @@ name: Chat de Seibi answers one question about the Vehicle
 - takeScreenshot: chat-04-answer
 
 # --- The keyboard put away: the field goes back beside the [+], the answer still in view.
-- hideKeyboard
+# A drag, not hideKeyboard: on iOS that taps the middle of the thread (a source link, or a starter on an empty one).
+- runFlow: service-hide-keyboard.yaml
 - waitForAnimationToEnd
 - assertVisible:
     id: chat-latest-assistant
