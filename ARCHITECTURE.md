@@ -213,9 +213,9 @@ The migration's order, scope and tickets are in
   Each variant has its own scheme so deep links open the right install.
   Only Seibi Dev registers the dev client's `exp+seibi` scheme. One EAS
   slug (`seibi`) and one project id, set once in `EAS_PROJECT_ID` at the
-  top of `app.config.ts`; while it is empty, builds are local only and
-  EAS Update is off. `pnpm start` / `ios` / `android` in `apps/mobile`
-  run the `development` variant. Since the Sign in with Apple
+  top of `app.config.ts`: the project `@saulcalderon1408/seibi` on
+  expo.dev (SEI-72), which EAS Build and EAS Update use. `pnpm start` /
+  `ios` / `android` in `apps/mobile` run the `development` variant. Since the Sign in with Apple
   entitlement (SEI-44), `pnpm ios` (`expo run:ios`) asks for a signing
   certificate even for the Simulator; on a Mac without one, build for the
   Simulator with the `verify` skill's `launch ios`, which calls
@@ -228,14 +228,16 @@ The migration's order, scope and tickets are in
   `development-simulator`) and `preview` also set
   `EXPO_PUBLIC_TEST_SIGN_IN=1` (see Auth). Remote app versions
   (`appVersionSource: remote`). Only `com.seibiapp.app` gets an App Store
-  Connect record; `.dev` is for the dev client. `ITSAppUsesNonExemptEncryption`
-  is `false` (`ios.config.usesNonExemptEncryption`).
+  Connect record (Apple ID `6839460333`, on the personal team
+  `8C5RS8CX87`); `.dev` is for the dev client. `eas submit --profile
+  production` uploads to it (`submit.production.ios` in `eas.json`).
+  `ITSAppUsesNonExemptEncryption` is `false`
+  (`ios.config.usesNonExemptEncryption`).
 - **Updates:** EAS Update with the `fingerprint` runtime policy.
   `useOTAUpdate` (`src/hooks/use-ota-update.ts`, called by the root
   layout) checks on launch and on return to foreground, downloads, then
   offers a restart in the native alert; a declined restart applies on the
-  next cold launch. It does nothing in development builds or while EAS
-  Update is off. It ships before the first store release.
+  next cold launch. It does nothing in development builds. It ships before the first store release.
 - **Splash and fonts:** the native splash (`expo-splash-screen` in
   `app.config.ts`, SEI-56) is the logo mark on the phone's screen
   background: `#F2F4F7` with dark ticks (`splash-icon.png`), or in dark
@@ -468,7 +470,7 @@ The migration's order, scope and tickets are in
   `schedule-appointment` and «Recordatorio» `new-reminder`, both for this
   Vehicle. Historial groups the Services by month as
   the PWA's expandable cards (lines, Taller, notes, «Editar», «Quitar»
-  with its confirm; «Factura» waits for S12), stats «Servicios» and
+  with its confirm; «Factura» opens the invoice, S12 below), stats «Servicios» and
   «Gastado este año», and the last 8 readings, each opening the
   `correct-reading` sheet (`src/vehicle-detail/correct-reading-form.tsx`),
   which fixes a reading's number without moving its date. Uso shows the
@@ -508,6 +510,37 @@ The migration's order, scope and tickets are in
     `usePreventRemove`, driven by `repeat()` so a fast close after typing
     still asks «¿Descartar los cambios?». A clean sheet closes with no
     prompt.
+  - **Invoice photo** (S12, SEI-67). «Factura o recibo» at the end of the
+    form (`src/service/invoice-field.tsx`): «Adjuntar foto» is a
+    `MenuButton` with words (the system menu) offering «Tomar foto» and
+    «Elegir de la galería» (`expo-image-picker`, in the binary since the
+    first build). The picker compresses (JPEG at 60 %, `Compatible`
+    representation on iOS, so no HEIC); no image library is added. The
+    camera asks for its permission; denied, a native alert explains it and
+    offers «Elegir de la galería» and «Abrir Ajustes». The library is the
+    system photo picker, which needs no permission; if it fails while the
+    phone reports photo access denied, the same alert offers the camera.
+    Which picture the form shows (the new photo's file, a signed link to the
+    saved one, a PDF icon) is `invoicePreview`. The draft holds the
+    invoice as `none`, `saved` (the Service's) or `new` (a photo), and
+    `invoiceWrite` (`src/data/service/invoice.ts`, unit-tested) turns it
+    into what saving does: upload, clear, or both. Files go where the PWA
+    puts them, so either app shows the other's: the private
+    `service-invoices` bucket, `<user id>/<service id>/factura-<ms>.<ext>`
+    (`invoicePath`; the bucket's RLS checks the first folder), at most
+    10 MB (`invoice_too_large`). `useSaveService` uploads first, giving a
+    new Service its id in the app (`expo-crypto`'s `randomUUID`), so a
+    failed upload saves nothing and «Guardar» again can't record it twice
+    for it. `services.invoice_path` is written with the Service's other
+    fields; if that write fails, the new file is deleted again. The file the
+    Service stops pointing at (replaced or removed) is deleted last, where
+    the PWA left replaced files behind (`DELETE_UNUSED_INVOICES` in
+    `invoice.ts` switches that off; it awaits the owner's OK). Historial's «Factura» opens
+    the `invoice?serviceId=` modal (`src/service/invoice-viewer.tsx`): the
+    photo fitted to the screen (pinch to zoom on iOS) from a signed link
+    that lasts five minutes (`useInvoiceUrl`, `src/data/service/queries.ts`),
+    or «Abrir PDF» in the system browser for a PDF the PWA took. Invoice
+    images stay in `expo-image`'s memory cache only, never on disk.
   - **The Vehicle's list.** The PWA's expandable Service card — lines
     with part brand, part number and cost, Taller, notas, «Quitar» —
     lives in Detalle del Vehículo's Historial (S6, SEI-61), which
@@ -1032,6 +1065,8 @@ The migration's order, scope and tickets are in
   - **Query keys** come from a factory in each domain's `keys.ts`, never a
     loose string: `garageKeys.user(id)` (`['garage', id]`),
     `profileKeys.user(id)`, `estimateKeys.user(id)`, `taskKeys.catalog`,
+    `invoiceKeys.url(path)` (a signed invoice link; the path starts with
+    the owner's user id),
     `vpicKeys.makes()` / `vpicKeys.models(make, year)`. Keys for the
     person's data carry their user id; each nests under its domain's
     `all`, so invalidating the domain reaches every entry.
@@ -1145,11 +1180,24 @@ The migration's order, scope and tickets are in
     link. It needs the `EXPO_TOKEN` repository secret, an Expo access
     token.
 
-  Both need the EAS project id, which isn't set yet (`EAS_PROJECT_ID` in
-  `app.config.ts`, SEI-72). Until it is, the workflow skips its build job
-  and says what is missing, and `eas build` on a machine would offer to
-  create a project: leave that to SEI-72. iOS internal builds install only
-  on devices registered with `eas device:create`.
+  The workflow skips its build job, and says why, while `EXPO_TOKEN` or
+  `EAS_PROJECT_ID` is missing. The first iOS build runs from a machine:
+  EAS asks for the Apple Developer sign-in once to create the signing
+  credentials, which `--non-interactive` in CI can't do.
+- **Testers:** teammates test **Seibi** on **seibi-dev** through `preview`
+  builds with internal distribution, not TestFlight. Each iPhone is
+  registered once with `eas device:create` (a link the tester opens on the
+  phone). A `preview` build started from a machine after that offers to
+  add the new iPhone to its signing profile; a CI build
+  (`--non-interactive`) may reuse the old profile without it. The build's
+  page on expo.dev has the install link. JavaScript fixes reach testers
+  as EAS Updates on the `preview` channel, with no new build. They sign up
+  with «Continuar con Apple», not the `verify` skill's test account;
+  Android teammates can't sign up until Google sign-in is set up
+  (SEI-79). TestFlight and App Review take only `production` builds of
+  the one App Store Connect app (see Builds). A separate Seibi Dev app
+  there waits until after launch, if testers need both apps installed
+  side by side.
 - **Verification:** `apps/mobile/.agents/skills/verify/` (generated in
   SEI-41 with `create-verification-skill`) drives Seibi Dev on the iOS
   Simulator and the Android emulator (`seibi-pixel`) with Maestro, the way
