@@ -109,6 +109,8 @@ SEI-49). Never put a secret in a client env var (`VITE_*`,
 `EXPO_PUBLIC_*`): those are inlined into the bundle. Client env holds only
 the Supabase URL, its anon (PWA) or publishable (native) key, OAuth client
 ids, and optional public keys (Sentry DSN, VAPID public key).
+The native app's one build secret, `SENTRY_AUTH_TOKEN` (source map
+upload), lives only in EAS environment variables with secret visibility.
 
 ### Deploy
 
@@ -238,6 +240,41 @@ The migration's order, scope and tickets are in
   layout) checks on launch and on return to foreground, downloads, then
   offers a restart in the native alert; a declined restart applies on the
   next cold launch. It does nothing in development builds. It ships before the first store release.
+  Publish with `pnpm update:preview` / `pnpm update:production` in
+  `apps/mobile` (`scripts/eas-update.mjs`: `eas update` on that channel and
+  EAS environment, then the update's source maps to Sentry; extra arguments
+  such as `--message` go to `eas update`).
+- **Errors** (SEI-45): `@sentry/react-native`, errors and native crashes
+  only (no tracing, no replay, `sendDefaultPii: false`; the user is the
+  account id, set and cleared by the root layout on sign-in and sign-out).
+  `src/lib/sentry.ts` starts it at the root layout's module scope and wraps
+  the root component. Where a build reports (`sentry-config.ts`, unit
+  tested) comes from the EAS Update channel baked into the binary, because
+  `preview` and `production` build the same variant: channel `preview` →
+  environment `preview`, `production` → `production`; Seibi Dev, a Metro
+  bundle, a build without `EXPO_PUBLIC_SENTRY_DSN` and a build with no
+  channel report nothing. Release and dist are the SDK's (bundle id,
+  version, build number), and the SDK adds the update id and channel to
+  each event.
+  - **Source maps** match their bundle by debug ID: `metro.config.js`
+    (`getSentryExpoConfig`) writes the same id into each bundle and its
+    map. EAS Build uploads them, and the iOS debug symbols, from the Xcode
+    and Gradle steps the Sentry plugin adds (`withSentryBuild` in
+    `app.config.ts`); an EAS Update uploads them with `pnpm
+    sentry:sourcemaps` (`sentry-expo-upload-sourcemaps dist`), which
+    `pnpm update:*` runs when `SENTRY_AUTH_TOKEN` is in the shell. Debug
+    builds never upload.
+  - **No token, no upload:** without `SENTRY_AUTH_TOKEN` the plugin turns
+    the upload off, so a build with no Sentry setup still succeeds. The
+    plugin is applied in code, not listed in `plugins`, so its options stay
+    out of the fingerprint: the token is an EAS secret that exists on the
+    builder but not where `eas update` runs, and a listed plugin's options
+    would give builds and updates different runtime versions.
+  - **Settings:** `EXPO_PUBLIC_SENTRY_DSN` (public, in the bundle) in the
+    `preview` and `production` EAS environments; `SENTRY_ORG` and
+    `SENTRY_PROJECT` (plain) and `SENTRY_AUTH_TOKEN` (secret) for the
+    upload. A preview build's Perfil has «Pruebas → Enviar un error de
+    prueba», which sends one handled error; no other build shows it.
 - **Splash and fonts:** the native splash (`expo-splash-screen` in
   `app.config.ts`, SEI-56) is the logo mark on the phone's screen
   background: `#F2F4F7` with dark ticks (`splash-icon.png`), or in dark
@@ -919,6 +956,8 @@ The migration's order, scope and tickets are in
     | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | web client | web client | web client |
     | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | iOS client for `com.seibiapp.app.dev` | iOS client for `com.seibiapp.app` | iOS client for `com.seibiapp.app` |
     | `EXPO_PUBLIC_TEST_SIGN_IN` | `1` | `1` | never set |
+    | `EXPO_PUBLIC_SENTRY_DSN` | not set (never reports) | Seibi's Sentry project | Seibi's Sentry project |
+    | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` (secret) | not set | set (source map upload) | set (source map upload) |
 - **Push:** Expo Push Service via `expo-notifications`; device tokens in a
   `push_tokens` table. `reminders-daily` sends to Expo and keeps Web Push
   until the PWA is shut down (SEI-47, SEI-49).

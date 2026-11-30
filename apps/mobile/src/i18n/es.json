@@ -692,7 +692,12 @@
       "contact": "Escríbenos",
       "mailFailed": "No pudimos abrir tu correo. Escríbenos a {{email}}."
     },
-    "version": "Seibi · {{version}}"
+    "version": "Seibi · {{version}}",
+    "sentryTest": {
+      "title": "Pruebas",
+      "action": "Enviar un error de prueba",
+      "sent": "Error de prueba enviado."
+    }
   },
   "theme": {
     "label": "Tema",

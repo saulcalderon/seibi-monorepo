@@ -19,6 +19,7 @@ import { useOTAUpdate } from '@/hooks/use-ota-update';
 // Initialises i18next synchronously, before the first render.
 import '@/i18n';
 import { introDoneBySession, introOpen } from '@/intro/flow';
+import { initSentry, setSentryUser, wrapWithSentry } from '@/lib/sentry';
 import { firstRunStatus } from '@/onboarding/flow';
 import { UIProvider } from '@/ui/provider';
 
@@ -30,9 +31,20 @@ import { UIProvider } from '@/ui/provider';
 void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: true, duration: 250 });
 
-export default function RootLayout() {
+// Error reporting in preview and production builds only (src/lib/sentry.ts).
+initSentry();
+
+export default wrapWithSentry(RootLayout);
+
+function RootLayout() {
   useOTAUpdate();
   const auth = useAuth();
+  const userId = auth.status === 'signed-in' ? auth.session.user.id : null;
+
+  // Errors carry the account's id only, and none once signed out.
+  useEffect(() => {
+    setSentryUser(userId);
+  }, [userId]);
 
   // The fonts docs/DESIGN.md names. Headings use Archivo 600 until Clash
   // Display can ship without its file in this public repo (docs/PLAN.md).
