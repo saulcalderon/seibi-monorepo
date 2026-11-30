@@ -87,6 +87,45 @@ describe('signOut', () => {
     expect(queryCache.clear).toHaveBeenCalledOnce();
   });
 
+  it('takes this phone off the account while the session still exists, before signing out', async () => {
+    const { data, session } = await signedInDevice();
+    const auth = fakeAuth(session, 'ok');
+    const order: string[] = [];
+    const unregisterPush = vi.fn(async () => {
+      order.push(`push, session ${(await session.getItem(NAME)) ? 'present' : 'gone'}`);
+    });
+    const signOut = auth.signOut.bind(auth);
+    auth.signOut = async (options) => {
+      order.push('sign out');
+      return signOut(options);
+    };
+
+    await createSignOut({ auth, session, data, providers: [], beforeSignOut: [unregisterPush] })();
+
+    expect(order).toEqual(['push, session present', 'sign out']);
+  });
+
+  it('signs out even when taking the phone off the account fails or hangs', async () => {
+    vi.useFakeTimers();
+    try {
+      const { data, session } = await signedInDevice();
+      const auth = fakeAuth(session, 'ok');
+      const failing = vi.fn(async () => {
+        throw new Error('Network request failed');
+      });
+      const hanging = vi.fn(() => new Promise<void>(() => undefined));
+
+      const done = createSignOut({ auth, session, data, providers: [], beforeSignOut: [failing, hanging] })();
+      await vi.advanceTimersByTimeAsync(5_000);
+      await done;
+
+      expect(auth.calls).toEqual([{ scope: 'local' }]);
+      expect([...data.entries.keys()].sort()).toEqual(['language.v1', 'theme.v1']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("deletes the person's device preferences (the active Vehicle) and keeps the phone's, the Intro done among them", async () => {
     const { data, session } = await signedInDevice();
     await data.setItem(ACTIVE_VEHICLE_KEY, 'f3c1');

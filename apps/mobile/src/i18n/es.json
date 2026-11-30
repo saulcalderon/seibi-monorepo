@@ -748,7 +748,8 @@
     "preferences": "Preferencias",
     "notifications": {
       "label": "Notificaciones de avisos",
-      "unavailable": "Pronto podrás recibirlas en este teléfono."
+      "description": "Te avisamos cuando se acerque un mantenimiento.",
+      "blocked": "Bloqueadas en la configuración de tu teléfono."
     },
     "legal": {
       "title": "Legal y ayuda",
@@ -765,6 +766,10 @@
       "crash": "Forzar un cierre por error",
       "crashHint": "La app se cerrará. Ábrela de nuevo para enviar el informe."
     }
+  },
+  "push": {
+    "channel": "Avisos",
+    "enabled": "Notificaciones activadas"
   },
   "theme": {
     "label": "Tema",

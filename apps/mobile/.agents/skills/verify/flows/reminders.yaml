@@ -36,8 +36,10 @@ name: Avisos shows the Reminders, snoozes one and handles hand-written ones
     id: avisos-badge
 - assertVisible:
     id: avisos-group-soon
+# The push card shows only while the simulator can still ask for push.
 - assertVisible:
-    id: avisos-push-unavailable
+    id: avisos-push-enable
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: reminders-01-avisos
 

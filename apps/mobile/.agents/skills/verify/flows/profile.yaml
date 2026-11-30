@@ -175,7 +175,7 @@ name: Perfil edits the name and restores it, switches the theme, and links the l
       id: profile-location-sheet
     timeout: 15000
 
-# --- «Preferencias»: notifications wait for native push (off, disabled); «Tema» switches in place.
+# --- «Preferencias»: the notifications switch is on screen (not tapped: the system prompt); «Tema» switches in place.
 - scrollUntilVisible:
     element:
       id: theme-check

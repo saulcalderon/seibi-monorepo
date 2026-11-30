@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
+import { useNotificationTaps, usePushSync } from '@/push/hooks';
 import { sheetScreenLayout } from '@/ui/form';
 
 /** A link straight to a sheet still opens it over the tabs, so closing it leaves you in the app. */
@@ -15,6 +16,10 @@ export const unstable_settings = { anchor: '(tabs)' };
 // (ARCHITECTURE.md → Sheets and the keyboard).
 export default function AppLayout() {
   const { t } = useTranslation();
+  // Push (SEI-47): this phone's token stays registered while signed in, and
+  // a tapped notification opens its Vehicle, also one that launched the app.
+  usePushSync();
+  useNotificationTaps();
   const { theme } = useUnistyles();
   const sheet = {
     presentation: 'formSheet',

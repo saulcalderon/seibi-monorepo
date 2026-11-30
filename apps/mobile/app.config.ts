@@ -136,6 +136,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       predictiveBackGestureEnabled: false,
       // Only React Native's old debug overlay used it; Play asks every app that declares it why.
       blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
+      // FCM, for push on Android: the Firebase project's config with both
+      // packages, from the EAS file variable GOOGLE_SERVICES_JSON. Without it
+      // the build has no FCM and Android gets no push token.
+      ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
     },
     locales: { es: './locales/es.json' },
     plugins: [
@@ -181,6 +185,19 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ['expo-secure-store', { faceIDPermission: false }],
       // The kv-store: the sealed session and local preferences.
       'expo-sqlite',
+      [
+        // Reminders as push through Expo (SEI-47). The prompt shows only from
+        // Avisos' card or Perfil's switch (src/push/), never at launch.
+        // Seibi Dev registers with APNs' sandbox, the store app with production.
+        // Changing any of this is native: it needs a new build.
+        'expo-notifications',
+        {
+          icon: './assets/images/android-icon-monochrome.png',
+          color: '#e85322', // palettes.ts → light.radiant
+          defaultChannel: 'reminders', // src/push/device.ts → REMINDERS_CHANNEL
+          mode: variantName === 'development' ? 'development' : 'production',
+        },
+      ],
       ...googleSignInPlugin(),
     ],
     experiments: {

@@ -72,7 +72,10 @@ often are), pnpm adds that exact version to `minimumReleaseAgeExclude` in
 ## Backend
 
 **Supabase** hosts Postgres (RLS on every user table), auth (Apple and
-Google), Storage, `pg_cron`, and the Edge Functions. Apps talk to Postgres
+Google), Storage, `pg_cron`, and the Edge Functions. The hosted projects also
+have Supabase's own `public.rls_auto_enable()` (the event-trigger helper,
+not in any migration); a migration revokes its EXECUTE from `anon` and
+`authenticated` and pins its `search_path` (SEI-47). Apps talk to Postgres
 directly through the Supabase client; anything that needs a secret, a
 third-party call, or a schedule runs in an Edge Function, never in an app.
 
@@ -85,7 +88,7 @@ third-party call, or a schedule runs in an Edge Function, never in an app.
 | `vehicle-render-webhook` | Receives fal's finished poster | fal (HMAC token in URL) |
 | `estimates` | Estimate lookup | app (user JWT) |
 | `chat` | Follow-up questions scoped to the user's Vehicles | app (user JWT) |
-| `reminders-daily` | Computes due Reminders and sends push | `pg_cron`, 14:00 UTC (`x-cron-secret`) |
+| `reminders-daily` | Computes due Reminders and sends push (Web Push and Expo); at 14:30 reads Expo's receipts | `pg_cron`, 14:00 and 14:30 UTC (`x-cron-secret`) |
 | `delete-account` | Deletes the user and everything they own | app (user JWT) |
 
 Shared helpers live in `supabase/functions/_shared/`. Details and setup:
@@ -105,7 +108,8 @@ Shared helpers live in `supabase/functions/_shared/`. Details and setup:
 
 Server secrets live only in Supabase secrets: `OPENAI_API_KEY`,
 `FAL_KEY`, `CRON_SECRET`, `RENDER_WEBHOOK_SECRET`, VAPID keys (until
-SEI-49). Never put a secret in a client env var (`VITE_*`,
+SEI-49), and `EXPO_ACCESS_TOKEN` (optional; only once enhanced push
+security is on in the Expo project). Never put a secret in a client env var (`VITE_*`,
 `EXPO_PUBLIC_*`): those are inlined into the bundle. Client env holds only
 the Supabase URL, its anon (PWA) or publishable (native) key, OAuth client
 ids, and optional public keys (Sentry DSN, VAPID public key).
@@ -627,11 +631,15 @@ The migration's order, scope and tickets are in
     before closing with new input (`useUnsavedGuard`, the `FormLayout`
     rule; `unsaved` ignores spaces at the ends). A sheet opened before the
     profile has loaded waits for it, or shows «Reintentar».
-  - **«Preferencias».** «Notificaciones de avisos» is off and disabled,
-    with «Pronto podrás recibirlas en este teléfono.», as the PWA's switch
-    is where a browser can't receive push: native push needs
-    `expo-notifications` and `push_tokens` (SEI-47), which wire the
-    switch to `profiles.notifications_enabled`. «Tema» is the control
+  - **«Preferencias».** «Notificaciones de avisos» is the PWA's switch
+    (SEI-47, Push below): on when the phone allows push and
+    `profiles.notifications_enabled` is on. On shows the system prompt
+    when the phone still can, registers this phone and saves
+    `notifications_enabled`; off deletes this phone's token and turns
+    `notifications_enabled` off (for every device, as in the PWA). Once
+    the phone was told no for good it is disabled with «Bloqueadas en la
+    configuración de tu teléfono.»; otherwise it says «Te avisamos cuando
+    se acerque un mantenimiento.». «Tema» is the control
     above (Theme preference). In Seibi Dev a `theme-check` line under it
     reads the active theme for the `verify` flows.
   - **«Legal y ayuda».** «Términos de uso» and «Política de privacidad»
@@ -678,10 +686,11 @@ The migration's order, scope and tickets are in
     every write goes through `useGarageMutation`, so the tab under the
     sheet shows it when the sheet closes. A Service recorded for a task
     still clears its snooze and «No sé» (`useSaveService`).
-  - **Push card.** «Recibe los avisos en tu teléfono» is a stub until
-    SEI-47 (`expo-notifications`, `push_tokens`): «Activar» is disabled
-    and the card says «Pronto podrás recibirlas en este teléfono.», as
-    Perfil's switch does. As in the PWA it hides once
+  - **Push card.** «Recibe los avisos en tu teléfono» (`push-card.tsx`):
+    «Activar» shows the system prompt and registers this phone (Push
+    below), then saves `notifications_enabled` and toasts «Notificaciones
+    activadas». As in the PWA it shows only while the prompt can still
+    appear (`showPushCard`), and hides once
     `profiles.notifications_enabled` is off.
   - **«¿Cuánto cuesta?»** in the detail closes it and opens Estimados on
     that Vehicle and task (`router.dismissTo('/estimates?vehicle=&task=')`),
@@ -1015,8 +1024,14 @@ The migration's order, scope and tickets are in
     the language (`language.v1`) and the Intro done (`intro-done.v1`) are
     not under `user.`. The wipe also
     clears the in-memory query cache (`caches`, SEI-53). Anything new that
-    keeps a person's data on the device (push tokens in SEI-47) is cleared
-    there.
+    keeps a person's data on the device is cleared there. Before the
+    session ends, `signOut()` runs `beforeSignOut`: this phone's push token
+    leaves `push_tokens` while RLS still knows the person (failures and
+    waits past 5 s are ignored); its kv-store copy (`user.push-token`) goes
+    with the wipe. Every wipe also leaves the push service
+    (`leavePushService`, `unregisterForNotificationsAsync`), so a phone
+    Supabase signed out on its own, whose row could not be deleted, gets
+    `DeviceNotRegistered` and reminders-daily deletes the row.
   - **Delete account:** `deleteAccount()` calls the `delete-account` Edge
     Function (through `invokeFunction`, which checks for `{ deleted: true }`),
     then `signOut()`, and opens «Cuenta eliminada». The same
@@ -1036,11 +1051,51 @@ The migration's order, scope and tickets are in
     | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | web client | web client | web client |
     | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | iOS client for `com.seibiapp.app.dev` | iOS client for `com.seibiapp.app` | iOS client for `com.seibiapp.app` |
     | `EXPO_PUBLIC_TEST_SIGN_IN` | `1` | `1` | never set |
+    | `GOOGLE_SERVICES_JSON` (file, not inlined) | Firebase config | Firebase config | Firebase config |
     | `EXPO_PUBLIC_SENTRY_DSN` | not set (never reports) | Seibi's Sentry project | Seibi's Sentry project |
     | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` (secret) | not set | set (source map upload) | set (source map upload) |
-- **Push:** Expo Push Service via `expo-notifications`; device tokens in a
-  `push_tokens` table. `reminders-daily` sends to Expo and keeps Web Push
-  until the PWA is shut down (SEI-47, SEI-49).
+- **Push** (SEI-47): Expo Push Service via `expo-notifications`, in
+  `src/push/` (`tokens.ts` registers and unregisters, with unit tests;
+  `device.ts` binds it to the phone and Supabase; `hooks.ts` for screens;
+  the decisions in `push-logic.ts`). Web Push stays for the PWA until
+  SEI-49.
+  - **Permission.** Asked only from Avisos' push card and Perfil's
+    switch, never at launch or sign-in. Android creates the `reminders`
+    channel («Avisos») first, as Android 13 needs one for the prompt.
+    The permission is read again each time Seibi comes back to the
+    foreground (a TanStack query), so a change in Settings shows.
+  - **Tokens.** `push_tokens` (one row per phone: `token` unique,
+    `platform`, `device_name`, `receipt_id`, dates; RLS: each person
+    sees and writes only their own). The app registers through the RPC
+    `register_push_token`, which moves a token signed into another
+    account to the caller (a phone that signed out without reaching the
+    server). Registered after a grant and again once per launch while
+    signed in with push allowed and `notifications_enabled` on
+    (`usePushSync` in the `(app)` layout); a new token for the phone
+    deletes the old one. The token needs the EAS project id
+    (`extra.eas.projectId`). Deleting the account deletes the rows
+    (cascade).
+  - **Sending.** `reminders-daily` builds one notification per person
+    (`notification.ts`) and sends it to every browser subscription (Web
+    Push, unchanged) and every phone (`_shared/expoPush.ts`: batches of
+    100, `EXPO_ACCESS_TOKEN` when set, Android channel `reminders`, 12 h
+    TTL, `data.vehicleId` of the most urgent line). A ticket saying
+    `DeviceNotRegistered` deletes the token at once; the others keep
+    their ticket's `receipt_id`, and at 14:30 UTC pg_cron calls the
+    function again with `{"receipts": true}`, which reads the receipts
+    and deletes the tokens whose receipt says `DeviceNotRegistered`.
+  - **Tap.** A tapped notification opens its Vehicle inside Mi flota
+    (`notificationTarget`, the same target as a `vehicle/<id>` link),
+    also the one that launched the app: the `(app)` layout reads the
+    last response once it mounts (`useNotificationTaps`). While Seibi is
+    open a Reminder still shows as a banner.
+  - **Native setup.** The `expo-notifications` config plugin
+    (`app.config.ts`): Android icon (the monochrome app icon) and colour,
+    `reminders` as FCM's default channel, `aps-environment` development
+    for Seibi Dev and production for the store app. Android's FCM config
+    comes from the EAS file variable `GOOGLE_SERVICES_JSON` (one Firebase
+    project with both packages); without it Android gets no token. APNs
+    and FCM V1 credentials live in EAS (`eas credentials`).
 - **i18n:** `i18next` + `react-i18next` + `expo-localization`, in
   `src/i18n/`. Spanish only at launch, English later. The Spanish UI uses
   the Spanish column of the `CONTEXT.md` mapping; the English UI uses the
