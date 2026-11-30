@@ -1,20 +1,22 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { useProfile } from '@/data/profile/queries';
+import { errorMessage } from '@/data/errors';
+import { useProfile, useUpdateProfile } from '@/data/profile/queries';
 import { useUserId } from '@/data/user';
+import { notify } from '@/ui/toast';
 
 import { push } from './device';
+import { pushKeys } from './keys';
 import { notificationTarget, type PermissionAnswer } from './push-logic';
-
-const permissionKey = ['push-permission'] as const;
 
 /** What the phone says about notifications; read again each time Seibi comes back to the foreground. */
 export function usePushPermission() {
   return useQuery<PermissionAnswer>({
-    queryKey: permissionKey,
+    queryKey: pushKeys.permission,
     queryFn: async () => {
       const { granted, canAskAgain } = await Notifications.getPermissionsAsync();
       return { granted, canAskAgain };
@@ -24,22 +26,49 @@ export function usePushPermission() {
 }
 
 /**
- * Turning push on and off from Avisos' card and Perfil's switch. `enable`
- * shows the system prompt when the phone still can; true once this phone
- * is registered. `disable` takes it off the account.
+ * Turning push on and off, for Avisos' card and Perfil's switch. `enable`
+ * shows the system prompt when the phone still can, registers this phone and
+ * saves `notifications_enabled`; true once all of it landed. `disable` takes
+ * this phone off the account and turns Reminders off (as the PWA, for every
+ * device). A failure shows its message and answers false.
  */
-export function usePushControls() {
+export function usePushSwitch() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: permissionKey });
+  const update = useUpdateProfile();
+  const [busy, setBusy] = useState(false);
+
+  async function run(change: () => Promise<boolean>): Promise<boolean> {
+    setBusy(true);
+    try {
+      return await change();
+    } catch (error) {
+      notify.error(errorMessage(error, t));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return {
-    enable: async () => {
-      try {
-        return await push.enable();
-      } finally {
-        await refresh();
-      }
-    },
-    disable: () => push.unregister(),
+    busy,
+    enable: () =>
+      run(async () => {
+        try {
+          if (!(await push.enable())) return false;
+        } finally {
+          // The prompt may have changed what the phone allows.
+          await queryClient.invalidateQueries({ queryKey: pushKeys.permission });
+        }
+        await update.mutateAsync({ notificationsEnabled: true });
+        return true;
+      }),
+    disable: () =>
+      run(async () => {
+        await push.unregister();
+        await update.mutateAsync({ notificationsEnabled: false });
+        return true;
+      }),
   };
 }
 

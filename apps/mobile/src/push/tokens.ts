@@ -3,8 +3,6 @@ import type { DataStore } from '@/auth/encrypted-storage';
 
 import type { PermissionAnswer } from './push-logic';
 
-export type Permission = PermissionAnswer;
-
 /**
  * This phone's Expo push token, as last registered. Under `user.`, so every
  * sign-out wipe forgets it (src/auth/sign-out.ts).
@@ -19,8 +17,8 @@ type Deps = {
   projectId: string | undefined;
   /** The parts of expo-notifications this needs. */
   notifications: {
-    getPermissionsAsync(): Promise<Permission>;
-    requestPermissionsAsync(): Promise<Permission>;
+    getPermissionsAsync(): Promise<PermissionAnswer>;
+    requestPermissionsAsync(): Promise<PermissionAnswer>;
     getExpoPushTokenAsync(options: { projectId: string }): Promise<{ data: string }>;
   };
   /** Android shows its prompt only once a channel exists; a no-op on iOS. */
@@ -84,5 +82,3 @@ export function createPushTokens(deps: Deps) {
     },
   };
 }
-
-export type PushTokens = ReturnType<typeof createPushTokens>;

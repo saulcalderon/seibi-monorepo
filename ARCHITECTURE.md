@@ -911,7 +911,10 @@ The migration's order, scope and tickets are in
     session ends, `signOut()` runs `beforeSignOut`: this phone's push token
     leaves `push_tokens` while RLS still knows the person (failures and
     waits past 5 s are ignored); its kv-store copy (`user.push-token`) goes
-    with the wipe.
+    with the wipe. Every wipe also leaves the push service
+    (`leavePushService`, `unregisterForNotificationsAsync`), so a phone
+    Supabase signed out on its own, whose row could not be deleted, gets
+    `DeviceNotRegistered` and reminders-daily deletes the row.
   - **Delete account:** `deleteAccount()` calls the `delete-account` Edge
     Function (through `invokeFunction`, which checks for `{ deleted: true }`),
     then `signOut()`, and opens «Cuenta eliminada». The same

@@ -1,16 +1,15 @@
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Linking, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { deleteAccount, signOut, useAuth } from '@/auth/session';
-import { useProfile, useUpdateProfile } from '@/data/profile/queries';
+import { useProfile } from '@/data/profile/queries';
 import { levelTitle } from '@/lib/knowledge';
 import { CONTACT_EMAIL, openLegal, type LegalDocument } from '@/lib/legal';
-import { usePushControls, usePushPermission } from '@/push/hooks';
+import { usePushPermission, usePushSwitch } from '@/push/hooks';
 import { pushStatus } from '@/push/push-logic';
 import { identityFromUser, initials } from '@/shell/identity';
 import { TabScroll } from '@/shell/tab-scroll';
@@ -156,26 +155,8 @@ function NotificationsToggle() {
   const { t } = useTranslation();
   const profile = useProfile();
   const permission = usePushPermission();
-  const controls = usePushControls();
-  const update = useUpdateProfile();
-  const [busy, setBusy] = useState(false);
+  const pushSwitch = usePushSwitch();
   const status = pushStatus(permission.data, profile.data?.notificationsEnabled ?? true);
-
-  async function change(next: boolean) {
-    setBusy(true);
-    try {
-      if (next) {
-        if (await controls.enable()) update.mutate({ notificationsEnabled: true });
-      } else {
-        await controls.disable();
-        update.mutate({ notificationsEnabled: false });
-      }
-    } catch {
-      notify.error(t('profile.notifications.failed'));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <Toggle
@@ -183,8 +164,8 @@ function NotificationsToggle() {
       label={t('profile.notifications.label')}
       description={t(status === 'blocked' ? 'profile.notifications.blocked' : 'profile.notifications.description')}
       value={status === 'on'}
-      onChange={change}
-      disabled={busy || status === 'blocked' || status === 'unknown'}
+      onChange={(next) => void (next ? pushSwitch.enable() : pushSwitch.disable())}
+      disabled={pushSwitch.busy || status === 'blocked' || status === 'unknown'}
     />
   );
 }

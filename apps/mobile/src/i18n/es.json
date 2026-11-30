@@ -684,8 +684,7 @@
     "notifications": {
       "label": "Notificaciones de avisos",
       "description": "Te avisamos cuando se acerque un mantenimiento.",
-      "blocked": "Bloqueadas en la configuración de tu teléfono.",
-      "failed": "No pudimos cambiar las notificaciones"
+      "blocked": "Bloqueadas en la configuración de tu teléfono."
     },
     "legal": {
       "title": "Legal y ayuda",
@@ -698,8 +697,7 @@
   },
   "push": {
     "channel": "Avisos",
-    "enabled": "Notificaciones activadas",
-    "enableFailed": "No pudimos activar las notificaciones"
+    "enabled": "Notificaciones activadas"
   },
   "theme": {
     "label": "Tema",

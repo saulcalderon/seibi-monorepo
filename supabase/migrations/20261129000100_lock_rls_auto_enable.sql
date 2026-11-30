@@ -23,9 +23,15 @@ begin
     execute format('revoke execute on function %s from public, anon, authenticated', fn);
     -- Pinned, so a SECURITY DEFINER body never resolves names through the
     -- caller's search_path. pg_catalog, public keeps whatever the body names
-    -- unqualified working.
+    -- unqualified working. Only the owner may change it: when Supabase owns
+    -- the function, the migration says so and goes on (the revoke still
+    -- applies).
     if not has_search_path then
-      execute format('alter function %s set search_path = pg_catalog, public', fn);
+      begin
+        execute format('alter function %s set search_path = pg_catalog, public', fn);
+      exception when insufficient_privilege then
+        raise notice 'rls_auto_enable: not its owner, search_path left as it is';
+      end;
     end if;
   end loop;
 end;

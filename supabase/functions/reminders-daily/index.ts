@@ -14,7 +14,7 @@ import {
 } from '../../../packages/maintenance-engine/src/reminders.ts'
 import { mileagePrompt } from '../../../packages/maintenance-engine/src/mileagePrompt.ts'
 import { daysBetween } from '../../../packages/maintenance-engine/src/days.ts'
-import { applyTickets, checkReceipts, type PushTokenStore, sendExpoPush } from '../_shared/expoPush.ts'
+import { applyTickets, checkReceipts, chunk, type PushTokenStore, sendExpoPush } from '../_shared/expoPush.ts'
 import { timingSafeEqual } from '../_shared/keys.ts'
 import { adminClient } from '../_shared/supabase.ts'
 import { buildNotification, expoMessages, type Line, sendWebPush, webPushPayload } from './notification.ts'
@@ -205,7 +205,7 @@ function pushTokenStore(db: ReturnType<typeof adminClient>): PushTokenStore {
     if (error) throw error
   }
   const inChunks = async (values: string[], run: (part: string[]) => PromiseLike<{ error: unknown }>) => {
-    for (let i = 0; i < values.length; i += 100) check(await run(values.slice(i, i + 100)))
+    for (const part of chunk(values, 100)) check(await run(part))
   }
   return {
     async removeTokens(tokens) {

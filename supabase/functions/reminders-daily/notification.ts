@@ -3,8 +3,11 @@
 
 import type { ExpoMessage } from '../_shared/expoPush.ts'
 
-/** One thing due. Rank 0 is overdue or due now, 1 soon, 2 a mileage update. */
-export type Line = { rank: number; text: string; vehicleId: string }
+/** How urgent a line is: 0 overdue or due now, 1 soon, 2 a mileage update. */
+export type Rank = 0 | 1 | 2
+
+/** One thing due, on one Vehicle. */
+export type Line = { rank: Rank; text: string; vehicleId: string }
 
 export type Notification = {
   title: string

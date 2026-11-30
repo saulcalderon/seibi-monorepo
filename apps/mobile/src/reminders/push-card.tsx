@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { useProfile, useUpdateProfile } from '@/data/profile/queries';
-import { usePushControls, usePushPermission } from '@/push/hooks';
+import { useProfile } from '@/data/profile/queries';
+import { usePushPermission, usePushSwitch } from '@/push/hooks';
 import { showPushCard } from '@/push/push-logic';
 import { Button } from '@/ui/button';
 import { Card, IconTile } from '@/ui/card';
@@ -22,23 +21,11 @@ export function PushCard() {
   const { t } = useTranslation();
   const profile = useProfile();
   const permission = usePushPermission();
-  const controls = usePushControls();
-  const update = useUpdateProfile();
-  const [busy, setBusy] = useState(false);
+  const pushSwitch = usePushSwitch();
   if (!showPushCard(permission.data, profile.data?.notificationsEnabled)) return null;
 
   async function enable() {
-    setBusy(true);
-    try {
-      if (await controls.enable()) {
-        update.mutate({ notificationsEnabled: true });
-        notify.success(t('push.enabled'));
-      }
-    } catch {
-      notify.error(t('push.enableFailed'));
-    } finally {
-      setBusy(false);
-    }
+    if (await pushSwitch.enable()) notify.success(t('push.enabled'));
   }
 
   return (
@@ -57,7 +44,7 @@ export function PushCard() {
         size="sm"
         variant="secondary"
         label={t('reminders.push.action')}
-        loading={busy}
+        loading={pushSwitch.busy}
         onPress={enable}
       />
     </Card>

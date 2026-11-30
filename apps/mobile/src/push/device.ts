@@ -11,7 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { createPushTokens } from './tokens';
 
 // The native side of push: this phone's token in `push_tokens`. The screens
-// use the hooks in ./hooks.ts; sign-out uses `unregisterPush`.
+// use the hooks in ./hooks.ts; sign-out uses `push.unregister`.
 
 /** The Android channel reminders-daily sends on (supabase/functions/reminders-daily/notification.ts). */
 export const REMINDERS_CHANNEL = 'reminders';
@@ -32,6 +32,16 @@ async function setupChannel() {
     name: i18n.t('push.channel'),
     importance: AndroidImportance.DEFAULT,
   });
+}
+
+/**
+ * Every device wipe (src/auth/session.ts), also when Supabase signed out on
+ * its own and the row could not be deleted: the phone leaves APNs / FCM, so
+ * Expo answers DeviceNotRegistered for its token and reminders-daily deletes
+ * the row. The next `enable` or `sync` registers again.
+ */
+export function leavePushService(): Promise<void> {
+  return Notifications.unregisterForNotificationsAsync();
 }
 
 export const push = createPushTokens({
@@ -57,5 +67,3 @@ export const push = createPushTokens({
   store: kvStore,
 });
 
-/** Runs before the session ends (src/auth/session.ts → signOut). */
-export const unregisterPush = push.unregister;

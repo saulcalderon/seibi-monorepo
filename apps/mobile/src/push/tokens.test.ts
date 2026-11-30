@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { memoryData } from '@/auth/test-doubles';
 
-import { createPushTokens, PUSH_TOKEN_KEY, type Permission } from './tokens';
+import type { PermissionAnswer as Permission } from './push-logic';
+import { createPushTokens, PUSH_TOKEN_KEY } from './tokens';
 
 const TOKEN = 'ExponentPushToken[phone-1]';
 
