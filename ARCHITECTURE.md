@@ -113,6 +113,8 @@ security is on in the Expo project). Never put a secret in a client env var (`VI
 `EXPO_PUBLIC_*`): those are inlined into the bundle. Client env holds only
 the Supabase URL, its anon (PWA) or publishable (native) key, OAuth client
 ids, and optional public keys (Sentry DSN, VAPID public key).
+The native app's one build secret, `SENTRY_AUTH_TOKEN` (source map
+upload), lives only in EAS environment variables with secret visibility.
 
 ### Deploy
 
@@ -242,6 +244,45 @@ The migration's order, scope and tickets are in
   layout) checks on launch and on return to foreground, downloads, then
   offers a restart in the native alert; a declined restart applies on the
   next cold launch. It does nothing in development builds. It ships before the first store release.
+  Publish with `pnpm update:preview` / `pnpm update:production` in
+  `apps/mobile` (`scripts/eas-update.mjs`: `eas update` on that channel and
+  EAS environment, then the update's source maps to Sentry; extra arguments
+  such as `--message` go to `eas update`).
+- **Errors** (SEI-45): `@sentry/react-native`, errors and native crashes
+  only (no tracing, no replay, `sendDefaultPii: false`; the user is the
+  account id, set and cleared by the root layout on sign-in and sign-out).
+  `src/lib/sentry.ts` starts it at the root layout's module scope and wraps
+  the root component. Where a build reports (`sentry-config.ts`, unit
+  tested) comes from the EAS Update channel baked into the binary, because
+  `preview` and `production` build the same variant: channel `preview` →
+  environment `preview`, `production` → `production`; Seibi Dev, a Metro
+  bundle, a build without `EXPO_PUBLIC_SENTRY_DSN` and a build with no
+  channel (a local Release build, or expo-updates failing to start)
+  report nothing. Release and dist are the SDK's (bundle id,
+  version, build number), and the SDK adds the update id and channel to
+  each event.
+  - **Source maps** match their bundle by debug ID: `metro.config.js`
+    (`getSentryExpoConfig`) writes the same id into each bundle and its
+    map. EAS Build uploads them, and the iOS debug symbols, from the Xcode
+    and Gradle steps the Sentry plugin adds (`withSentryBuild` in
+    `app.config.ts`); an EAS Update uploads them with `pnpm
+    sentry:sourcemaps` (`sentry-expo-upload-sourcemaps dist`), which
+    `pnpm update:*` runs when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and
+    `SENTRY_PROJECT` are in the shell (with only some, it stops before
+    publishing). Debug builds never upload.
+  - **No token, no upload:** without `SENTRY_AUTH_TOKEN` the plugin turns
+    the upload off, so a build with no Sentry setup still succeeds. The
+    plugin is applied in code, not listed in `plugins`, so its options stay
+    out of the fingerprint: the token is an EAS secret that exists on the
+    builder but not where `eas update` runs, and a listed plugin's options
+    would give builds and updates different runtime versions.
+  - **Settings:** `EXPO_PUBLIC_SENTRY_DSN` (public, in the bundle) in the
+    `preview` and `production` EAS environments; `SENTRY_ORG` and
+    `SENTRY_PROJECT` (plain) and `SENTRY_AUTH_TOKEN` (secret) for the
+    upload, to sentry.io. A preview build's Perfil has «Pruebas»
+    (`SENTRY_TESTS_AVAILABLE`): «Enviar un error de prueba» sends one
+    handled error, «Forzar un cierre por error» throws an uncaught one
+    (the app closes and reports it); no other build shows it.
 - **Splash and fonts:** the native splash (`expo-splash-screen` in
   `app.config.ts`, SEI-56) is the logo mark on the phone's screen
   background: `#F2F4F7` with dark ticks (`splash-icon.png`), or in dark
@@ -474,7 +515,7 @@ The migration's order, scope and tickets are in
   `schedule-appointment` and «Recordatorio» `new-reminder`, both for this
   Vehicle. Historial groups the Services by month as
   the PWA's expandable cards (lines, Taller, notes, «Editar», «Quitar»
-  with its confirm; «Factura» waits for S12), stats «Servicios» and
+  with its confirm; «Factura» opens the invoice, S12 below), stats «Servicios» and
   «Gastado este año», and the last 8 readings, each opening the
   `correct-reading` sheet (`src/vehicle-detail/correct-reading-form.tsx`),
   which fixes a reading's number without moving its date. Uso shows the
@@ -514,6 +555,37 @@ The migration's order, scope and tickets are in
     `usePreventRemove`, driven by `repeat()` so a fast close after typing
     still asks «¿Descartar los cambios?». A clean sheet closes with no
     prompt.
+  - **Invoice photo** (S12, SEI-67). «Factura o recibo» at the end of the
+    form (`src/service/invoice-field.tsx`): «Adjuntar foto» is a
+    `MenuButton` with words (the system menu) offering «Tomar foto» and
+    «Elegir de la galería» (`expo-image-picker`, in the binary since the
+    first build). The picker compresses (JPEG at 60 %, `Compatible`
+    representation on iOS, so no HEIC); no image library is added. The
+    camera asks for its permission; denied, a native alert explains it and
+    offers «Elegir de la galería» and «Abrir Ajustes». The library is the
+    system photo picker, which needs no permission; if it fails while the
+    phone reports photo access denied, the same alert offers the camera.
+    Which picture the form shows (the new photo's file, a signed link to the
+    saved one, a PDF icon) is `invoicePreview`. The draft holds the
+    invoice as `none`, `saved` (the Service's) or `new` (a photo), and
+    `invoiceWrite` (`src/data/service/invoice.ts`, unit-tested) turns it
+    into what saving does: upload, clear, or both. Files go where the PWA
+    puts them, so either app shows the other's: the private
+    `service-invoices` bucket, `<user id>/<service id>/factura-<ms>.<ext>`
+    (`invoicePath`; the bucket's RLS checks the first folder), at most
+    10 MB (`invoice_too_large`). `useSaveService` uploads first, giving a
+    new Service its id in the app (`expo-crypto`'s `randomUUID`), so a
+    failed upload saves nothing and «Guardar» again can't record it twice
+    for it. `services.invoice_path` is written with the Service's other
+    fields; if that write fails, the new file is deleted again. The file the
+    Service stops pointing at (replaced or removed) is deleted last, where
+    the PWA left replaced files behind (`DELETE_UNUSED_INVOICES` in
+    `invoice.ts` switches that off; it awaits the owner's OK). Historial's «Factura» opens
+    the `invoice?serviceId=` modal (`src/service/invoice-viewer.tsx`): the
+    photo fitted to the screen (pinch to zoom on iOS) from a signed link
+    that lasts five minutes (`useInvoiceUrl`, `src/data/service/queries.ts`),
+    or «Abrir PDF» in the system browser for a PDF the PWA took. Invoice
+    images stay in `expo-image`'s memory cache only, never on disk.
   - **The Vehicle's list.** The PWA's expandable Service card — lines
     with part brand, part number and cost, Taller, notas, «Quitar» —
     lives in Detalle del Vehículo's Historial (S6, SEI-61), which
@@ -649,12 +721,18 @@ The migration's order, scope and tickets are in
   Closing the form with changes asks «¿Descartar la Cita?». Editing an
   Appointment has no screen, as in the PWA; Inicio's «Agenda» (#54) is
   not ported.
-- **Estimados** (S10, SEI-65): the PWA's Estimados (as of `6e3b818`)
-  without its chat, in `src/estimates/` (`estimates-screen.tsx`,
-  `estimate-panel.tsx`, `estimate-card.tsx`; the decisions as plain
-  functions in `estimates-logic.ts`, with unit tests). The route
+- **Estimados** (S10, SEI-65; its chat SEI-69): the PWA's Estimados (as
+  of `6e3b818`), in `src/estimates/` (`estimates-screen.tsx`,
+  `estimate-panel.tsx`, `estimate-card.tsx`, `location-gate.tsx`,
+  `chat-panel.tsx`; the decisions as plain functions in
+  `estimates-logic.ts` and `chat-logic.ts`, with unit tests). The route
   (`(estimates)/estimates.tsx`) renders `EstimatesScreen`. Data:
-  `useRequestEstimate` and `useEstimateHistory` (`src/data/estimate/`).
+  `useRequestEstimate` and `useEstimateHistory` (`src/data/estimate/`),
+  `useChat` and `useSendChat` (`src/data/chat/`).
+  - **The switch.** Under the Vehicle line, «Estimar precio / Chat de
+    Seibi» (`Segmented`, «Modo»), on «Estimar precio» when the screen
+    opens. Both panels sit behind the location card below. The switch
+    remounts the screen's scroll: the chat lays out its own (below).
   - **Which Vehicle.** The one Inicio shows (`useActiveVehicle`), unless
     `?vehicle=` names another. The line over the form names it with «N por
     atender» or «Al día»; with two or more it unfolds the others, most
@@ -690,7 +768,8 @@ The migration's order, scope and tickets are in
     words), up to five sources in the in-app browser (`expo-web-browser`,
     as the Vehicle detail's) and «Estimado, no presupuesto». Dollars come
     from `formatUsdRange` (no `currencyDisplay`: Hermes ignores it). The
-    card rises in (`motion.estimate`; still with Reduce Motion).
+    card rises in (`motion.estimate`; still with Reduce Motion). It ends
+    with «Preguntar», which switches to the chat.
   - **«Consultas anteriores».** The chosen Vehicle's last six (from the
     person's last 20 requests, once per Estimate and Vehicle, the same
     `estimate_requests` the PWA lists), with the independent total or «Sin
@@ -699,9 +778,47 @@ The migration's order, scope and tickets are in
   - **Cost.** Each new Estimate spends one of the day's AI calls; the
     function caches an Estimate 30 days per model, engine, job and city, and
     a cached one costs nothing (it still records the request).
-  - **Not here.** The PWA's «Estimar precio / Chat de Seibi» switch and the
-    chat (SEI-69 mounts them above the form), «Preguntar» (chat) and
-    the card's «Agendar» (the Reminder detail has one).
+  - **Chat de Seibi** (SEI-69): follow-up questions about the person's
+    Vehicles, the PWA's ChatPanel. A line names the Vehicle and what to
+    ask; an empty thread offers three questions (everyday ones, or specific
+    ones from Knowledge level intermediate up: `starters`), a tap sending
+    one. The thread is the person's one thread for every Vehicle, oldest
+    first: the latest 100 `chat_messages` (the PWA read the oldest 100, so
+    a long thread stopped growing). The person's bubbles show what they
+    typed; Seibi's, without links (`plainText`), with up to three sources
+    in the in-app browser. «Cómo usamos la IA» opens the Terms.
+    - **Sending.** «Enviar» takes 2 to 1,000 characters (`canSend`; the
+      field stops at 1,000) and sends `{ message, vehicleId }`
+      (`chatRequest`) to the `chat` Edge Function, which scopes the answer
+      to that Vehicle and maintenance (an off-topic question is declined
+      by its prompt), saves the question and the answer, and returns both
+      rows (`chatResponse`, Zod). They join the cached thread
+      (`replyMessages`, `withReply`); there is no refetch. The function
+      answers whole, not in parts (no streaming), so the question shows at
+      once with three pulsing dots, «Seibi está escribiendo», until the
+      answer arrives. A failure shows its `errors.<code>` message under the
+      thread (`ai_limit`: the same daily limit and words as Estimados) and
+      puts the question back in the field. The question on its way is the
+      mutation's own (`usePendingQuestion`, `chatKeys.send`), so a trip to
+      «Estimar precio» and back still shows it and still blocks a second
+      question until the answer arrives.
+    - **The keyboard and the [+].** The chat is the one screen in the tabs
+      with a pinned field, so it doesn't use `TabScroll`: the thread is a
+      `KeyboardChatScrollView` and the field a `KeyboardStickyView`
+      (react-native-keyboard-controller's chat recipe). At rest the field
+      sits level with the floating [+] (`actionsButtonBottom`) and leaves it
+      the bottom right corner; with the keyboard up it rides a small gap
+      above the keyboard, takes the whole width (the [+] is behind the
+      keyboard) and the thread lifts with it, so the keyboard covers
+      neither the field nor the last message. A new message scrolls the
+      thread to its end.
+    - **VoiceOver and TalkBack.** Sending announces «Seibi está
+      escribiendo» (the dots are a busy progress bar); the answer is
+      announced when it arrives («Seibi respondió: …»), and so is a
+      failure (`announceForAccessibilityWithOptions`, queued).
+    - **Cost.** Every question spends one of the day's AI calls; nothing
+      is cached.
+  - **Not here.** The card's «Agendar» (the Reminder detail has one).
 - **Styling:** Unistyles 3 (`react-native-unistyles` on
   `react-native-nitro-modules`; SEI-42's spike proved it on SDK 58 on both
   platforms). The theme lives in `src/theme/`, values from
@@ -935,6 +1052,8 @@ The migration's order, scope and tickets are in
     | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | iOS client for `com.seibiapp.app.dev` | iOS client for `com.seibiapp.app` | iOS client for `com.seibiapp.app` |
     | `EXPO_PUBLIC_TEST_SIGN_IN` | `1` | `1` | never set |
     | `GOOGLE_SERVICES_JSON` (file, not inlined) | Firebase config | Firebase config | Firebase config |
+    | `EXPO_PUBLIC_SENTRY_DSN` | not set (never reports) | Seibi's Sentry project | Seibi's Sentry project |
+    | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` (secret) | not set | set (source map upload) | set (source map upload) |
 - **Push** (SEI-47): Expo Push Service via `expo-notifications`, in
   `src/push/` (`tokens.ts` registers and unregisters, with unit tests;
   `device.ts` binds it to the phone and Supabase; `hooks.ts` for screens;
@@ -1033,7 +1152,7 @@ The migration's order, scope and tickets are in
     render, `useRenderNudge` for the shell), `service/`, `mileage/`
     (`rules.ts`: the Mileage write rules), `reminder/` (hand-written
     Reminders, Reminder state, `rememberTasks`, the Reminder text),
-    `routine/`, `appointment/`, `estimate/`, `profile/`, `task/` (the
+    `routine/`, `appointment/`, `estimate/`, `chat/`, `profile/`, `task/` (the
     Maintenance task catalog), `vpic/`, `account/` and `preferences/`.
     Vehicle, Service, Mileage, Reminder, Routine and Appointment are read
     through **one garage query** (`garage/`: `useGarage`), as in the PWA:
@@ -1044,6 +1163,8 @@ The migration's order, scope and tickets are in
   - **Query keys** come from a factory in each domain's `keys.ts`, never a
     loose string: `garageKeys.user(id)` (`['garage', id]`),
     `profileKeys.user(id)`, `estimateKeys.user(id)`, `taskKeys.catalog`,
+    `invoiceKeys.url(path)` (a signed invoice link; the path starts with
+    the owner's user id),
     `vpicKeys.makes()` / `vpicKeys.models(make, year)`. Keys for the
     person's data carry their user id; each nests under its domain's
     `all`, so invalidating the domain reaches every entry.
@@ -1057,11 +1178,12 @@ The migration's order, scope and tickets are in
     PWA's own checks, ported as they are (`validateVehicle`,
     `validateService`…), each throwing an `InputError`.
   - **Zod at the boundaries** whose shape Seibi doesn't control: the
-    responses of `vehicle-lookup`, `vehicle-render`, `estimates` and
-    `delete-account` (`invokeFunction` in `src/data/functions.ts` takes the
-    schema), the NHTSA vPIC answers (`vpic/schemas.ts`), and the JSON
+    responses of `vehicle-lookup`, `vehicle-render`, `estimates`, `chat`
+    and `delete-account` (`invokeFunction` in `src/data/functions.ts` takes
+    the schema), the NHTSA vPIC answers (`vpic/schemas.ts`), and the JSON
     columns the Edge Functions write (`maintenance_schedules.sources`,
-    `estimates.result`). An unexpected shape is `invalid_response`, never a
+    `estimates.result`, `chat_messages.sources`: one that doesn't parse
+    shows the answer with no sources). An unexpected shape is `invalid_response`, never a
     half-read object. The tests parse real recorded answers in
     `src/data/fixtures/`: seibi-dev's Edge Functions called as the test
     account, a stored `estimates.result` row, and vpic.nhtsa.dot.gov. A

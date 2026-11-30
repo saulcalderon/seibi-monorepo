@@ -1,5 +1,6 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { type ConfigPlugin, withAppDelegate } from 'expo/config-plugins';
+import { withSentry } from '@sentry/react-native/expo';
 
 // Text iOS draws for the app (permission prompts), outside i18next. One file
 // per language, listed in `locales` below.
@@ -81,11 +82,34 @@ const withoutHttpDiskCache: ConfigPlugin = (config) =>
     return mod;
   });
 
+/**
+ * Sentry's native setup (SEI-45): its Xcode and Gradle steps upload the
+ * release build's source maps and debug symbols. The organization and
+ * project come from the build's environment (SENTRY_ORG, SENTRY_PROJECT),
+ * the token only from SENTRY_AUTH_TOKEN (an EAS secret), never from here.
+ * Without the token the upload is turned off, so a build with no Sentry
+ * setup still succeeds; the SDK in the app is the same either way.
+ *
+ * Applied here rather than listed in `plugins`, so none of this reaches the
+ * fingerprint: the token exists on the EAS builder but not where `eas update`
+ * runs, and a listed plugin's options would give the two different runtime
+ * versions, so updates would never reach the build.
+ */
+const withSentryBuild: ConfigPlugin = (config) =>
+  withSentry(config, {
+    // Unset, sentry.properties leaves them out and sentry-cli reads the
+    // same variables at upload time.
+    organization: process.env.SENTRY_ORG,
+    project: process.env.SENTRY_PROJECT,
+    url: 'https://sentry.io/',
+    disableAutoUpload: !process.env.SENTRY_AUTH_TOKEN,
+  });
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const variantName = appVariant();
   const variant = VARIANTS[variantName];
 
-  return withoutHttpDiskCache({
+  return withSentryBuild(withoutHttpDiskCache({
     ...config,
     name: variant.name,
     slug: 'seibi',
@@ -188,5 +212,5 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       : {
           updates: { enabled: false },
         }),
-  });
+  }));
 };
