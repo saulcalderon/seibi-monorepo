@@ -507,6 +507,39 @@ export type Database = {
         }
         Relationships: []
       }
+      push_tokens: {
+        Row: {
+          created_at: string
+          device_name: string | null
+          id: string
+          platform: string
+          receipt_id: string | null
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          device_name?: string | null
+          id?: string
+          platform: string
+          receipt_id?: string | null
+          token: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          device_name?: string | null
+          id?: string
+          platform?: string
+          receipt_id?: string | null
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       reminder_states: {
         Row: {
           last_unknown: boolean
@@ -822,8 +855,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      invoke_push_receipts: { Args: never; Returns: undefined }
       invoke_reminders_daily: { Args: never; Returns: undefined }
       owns_vehicle: { Args: { p_vehicle_id: string }; Returns: boolean }
+      register_push_token: {
+        Args: { p_device_name?: string; p_platform: string; p_token: string }
+        Returns: undefined
+      }
       spend_ai_lookup: {
         Args: { p_limit: number; p_user_id: string }
         Returns: boolean

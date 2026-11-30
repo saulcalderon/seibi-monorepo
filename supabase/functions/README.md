@@ -10,11 +10,15 @@ merge to `main`, after migrations.
 | `vehicle-render-webhook` | fal | HMAC token in the URL |
 | `estimates` | app (Estimados) | user JWT |
 | `chat` | app (Estimados → chat) | user JWT |
-| `reminders-daily` | pg_cron, 14:00 UTC | `x-cron-secret` |
+| `reminders-daily` | pg_cron, 14:00 UTC (send) and 14:30 UTC (`{"receipts": true}`: Expo receipts) | `x-cron-secret` |
 | `delete-account` | app (Perfil) | user JWT |
 
 `reminders-daily` imports `packages/maintenance-engine` by relative path, so
-the app and the push job compute the same Reminders.
+the app and the push job compute the same Reminders. It sends one
+notification per person as Web Push (`push_subscriptions`, the PWA) and
+through the Expo Push Service (`push_tokens`, the native app), and deletes
+the tokens Expo reports as `DeviceNotRegistered`, from the send's tickets
+or, half an hour later, its receipts.
 
 ## Secrets (once per project)
 
@@ -26,7 +30,9 @@ npx supabase secrets set \
   CRON_SECRET=... RENDER_WEBHOOK_SECRET=...
 ```
 
-Optional: `FAL_IMAGE_MODEL` (default `fal-ai/flux-pro/v1.1-ultra`),
+Optional: `EXPO_ACCESS_TOKEN` (only once enhanced push security is on in
+the Expo project; `reminders-daily` sends it as a Bearer token),
+`FAL_IMAGE_MODEL` (default `fal-ai/flux-pro/v1.1-ultra`),
 `AI_DAILY_LIMIT` (default 20), `ALLOWED_ORIGINS`, `OPENAI_BASE_URL`,
 `PUBLIC_FUNCTIONS_URL`. `FAL_3D_MODEL` is no longer read: renders are
 image-only (SEI-48).
@@ -40,7 +46,8 @@ case, so adding the key later just works.
 
 ## Daily push job
 
-The cron job reads two Vault secrets. Run once in the SQL editor:
+The cron jobs (`reminders-daily`, `push-receipts`) read two Vault secrets.
+Run once in the SQL editor:
 
 ```sql
 select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');

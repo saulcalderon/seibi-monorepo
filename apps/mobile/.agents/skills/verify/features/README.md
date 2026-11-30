@@ -87,7 +87,7 @@ handles, required state, commands and observable proof.
   `scripts/reset-first-run.js`.
 - [Perfil](./profile.md): the card with who is signed in, the name,
   Knowledge level and location sheets (saved to the profile the PWA reads),
-  «¿Descartar los cambios?», notifications (off until native push), «Tema»,
+  «¿Descartar los cambios?», the notifications switch, «Tema»,
   the Terms, Privacy Policy and email, sign-out and deletion. Flow:
   `profile`.
 - [Inicio: the Garage](./home.md): the greeting, the stage with the
@@ -106,7 +106,7 @@ handles, required state, commands and observable proof.
   Uso's routines and Datos' sources and withdraw; the `?tab=` deep link and
   the missing state. Flows: `vehicle-detail`, `vehicle-detail-cleanup`.
 - [Avisos](./reminders.md): the active Vehicle's Reminders by status, the
-  other Vehicles' line, the push card's stub, a Reminder's detail with
+  other Vehicles' line, the push card, a Reminder's detail with
   snooze and restore, «Completa tu historial» and «¿Cuándo fue…?»,
   hand-written Reminders created, completed and deleted. Flows:
   `reminders`, `reminders-cleanup`.

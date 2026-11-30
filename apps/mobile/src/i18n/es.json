@@ -683,7 +683,9 @@
     "preferences": "Preferencias",
     "notifications": {
       "label": "Notificaciones de avisos",
-      "unavailable": "Pronto podrás recibirlas en este teléfono."
+      "description": "Te avisamos cuando se acerque un mantenimiento.",
+      "blocked": "Bloqueadas en la configuración de tu teléfono.",
+      "failed": "No pudimos cambiar las notificaciones"
     },
     "legal": {
       "title": "Legal y ayuda",
@@ -693,6 +695,11 @@
       "mailFailed": "No pudimos abrir tu correo. Escríbenos a {{email}}."
     },
     "version": "Seibi · {{version}}"
+  },
+  "push": {
+    "channel": "Avisos",
+    "enabled": "Notificaciones activadas",
+    "enableFailed": "No pudimos activar las notificaciones"
   },
   "theme": {
     "label": "Tema",

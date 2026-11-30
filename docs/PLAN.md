@@ -103,7 +103,7 @@ ticket and keep its behaviour.
 | SEI-44 | Native auth | Apple + Google via `signInWithIdToken`; encrypted session store; `startAutoRefresh` / `stopAutoRefresh` on app state; full name on first Apple sign-in; `Stack.Protected`; email + password test sign-in in `development` / `preview` only; account-deleted screen | — | SEI-41 | yes | SEI-44 |
 | SEI-45 | Sentry | `@sentry/react-native`, source maps from EAS builds | — | SEI-41 | yes | SEI-45 |
 | SEI-46 | CI for the native app | Typecheck, lint, Paradero's 3 check scripts (tokens, contrast, strings) on every PR | Maestro (runs locally only) | SEI-41, SEI-42 | yes | SEI-46 |
-| SEI-47 | Native push | `push_tokens` table + RLS; register the token after sign-in, delete it on sign-out; `reminders-daily` also sends through Expo; a tap opens Avisos | Web Push removal (SEI-49) | SEI-44 | yes | SEI-47 |
+| SEI-47 | Native push | `push_tokens` table + RLS; register the token after sign-in, delete it on sign-out; `reminders-daily` also sends through Expo and deletes dead tokens (tickets and receipts); a tap opens the notification's Vehicle | Web Push removal (SEI-49) | SEI-44 | yes | SEI-47 |
 | SEI-52 | Maestro in CI: canceled 2026-11-16 | — | Simulator proof stays local (`AGENTS.md` → Prove it works) | — | — | SEI-52 |
 
 ### 2 · Migración

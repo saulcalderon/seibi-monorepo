@@ -3,9 +3,9 @@
 The Avisos tab shows the Reminders of the Vehicle Inicio shows: its name,
 year and Plate or Mileage, and «N por atender», «Sin datos» or «Al día».
 A line over it names another Vehicle with something pending and unfolds to
-switch to any other. The «Recibe los avisos en tu teléfono» card has
-«Activar» disabled with «Pronto podrás recibirlas en este teléfono.» until
-native push. The first card holds the overdue Reminders, the upcoming
+switch to any other. The «Recibe los avisos en tu teléfono» card shows
+while the phone can still ask for push; «Activar» shows the system prompt
+and registers this phone (SEI-47). The first card holds the overdue Reminders, the upcoming
 Appointments with «Hecho», the open hand-written Reminders with «Hecho», and «N tareas
 sin fecha», which unfolds «Completa tu historial»; with nothing due it says
 «Nada pendiente». «Por vencer», «Al día» and «Pospuestos» fold under it
@@ -27,8 +27,10 @@ Mileage, «No sé», or the full Service). «Nuevo» opens «Nuevo Recordatorio�
 - `others` `id: avisos-others` (only when another Vehicle has something
   pending): `id: avisos-others-toggle` unfolds `id: avisos-other-<n>`; a
   tap switches Avisos (and Inicio) to that Vehicle.
-- `push` `id: avisos-push` with `id: avisos-push-enable` disabled and `id:
-  avisos-push-unavailable`; hidden when the profile has notifications off.
+- `push` `id: avisos-push` with «Activar» `id: avisos-push-enable`; shown
+  only while the phone can still show its prompt, hidden once allowed or
+  blocked and when the profile has notifications off. The flow does not
+  tap it (the system prompt); push is proven on a phone.
 - `main` `id: avisos-main`: overdue rows `id: avisos-overdue-<n>`,
   appointments `id: avisos-appointment-<n>` with «Hecho» `-done`
   ([appointments.md](./appointments.md)), hand-written Reminders `id:

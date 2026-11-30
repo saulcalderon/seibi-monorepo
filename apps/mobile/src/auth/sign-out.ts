@@ -39,6 +39,9 @@ export function createDeviceWipe(deps: DeviceDeps): () => Promise<void> {
   };
 }
 
+/** How long sign-out waits for `beforeSignOut` before going on without it. */
+const BEFORE_SIGN_OUT_MS = 5_000;
+
 /**
  * The one way to sign out: it ends this session on the server when it can,
  * and always leaves nothing of the person on the device.
@@ -47,10 +50,26 @@ export function createSignOut(
   deps: DeviceDeps & {
     /** `supabase.auth`. */
     auth: { signOut(options: { scope: 'local' }): Promise<{ error: unknown }> };
+    /**
+     * Server clean-up that needs the session, such as taking this phone's
+     * push token off the account (RLS). Run first; a failure or a wait past
+     * 5 s never stops the sign-out.
+     */
+    beforeSignOut?: (() => Promise<unknown>)[];
   },
 ): () => Promise<void> {
   const wipeDevice = createDeviceWipe(deps);
   return async function signOut() {
+    const cleanUps = (deps.beforeSignOut ?? []).map((run) => Promise.resolve().then(run).catch(() => undefined));
+    let stopWaiting = () => {};
+    await Promise.race([
+      Promise.all(cleanUps),
+      new Promise((resolve) => {
+        const timer = setTimeout(resolve, BEFORE_SIGN_OUT_MS);
+        stopWaiting = () => clearTimeout(timer);
+      }),
+    ]);
+    stopWaiting();
     // `local` revokes only this phone's session; the PWA and other phones stay signed in.
     const { error } = await deps.auth.signOut({ scope: 'local' });
     await wipeDevice();

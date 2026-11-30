@@ -1,14 +1,17 @@
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Linking, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { deleteAccount, signOut, useAuth } from '@/auth/session';
-import { useProfile } from '@/data/profile/queries';
+import { useProfile, useUpdateProfile } from '@/data/profile/queries';
 import { levelTitle } from '@/lib/knowledge';
 import { CONTACT_EMAIL, openLegal, type LegalDocument } from '@/lib/legal';
+import { usePushControls, usePushPermission } from '@/push/hooks';
+import { pushStatus } from '@/push/push-logic';
 import { identityFromUser, initials } from '@/shell/identity';
 import { TabScroll } from '@/shell/tab-scroll';
 import { setThemePreference, THEME_PREFERENCES, useThemePreference } from '@/theme/preference';
@@ -121,18 +124,7 @@ function Preferences() {
     <View style={styles.section}>
       <SectionHeader title={t('profile.preferences')} />
       <Card style={styles.list}>
-        {/*
-         * Native push arrives with SEI-47 (expo-notifications, `push_tokens`). Until then the switch
-         * is off and disabled with why, as the PWA's is where a browser can't receive push.
-         */}
-        <Toggle
-          testID="profile-notifications"
-          label={t('profile.notifications.label')}
-          description={t('profile.notifications.unavailable')}
-          value={false}
-          onChange={() => undefined}
-          disabled
-        />
+        <NotificationsToggle />
         <RowDivider />
         <View style={styles.themeRow}>
           <IconTile icon="theme" size="sm" />
@@ -149,6 +141,51 @@ function Preferences() {
       </Card>
       {DEV ? <ThemeCheck /> : null}
     </View>
+  );
+}
+
+/**
+ * «Notificaciones de avisos», the PWA's switch: on when the phone allows
+ * push and `profiles.notifications_enabled` is on. Turning it on shows the
+ * system prompt when the phone still can and registers this phone; off takes
+ * this phone off the account and turns Reminders off (as the PWA, for every
+ * device). Once the phone was told no for good, only Settings can turn it
+ * on, and the switch says so.
+ */
+function NotificationsToggle() {
+  const { t } = useTranslation();
+  const profile = useProfile();
+  const permission = usePushPermission();
+  const controls = usePushControls();
+  const update = useUpdateProfile();
+  const [busy, setBusy] = useState(false);
+  const status = pushStatus(permission.data, profile.data?.notificationsEnabled ?? true);
+
+  async function change(next: boolean) {
+    setBusy(true);
+    try {
+      if (next) {
+        if (await controls.enable()) update.mutate({ notificationsEnabled: true });
+      } else {
+        await controls.disable();
+        update.mutate({ notificationsEnabled: false });
+      }
+    } catch {
+      notify.error(t('profile.notifications.failed'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Toggle
+      testID="profile-notifications"
+      label={t('profile.notifications.label')}
+      description={t(status === 'blocked' ? 'profile.notifications.blocked' : 'profile.notifications.description')}
+      value={status === 'on'}
+      onChange={change}
+      disabled={busy || status === 'blocked' || status === 'unknown'}
+    />
   );
 }
 

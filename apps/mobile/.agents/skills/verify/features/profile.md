@@ -7,8 +7,8 @@ three rows: «Cómo te llamamos» (the name, or «Sin nombre»), «Nivel de
 conocimiento» (the level's title, or «Sin definir») and «Ubicación» («Santa
 Ana, El Salvador», or «Sin definir»); each opens its own sheet, and a save
 shows on the row at once and in the PWA, which reads the same profile.
-«Preferencias» has «Notificaciones de avisos», off and disabled with «Pronto
-podrás recibirlas en este teléfono.» until native push arrives, and «Tema»
+«Preferencias» has «Notificaciones de avisos», native push (SEI-47): on
+when the phone allows it and the profile wants Reminders, and «Tema»
 («Auto · Claro · Oscuro»). «Legal y ayuda» opens «Términos de uso» and
 «Política de privacidad» in the in-app browser and «Escríbenos»
 (hola@seibiapp.com) in the mail app. Under them: «Cerrar sesión», «Eliminar
@@ -21,7 +21,7 @@ mi cuenta» and «Seibi · <version>».
 - `level` «Nivel de conocimiento» (`id: profile-level-row`) opens the sheet (`id: profile-level-sheet`) with «Cambia cómo te explicamos las cosas. Tus datos y avisos no cambian.» and the four levels (`id: profile-level-none|basic|intermediate|advanced`), the chosen one tinted with a chevron; a tap saves it and closes.
 - `location` «Ubicación» (`id: profile-location-row`) opens the sheet (`id: profile-location-sheet`): «País» (`id: profile-location-country`, El Salvador when none is saved) and «Ciudad» (`id: profile-location-city`, 80 characters at most); «Guardar» (`id: profile-location-save`) saves and closes.
 - `guard` closing the name or location sheet with something new typed asks «¿Descartar los cambios?» («Descartar» or «Seguir editando»); a clean sheet closes with no prompt. Each sheet closes with its ✕ (`id: profile-name-close`, `profile-level-close`, `profile-location-close`), a swipe or Back.
-- `notifications` «Notificaciones de avisos» (`id: profile-notifications`) is off and disabled until native push (SEI-47).
+- `notifications` «Notificaciones de avisos» (`id: profile-notifications`): on shows the system prompt when the phone still can and registers this phone in `push_tokens`; off deletes this phone's row and saves `notifications_enabled` off. Disabled, with «Bloqueadas en la configuración de tu teléfono.», once the phone was told no for good.
 - `theme` «Tema» (`id: theme-system`, `theme-night`, `theme-light`) recolours the app in place and is kept across a cold start ([`theme.md`](./theme.md)); in Seibi Dev `id: theme-check` reads `theme: <light|night> (<system|preference>)`.
 - `legal` «Términos de uso» (`id: profile-terms`) and «Política de privacidad» (`id: profile-privacy`) open seibiapp.com's pages in the in-app browser; «Escríbenos» (`id: profile-contact`) opens a new mail to hola@seibiapp.com, or says «No pudimos abrir tu correo…» when the phone has no mail app.
 - `account` «Cerrar sesión» (`id: sign-out`) and «Eliminar mi cuenta» (`id: delete-account`): [`auth.md`](./auth.md).
@@ -56,7 +56,7 @@ Preconditions:
 - Perfil is taller than the screen: «Preferencias» may sit under the tab bar, and «Legal y ayuda», sign-out and deletion are below it. Every flow that taps them scrolls first (`scrollUntilVisible`).
 - The iOS Simulator has no Mail app: «Escríbenos» shows the «No pudimos abrir tu correo» toast there. On a phone (or an emulator with a mail app) it opens a new message.
 - The in-app browser's close button is the system's and its label follows the iOS version and language (the flow matches «Listo», «OK», «Done», «Cerrar» or «Close»). The pages are seibiapp.com's, so the step needs the network.
-- The notifications switch stays off and disabled until SEI-47 ships native push; nothing taps it.
+- The notifications switch shows the system prompt, which a flow cannot answer the same way on every simulator (slim turns push off), so the flow does not tap it. Push is proven on a phone (SEI-47's PR).
 - «Nombre» focuses itself once the sheet settles and the keyboard's rise moves the sheet: a tap aimed at the field mid-move lands on the backdrop and closes the clean sheet. The flow waits for the animation and types into the focused field instead of tapping it.
 - The in-app browser keeps Perfil's hierarchy behind it, so text like «Política de privacidad» matches Perfil's own row; the flow waits for the page's «Actualizado el …» line.
 - While iOS's country menu is open, the sheet drops out of the hierarchy: no `testID` under it is reachable. The flow closes the menu with a tap on a point (`75%, 72%`, the empty sheet beside «Ciudad», outside the menu), the one coordinate tap in the flow, then waits for `profile-location-title`. Android closes it with Back.

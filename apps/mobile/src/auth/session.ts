@@ -6,6 +6,7 @@ import { deleteAccountResponse } from '@/data/account/schemas';
 import { invokeFunction } from '@/data/functions';
 import { queryClient } from '@/data/query-client';
 import { supabase } from '@/lib/supabase';
+import { unregisterPush } from '@/push/device';
 
 import { kvStore, sessionStorage } from './device';
 import { signOutOfGoogle } from './google';
@@ -49,8 +50,11 @@ function publish() {
 const device = { session: sessionStorage, data: kvStore, providers: [signOutOfGoogle], caches: [queryClient] };
 const wipeDevice = createDeviceWipe(device);
 
-/** Signs out and leaves nothing of the person on this device. */
-export const signOut = createSignOut({ ...device, auth: supabase.auth });
+/**
+ * Signs out and leaves nothing of the person on this device. This phone's
+ * push token leaves the account first, while RLS still knows the person.
+ */
+export const signOut = createSignOut({ ...device, auth: supabase.auth, beforeSignOut: [unregisterPush] });
 
 async function showAccountDeleted() {
   accountDeleted = true;
