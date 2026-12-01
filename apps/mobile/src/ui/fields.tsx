@@ -61,6 +61,8 @@ function useFieldSpeech({ label, optional, error, hint }: FieldShellProps) {
 export interface TextFieldProps extends FieldShellProps, Omit<TextInputProps, 'style' | 'placeholderTextColor' | 'testID'> {
   /** A unit shown inside the field, on the right («km»). */
   suffix?: string;
+  /** The unit at 16 pt, regular, instead of 14 pt semibold: the Mileage sheet's reading (PR #54). */
+  largeSuffix?: boolean;
   /** Geist Mono with tabular figures, for numbers. */
   mono?: boolean;
   /** The input itself, to move focus to it (Return on the field before). */
@@ -68,7 +70,7 @@ export interface TextFieldProps extends FieldShellProps, Omit<TextInputProps, 's
 }
 
 /** A single-line text input: the PWA's TextField. */
-export function TextField({ label, hint, error, errorTestID, optional, suffix, mono = false, testID, multiline, onFocus, onBlur, ...input }: TextFieldProps) {
+export function TextField({ label, hint, error, errorTestID, optional, suffix, largeSuffix = false, mono = false, testID, multiline, onFocus, onBlur, ...input }: TextFieldProps) {
   const { theme } = useUnistyles();
   const [focused, setFocused] = useState(false);
   const speech = useFieldSpeech({ label, hint, error, optional });
@@ -96,7 +98,7 @@ export function TextField({ label, hint, error, errorTestID, optional, suffix, m
           style={styles.input}
         />
         {suffix ? (
-          <Text step="subhead" weight={600} tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
+          <Text step={largeSuffix ? 'callout' : 'subhead'} weight={largeSuffix ? 400 : 600} tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
             {suffix}
           </Text>
         ) : null}
@@ -106,7 +108,7 @@ export function TextField({ label, hint, error, errorTestID, optional, suffix, m
 }
 
 /** A multi-line input, three lines tall to start, growing with its text. */
-export function TextAreaField(props: Omit<TextFieldProps, 'multiline' | 'suffix'>) {
+export function TextAreaField(props: Omit<TextFieldProps, 'multiline' | 'suffix' | 'largeSuffix'>) {
   return <TextField {...props} multiline />;
 }
 

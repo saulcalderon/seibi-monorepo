@@ -15,7 +15,7 @@ export function Card({ children, style, ...rest }: ViewProps & { children: React
   );
 }
 
-/** A section's title, with an optional link-style action on the right («Ver todo»). */
+/** A section's title, with an optional quiet action on the right («Ver todo»). */
 export function SectionHeader({
   title,
   action,
@@ -29,15 +29,16 @@ export function SectionHeader({
 }) {
   return (
     <View style={styles.sectionHeader} testID={testID}>
-      <Text step="callout" family="display" heading style={styles.sectionTitle}>
+      {/* Garage type (PR #54): the title 15 pt in Archivo 500 with no tracking, the action 13 pt muted. */}
+      <Text step="body" weight={500} heading style={styles.sectionTitle}>
         {title}
       </Text>
       {action && onAction ? (
         <Pressable accessibilityRole="button" accessibilityLabel={action} onPress={onAction} style={styles.sectionAction}>
-          <Text step="subhead" weight={600} tone="radiant">
+          <Text step="footnote" weight={500} tone="muted">
             {action}
           </Text>
-          <Icon name="forward" size="sm" tone="radiant" />
+          <Icon name="forward" size="sm" tone="muted" />
         </Pressable>
       ) : null}
     </View>

@@ -37,7 +37,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import { palettes, type Palette } from '../src/theme/palettes.ts';
+import { garageStage, palettes, type Palette, type PaletteName } from '../src/theme/palettes.ts';
 
 type Role = keyof Palette;
 type Rgba = [number, number, number, number];
@@ -88,8 +88,16 @@ const TEXT: { fg: Role; on: readonly Role[]; soft?: Role; why: string }[] = [
   { fg: 'ink', on: [], soft: 'radiantSoft', why: 'a chosen option card (Perfil\'s Knowledge level)' },
   { fg: 'muted', on: [], soft: 'radiantSoft', why: 'a chosen option card\'s description' },
   { fg: 'onInverse', on: ['inverse', 'overdue'], why: 'text on inverse surfaces and the error toast' },
-  { fg: 'onRadiant', on: ['radiantStrong', 'radiantPressed'], why: 'the primary button label' },
+  { fg: 'onInverseMuted', on: ['inverse'], why: 'the [+] sheet\'s first action\'s description' },
+  { fg: 'bg', on: ['ink'], why: 'the primary button label (the screen\'s background on an ink fill)' },
+  { fg: 'onRadiant', on: ['radiantStrong'], why: 'the Android [+]\'s glyph' },
 ];
+
+/**
+ * Text on Garage's control fill (`garageStage` → `control`, `--g-control`):
+ * an unselected chip's label, in every palette (chips use it outside Garage too).
+ */
+const ON_CONTROL: Role[] = ['ink'];
 
 /** Non-text colours (WCAG 1.4.11): dots, bars, icons and focus rings on SURFACES. */
 const NON_TEXT: Role[] = ['radiant', 'ok', 'soon', 'overdue', 'unknown'];
@@ -119,6 +127,9 @@ const pairs: Pair[] = Object.entries(palettes).flatMap(([name, palette]) => {
       ...(soft ? SURFACES.map((base) => measure(fg, `${soft} over ${base}`, over(color(soft), color(base)), 4.5, why)) : []),
     ]),
     ...NON_TEXT.flatMap((fg) => SURFACES.map((bg) => measure(fg, bg, color(bg), 3, 'non-text: dots, bars, icons'))),
+    ...ON_CONTROL.map((fg) =>
+      measure(fg, 'garage control', parse(garageStage[name as PaletteName].control), 4.5, 'an unselected chip\'s label'),
+    ),
   ];
 });
 

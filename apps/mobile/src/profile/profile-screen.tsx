@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Alert, Linking, View } from 'react-native';
-import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { deleteAccount, signOut, useAuth } from '@/auth/session';
 import { useProfile } from '@/data/profile/queries';
@@ -35,16 +35,20 @@ const DEV = process.env.EXPO_PUBLIC_APP_VARIANT === 'development';
  * development screens; in a preview build, Sentry's test errors.
  */
 export function ProfileScreen() {
+  const { rt } = useUnistyles();
+  // Garage's palette in light, night in night, as Inicio (PR #54).
   return (
-    <TabScroll testID="profile-screen">
-      <Who />
-      <You />
-      <Preferences />
-      <LegalAndHelp />
-      <Account />
-      {DEV ? <DevSection /> : null}
-      {SENTRY_TESTS_AVAILABLE ? <SentryTest /> : null}
-    </TabScroll>
+    <ScopedTheme name={rt.themeName === 'dark' ? 'dark' : 'garage'}>
+      <TabScroll testID="profile-screen">
+        <Who />
+        <You />
+        <Preferences />
+        <LegalAndHelp />
+        <Account />
+        {DEV ? <DevSection /> : null}
+        {SENTRY_TESTS_AVAILABLE ? <SentryTest /> : null}
+      </TabScroll>
+    </ScopedTheme>
   );
 }
 

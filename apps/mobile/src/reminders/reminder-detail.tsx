@@ -4,7 +4,7 @@ import { openBrowserAsync } from 'expo-web-browser';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { errorMessage } from '@/data/errors';
 import type { VehicleView } from '@/data/garage/types';
@@ -39,6 +39,16 @@ const SOURCE_TITLE_MAX = 48;
  * «Agendar» with its screen, side by side as in the PWA.
  */
 export function ReminderDetailSheet({ vehicleId, taskCode }: { vehicleId?: string; taskCode?: string }) {
+  const { rt } = useUnistyles();
+  // The garage sheet (PR #54's `look="v3"`): Garage's palette on a white panel in light, night in night.
+  return (
+    <ScopedTheme name={rt.themeName === 'dark' ? 'dark' : 'garage'}>
+      <ReminderDetailContent vehicleId={vehicleId} taskCode={taskCode} />
+    </ScopedTheme>
+  );
+}
+
+function ReminderDetailContent({ vehicleId, taskCode }: { vehicleId?: string; taskCode?: string }) {
   const { t } = useTranslation();
   return (
     <WithGarage testID="reminder-detail">
@@ -86,8 +96,8 @@ function Detail({ vehicle, reminder, task }: { vehicle: VehicleView; reminder: R
   };
 
   return (
-    <ScrollView testID="reminder-detail" contentContainerStyle={styles.sheet}>
-      <SheetHeader testID="reminder-detail" title={title} body={vehicleName(vehicle)} />
+    <ScrollView testID="reminder-detail" style={styles.panel} contentContainerStyle={styles.sheet}>
+      <SheetHeader testID="reminder-detail" garage title={title} body={vehicleName(vehicle)} />
 
       <Card style={styles.block}>
         <View style={styles.statusRow}>
@@ -253,6 +263,10 @@ function Fact({ label, value, children, testID }: { label: string; value: string
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // The garage sheet's white panel over the stack's background.
+  panel: {
+    backgroundColor: theme.colors.surface,
+  },
   sheet: {
     gap: theme.space[3],
     paddingHorizontal: theme.space[5],

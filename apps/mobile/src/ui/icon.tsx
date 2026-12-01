@@ -127,7 +127,9 @@ export type IconTone =
   | 'overdue'
   | 'unknown'
   | 'onInverse'
-  | 'onRadiant';
+  | 'onRadiant'
+  /** On an `ink` fill: the primary button's icons. */
+  | 'bg';
 
 export interface IconProps {
   name: IconName;
