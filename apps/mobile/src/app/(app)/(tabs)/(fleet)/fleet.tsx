@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { SearchBarCommands } from 'react-native-screens';
-import { StyleSheet } from 'react-native-unistyles';
+import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { byUrgency } from '@/data/garage/derive';
 import type { VehicleView } from '@/data/garage/types';
@@ -28,9 +28,19 @@ const needsAttention = (v: VehicleView) => v.health === 'overdue' || v.health ==
  * then the most urgent, searchable by make, model, year or Plate in the
  * header's search bar and filtered by health. A Vehicle opens its detail in
  * this tab; «Agregar» opens the Vehicle form. Withdrawn Vehicles wait under
- * the list for 30 days, ready to be restored.
+ * the list for 30 days, ready to be restored. It wears Inicio's garage look
+ * (PR #54): the `garage` palette in light, night in night.
  */
 export default function FleetScreen() {
+  const { rt } = useUnistyles();
+  return (
+    <ScopedTheme name={rt.themeName === 'dark' ? 'dark' : 'garage'}>
+      <Fleet />
+    </ScopedTheme>
+  );
+}
+
+function Fleet() {
   const { t } = useTranslation();
   const router = useRouter();
   const garage = useGarage();
@@ -104,7 +114,7 @@ export default function FleetScreen() {
   const header = (
     <View style={styles.header}>
       <View style={styles.summaryRow}>
-        <Text testID="fleet-summary" step="subhead" tone="muted" style={styles.summary}>
+        <Text testID="fleet-summary" step="footnote" weight={500} tone="muted" style={styles.summary}>
           {summary}
         </Text>
         <Button testID="fleet-add" variant="secondary" size="sm" icon="add" label={t('fleet.addShort')} accessibilityLabel={t('fleet.add')} onPress={add} />

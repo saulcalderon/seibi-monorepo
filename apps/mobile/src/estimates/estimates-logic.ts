@@ -118,10 +118,10 @@ export type EstimatesMode = 'estimate' | 'chat';
 /** The mode Estimados opens on, as the PWA's: the price form. */
 export const INITIAL_MODE: EstimatesMode = 'estimate';
 
-/** The switch's two options, in the PWA's order. */
-export function modeOptions(t: TFunction): { value: EstimatesMode; label: string }[] {
+/** The switch's two options, in the PWA's order, each with its icon (PR #54: Calculator, MessageCircle). */
+export function modeOptions(t: TFunction): { value: EstimatesMode; label: string; icon: 'estimates' | 'chat' }[] {
   return [
-    { value: 'estimate', label: t('estimates.mode.estimate') },
-    { value: 'chat', label: t('estimates.mode.chat') },
+    { value: 'estimate', label: t('estimates.mode.estimate'), icon: 'estimates' },
+    { value: 'chat', label: t('estimates.mode.chat'), icon: 'chat' },
   ];
 }

@@ -95,10 +95,10 @@
       "spoken": "{{name}} {{year}}, {{details}}, {{status}}",
       "spokenHome": "{{name}} {{year}}, en Inicio, {{details}}, {{status}}",
       "plateAndOdometer": "{{plate}} · {{odometer}}",
+      "platePrefix": "{{plate}} · ",
       "more": "Más acciones para {{name}}",
       "edit": "Editar Vehículo",
-      "withdraw": "Retirar de mi flota",
-      "tapForMore": "Toca para ver más de tu Vehículo"
+      "withdraw": "Retirar de mi flota"
     },
     "withdrawn": {
       "show": "Ver Vehículos retirados ({{count}})",

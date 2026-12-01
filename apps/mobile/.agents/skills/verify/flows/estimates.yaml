@@ -1,6 +1,7 @@
 # Feature: Estimados (features/estimates.md), S10 / SEI-65, on the shared
 # seibi-dev test account. Open the Estimados tab, ask for ONE Estimate («Cambio
-# de aceite», by its task chip), see the waiting line, the result and the new
+# de aceite», by its task chip; first switching to «Chat de Seibi» and back,
+# which asks nothing), see the waiting line, the result and the new
 # row in «Consultas anteriores», and open a source. Run through
 # scripts/verify.sh drive <ios|android> estimates.
 #
@@ -37,6 +38,22 @@ name: Estimados asks for one Estimate and lists it in the past queries
     timeout: 15000
 - waitForAnimationToEnd
 - takeScreenshot: estimates-01-form
+
+# --- The switch: «Chat de Seibi» and back to «Estimar precio». Only reads the chat; asks nothing.
+- tapOn:
+    id: estimates-mode-chat
+- extendedWaitUntil:
+    visible:
+      id: chat-input
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: estimates-01b-mode-chat
+- tapOn:
+    id: estimates-mode-estimate
+- extendedWaitUntil:
+    visible:
+      id: estimates-task-engine_oil
+    timeout: 15000
 
 # --- The one request: «Cambio de aceite» by its chip.
 - tapOn:

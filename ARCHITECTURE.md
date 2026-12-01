@@ -445,10 +445,15 @@ The migration's order, scope and tickets are in
     `EXPO_PUBLIC_APP_VARIANT` like the data check). It shows what the
     shared test account can't: paging, a missing poster, the cards and
     the empty state. It writes nothing to seibi-dev.
-- **Mi flota** (`(fleet)/fleet.tsx`, S5, SEI-60): the PWA's Fleet. A
-  FlashList of cards (`src/vehicle/fleet-card.tsx`): the Model render or
-  the silhouette in the Vehicle's paint, name and year, Plate and current
-  odometer, health. The Vehicle Inicio shows comes first (a house icon),
+- **Mi flota** (`(fleet)/fleet.tsx`, S5, SEI-60; the garage look of PR
+  #54, SEI-82): the PWA's Fleet, in the `garage` palette in a
+  `ScopedTheme` in light and the night theme in night, as Inicio. A
+  FlashList of cards (`src/vehicle/fleet-card.tsx`), each one pressable:
+  the Model render or the silhouette in the Vehicle's paint on the garage
+  control's fill, name and year, Plate and current odometer, and its
+  health as a line, no pill (`FleetHealth`, `fleetHealth`): a red dot and
+  «Vencido» or «Pronto» in the alert tone, «Al día» or «Sin datos» muted.
+  The Vehicle Inicio shows comes first (a house icon),
   then by urgency (`byUrgency`). From the first time the fleet has two or
   more Vehicles the header gets the system search bar (`Stack.SearchBar`;
   at the bottom on iOS 26) and the list the «Todos · Requiere atención ·
@@ -673,7 +678,11 @@ The migration's order, scope and tickets are in
     due it says «Nada pendiente». «Por vencer» (always), «Al día» and
     «Pospuestos» (when not empty) are folded cards with their count. Every
     status has its words, never colour alone. The Vehicle's header says
-    «N por atender», «Sin datos» or «Al día» (`vehicleBadge`).
+    «N por atender» (a red dot, in the alert tone), «Sin datos» or «Al
+    día» (muted) (`vehicleBadge`), no pill.
+  - **Look** (PR #54, SEI-82): Inicio's, the `garage` palette in a
+    `ScopedTheme` in light and the night theme in night; Vehicle
+    pictures sit on the garage control's fill.
   - **Sheets** (`formSheet` routes in `(app)`):
 
     | Route | Opens | Who opens it |
@@ -729,8 +738,12 @@ The migration's order, scope and tickets are in
   (`(estimates)/estimates.tsx`) renders `EstimatesScreen`. Data:
   `useRequestEstimate` and `useEstimateHistory` (`src/data/estimate/`),
   `useChat` and `useSendChat` (`src/data/chat/`).
+  - **Look** (PR #54, SEI-82): Inicio's, the `garage` palette in a
+    `ScopedTheme` in light and the night theme in night.
   - **The switch.** Under the Vehicle line, «Estimar precio / Chat de
-    Seibi» (`Segmented`, «Modo»), on «Estimar precio» when the screen
+    Seibi» (`mode-switch.tsx`, a radio group «Modo»): the two options
+    with their icon on the garage control's fill, the chosen one inverse,
+    stacked at accessibility text sizes; on «Estimar precio» when the screen
     opens. Both panels sit behind the location card below. The switch
     remounts the screen's scroll: the chat lays out its own (below).
   - **Which Vehicle.** The one Inicio shows (`useActiveVehicle`), unless

@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { AppointmentRow } from '@/appointments/appointment-row';
 import type { VehicleView } from '@/data/garage/types';
@@ -35,9 +35,19 @@ import { ReminderRow } from './reminder-row';
  * Vehicle's overdue Reminders, Appointments (with «Hecho») and
  * hand-written Reminders in one card, and «Por vencer», «Al día» and «Pospuestos» folded under it. A
  * Reminder opens its detail (`/reminder`); «N tareas sin fecha» unfolds
- * «Completa tu historial». «Nuevo» writes a hand-written Reminder.
+ * «Completa tu historial». «Nuevo» writes a hand-written Reminder. It wears
+ * Inicio's garage look (PR #54): the `garage` palette in light, night in night.
  */
 export function AvisosScreen() {
+  const { rt } = useUnistyles();
+  return (
+    <ScopedTheme name={rt.themeName === 'dark' ? 'dark' : 'garage'}>
+      <Avisos />
+    </ScopedTheme>
+  );
+}
+
+function Avisos() {
   const { t } = useTranslation();
   const router = useRouter();
   const garage = useGarage();
@@ -238,15 +248,17 @@ function VehicleAvisos({ vehicle, tasks, level }: { vehicle: VehicleView; tasks:
       <View style={styles.vehicleHeader}>
         <VehicleThumb vehicle={vehicle} />
         <View style={styles.grow}>
-          <Text testID="avisos-vehicle-name" step="callout" family="display" heading numberOfLines={1}>
+          <Text testID="avisos-vehicle-name" step="body" weight={500} heading numberOfLines={1}>
             {vehicleName(vehicle)}
           </Text>
           <Text step="footnote" tone="muted" numberOfLines={1}>
             {vehicle.year} · {plateOrMileage(vehicle, t('reminders.noMileage'))}
           </Text>
         </View>
+        {/* PR #54: no pill; a red dot and the count in the alert tone when something is overdue. */}
         <View style={styles.badge} testID="avisos-badge">
-          <Text step="caption" weight={600}>
+          {badge.kind === 'pending' ? <View style={styles.alertDot} /> : null}
+          <Text step="footnote" weight={500} tone={badge.kind === 'pending' ? 'overdue' : 'muted'}>
             {badgeText}
           </Text>
         </View>
@@ -389,10 +401,16 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.space[1],
   },
   badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space[1.5],
+    flexShrink: 0,
+  },
+  alertDot: {
+    width: theme.size.dot,
+    height: theme.size.dot,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surface2,
-    paddingHorizontal: theme.space[2.5],
-    paddingVertical: theme.space[1],
+    backgroundColor: theme.colors.overdue,
   },
   line: {
     flexDirection: 'row',

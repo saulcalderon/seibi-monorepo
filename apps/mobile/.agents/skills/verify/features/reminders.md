@@ -21,7 +21,8 @@ Mileage, «No sé», or the full Service). «Nuevo» opens «Nuevo Recordatorio�
 ## Sub-features
 
 - `screen` `id: reminders-screen`; the Vehicle's name `id:
-  avisos-vehicle-name` and status `id: avisos-badge`; loading `id:
+  avisos-vehicle-name` and status `id: avisos-badge` («N por atender»
+  with a red dot, else «Al día» or «Sin datos»); loading `id:
   avisos-loading`, error `id: avisos-error`, no Vehicle `id: avisos-empty`
   («Aún no hay avisos», `id: avisos-add-vehicle`).
 - `others` `id: avisos-others` (only when another Vehicle has something
