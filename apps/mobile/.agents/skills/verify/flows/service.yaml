@@ -21,23 +21,12 @@ name: Record a Service from the [+], edit it and withdraw it
       TEST_PASSWORD: ${TEST_PASSWORD}
 - startRecording: service
 
-# --- Before: the oil change has no Service yet, so Avisos' «Completa tu
-# historial» (folded under «N tareas sin fecha» since SEI-82) asks for it.
+# --- Before: the oil change has no Service yet, so Avisos asks when it was.
 - tapOn:
     id: tab-reminders
 - extendedWaitUntil:
-    visible:
-      id: avisos-unknown-toggle
+    visible: 'Cambio de aceite, ¿Cuándo fue la última vez\?'
     timeout: 20000
-- tapOn:
-    id: avisos-unknown-toggle
-# Centred: at the bottom edge the chip sits under the tab bar.
-- scrollUntilVisible:
-    element:
-      id: avisos-history-task-engine_oil
-    centerElement: true
-    timeout: 15000
-- waitForAnimationToEnd
 - takeScreenshot: service-01-reminders-before
 
 # --- The [+] → «Registrar un Servicio» opens the form on the active Vehicle.
@@ -192,8 +181,7 @@ name: Record a Service from the [+], edit it and withdraw it
 
 # --- After: the oil change's Reminder now counts from this Service; it
 # leaves the top of the list (unknown Reminders come first) for its place.
-- assertNotVisible:
-    id: avisos-history-task-engine_oil
+- assertNotVisible: 'Cambio de aceite, ¿Cuándo fue la última vez\?'
 - scrollUntilVisible:
     element:
       text: 'Cambio de aceite, En .*'

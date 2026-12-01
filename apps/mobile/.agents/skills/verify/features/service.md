@@ -80,9 +80,8 @@ Preconditions:
   «Bombillo de freno» (what `service` records). Run it before `service`
   whenever a previous run died mid-way.
 - **Record, edit, withdraw.** `drive ios service` (then `android`). It
-  signs in before `startRecording`, checks Avisos' «Completa tu
-  historial» («N tareas sin fecha») asks for «Cambio de aceite»
-  (`avisos-history-task-engine_oil`, `service-01-reminders-before`), opens the
+  signs in before `startRecording`, checks Avisos asks «Cambio de aceite,
+  ¿Cuándo fue la última vez?» (`service-01-reminders-before`), opens the
   form from [+] (`service-02-form`), proves the guards («Agrega al menos
   un trabajo o pieza.», `service-03-items-required`; the missing reading,
   `service-06-mileage-required`) and the keyboards (`service-04`…`07`,
