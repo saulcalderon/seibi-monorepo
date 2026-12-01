@@ -229,8 +229,15 @@ name: Avisos shows the Reminders, snoozes one and handles hand-written ones
     id: new-reminder-what
 - inputText: verify SEI-64 borrar
 - waitForAnimationToEnd
+# As in Avisos above: the keyboard settles first, or the tap lands on a sheet
+# still moving and nothing saves (SEI-84); a missed tap is retried.
+- assertVisible:
+    text: verify SEI-64 borrar
+- assertVisible:
+    id: new-reminder-save
 - tapOn:
     id: new-reminder-save
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     notVisible:
       id: new-reminder-title

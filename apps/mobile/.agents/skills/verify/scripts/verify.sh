@@ -602,7 +602,7 @@ cmd_batch() {
 # reads. Maestro needs a booted device, not Metro or the app. The account's
 # state before (and after) goes to before.json (after.json) in the run's folder.
 cmd_reset() {
-  local platform mode=reset device run_dir status=0 supabase_url which state
+  local platform mode=reset device run_dir status=0 supabase_url which state log_file
   platform="$(platform_arg "${1:-}")"
   case "${2:-}" in
     "") ;;
@@ -632,12 +632,17 @@ cmd_reset() {
     --test-output-dir "$run_dir" --debug-output "$run_dir/debug" \
     --format junit --output "$run_dir/report.xml" 2>&1 | tee "$run_dir/maestro.log" || status=1
   scrub_password "$run_dir"
-  # The script logs each state as one JSON line: `test-account before: {…}`.
+  # The script logs each state as one JSON line, which Maestro writes to its
+  # debug log as `… JsConsole: test-account before: {…}` (commands.json and
+  # the logs also hold the script's source, which names the same prefix).
+  log_file="$(find "$run_dir/debug" -name maestro.log | head -1)"
+  [[ -n "$log_file" ]] && grep -m1 -oE "JsConsole: test-account (reset|check): .*" "$log_file" | sed 's/^JsConsole: //' || true
   for which in before after; do
-    state="$(grep -rhoE "test-account $which: \{.*\}" "$run_dir" 2>/dev/null | head -1 | sed "s/^test-account $which: //" || true)"
+    state=""
+    [[ -n "$log_file" ]] && state="$(grep -m1 -oE "JsConsole: test-account $which: \{.*\}$" "$log_file" | sed "s/^JsConsole: test-account $which: //" || true)"
     [[ -n "$state" ]] || continue
-    printf '%s\n' "$state" | python3 -I -m json.tool > "$run_dir/$which.json" || printf '%s\n' "$state" > "$run_dir/$which.json"
-    echo "$which:    $run_dir/$which.json"
+    printf '%s\n' "$state" | python3 -I -m json.tool > "$run_dir/$which.json" || { log "$which state is not JSON"; status=1; }
+    printf '%-10s %s\n' "$which:" "$run_dir/$which.json"
   done
   [[ -f "$run_dir/before.json" ]] || { log "the script logged no state; see $run_dir/maestro.log"; status=1; }
   [[ "$mode" == check || -f "$run_dir/after.json" ]] || status=1
