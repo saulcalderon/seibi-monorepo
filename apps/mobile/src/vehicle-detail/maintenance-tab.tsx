@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { View, type ViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native-unistyles';
 
@@ -19,7 +19,7 @@ import { Card, RowDivider, SectionHeader } from '@/ui/card';
 import { Icon } from '@/ui/icon';
 import { Text } from '@/ui/text';
 
-import { scheduleBanner, scheduleGeneralBody } from './detail-logic';
+import { scheduleBanner, scheduleGeneralBody, type AnchorRef } from './detail-logic';
 
 /**
  * Mantenimiento: the schedule banner, «Completa tu historial», the Reminder
@@ -28,7 +28,7 @@ import { scheduleBanner, scheduleGeneralBody } from './detail-logic';
  * «Cancelar» (S13); a hand-written Reminder has «Hecho» and the bin.
  * «Agendar Cita» and «Recordatorio» write new ones for this Vehicle.
  */
-export function MaintenanceTab({ vehicle }: { vehicle: VehicleView }) {
+export function MaintenanceTab({ vehicle, anchor }: { vehicle: VehicleView; anchor: AnchorRef<ViewInstance> }) {
   const { t } = useTranslation();
   const router = useRouter();
   const garage = useGarage();
@@ -45,7 +45,7 @@ export function MaintenanceTab({ vehicle }: { vehicle: VehicleView }) {
       <ScheduleBanner vehicle={vehicle} />
       <HistoryCard testID="detail-history" vehicleId={vehicle.id} reminders={vehicle.reminders.filter((r) => r.status === 'unknown')} tasks={byCode} level={profile.data?.knowledgeLevel} />
       {groups.map((g) => (
-        <View key={g.status} style={styles.section} testID={`reminder-group-${g.status}`}>
+        <View key={g.status} ref={anchor(g.status)} style={styles.section} testID={`reminder-group-${g.status}`}>
           <SectionHeader title={`${t(`status.${g.status}`)} (${g.items.length})`} />
           <Card>
             {g.items.map((reminder, index) => (

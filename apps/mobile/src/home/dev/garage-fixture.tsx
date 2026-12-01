@@ -50,6 +50,16 @@ function vehicle(id: string, paint: PaintCode, fields: Partial<VehicleRecord>): 
   };
 }
 
+/** An upcoming Appointment, `shop` or none («Cita en el taller»). */
+function appointment(id: string, scheduledOn: string, shop: string | null) {
+  return { id, scheduledOn, shop, notes: null, taskCodes: [], serviceId: null, canceledAt: null };
+}
+
+/** An open hand-written Reminder (sample data, not UI text). */
+function manualReminder(id: string, dueOn: string, title: string) {
+  return { id, title, notes: null, dueOn, doneAt: null };
+}
+
 /** A maintenance Service with one Service item per task, on a day `daysAgo` before today at `reading`. */
 function service(id: string, daysAgo: number, reading: number, taskCodes: string[], today: string) {
   return {
@@ -68,7 +78,8 @@ function service(id: string, daysAgo: number, reading: number, taskCodes: string
 
 /**
  * Two Vehicles: a Toyota Yaris with the poster seibi-dev already has (public
- * bucket), recent readings and Services, so «Estado» has cards; and a red
+ * bucket), recent readings and Services, so «Estado» has cards, and two
+ * Appointments and a hand-written Reminder for «Próximos»; and a red
  * Mazda 3 with no poster yet and an old reading, so it shows its silhouette
  * and the Mileage hint.
  */
@@ -89,6 +100,11 @@ function fixtureRecords(today: string): VehicleRecord[] {
         service('s1', 200, 46900, ['engine_oil', 'oil_filter'], today),
         service('s2', 60, 50100, ['tire_rotation', 'air_filter'], today),
       ],
+      appointments: [
+        appointment('a1', addDays(today, 12), 'Taller Central'),
+        appointment('a2', addDays(today, 1), null),
+      ],
+      manualReminders: [manualReminder('m1', addDays(today, 5), 'Renovar el marchamo')],
     }),
     vehicle('fixture-mazda', 'red', {
       brand: 'Mazda',
@@ -120,6 +136,7 @@ export function GarageFixtureScreen() {
       onOpenVehicle={() => undefined}
       onUpdateMileage={() => undefined}
       onOpenReminder={() => undefined}
+      onOpenStatus={() => undefined}
       onAddVehicle={() => undefined}
       onRetry={() => void tasks.refetch()}
     />

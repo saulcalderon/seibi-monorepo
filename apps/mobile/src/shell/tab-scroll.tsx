@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ScrollView, type ScrollViewProps } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import { ScrollView, type ScrollViewInstance, type ScrollViewProps } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { KEYBOARD_DISMISS } from '@/ui/form';
@@ -15,17 +15,21 @@ export function TabScroll({
   children,
   flush = false,
   keyboardShouldPersistTaps,
+  ref,
   testID,
 }: {
   children: ReactNode;
   flush?: boolean;
   /** A screen with a field in it (Estimados) passes `handled`, so a tap on a button works while the keyboard is up. */
   keyboardShouldPersistTaps?: ScrollViewProps['keyboardShouldPersistTaps'];
+  /** The Vehicle detail scrolls itself to a section (PR #54's tiles and `focus`). */
+  ref?: Ref<ScrollViewInstance>;
   testID?: string;
 }) {
   styles.useVariants({ flush });
   return (
     <ScrollView
+      ref={ref}
       testID={testID}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps={keyboardShouldPersistTaps}
