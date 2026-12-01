@@ -131,8 +131,9 @@ handles, required state, commands and observable proof.
 - [Registrar un Servicio](./service.md): the form sheet from [+] and the
   Vehicle's «Servicios», tasks and lines, validation order, the Mileage
   reading it writes, edit and withdraw, «¿Descartar los cambios?».
-  Flows: `service`, `service-discard`, `service-cleanup`; subflow
-  `service-hide-keyboard.yaml`.
+  Flows: `service`, `service-discard`, `service-cleanup`; subflows
+  `form-close-keyboard.yaml` (puts the keyboard away from a field and
+  waits for it to go) and the older `service-hide-keyboard.yaml`.
 - [La factura de un Servicio](./invoice.md): «Factura o recibo» in the
   Service form, from the camera or the library, uploaded where the PWA
   keeps invoices; «Factura» on the Historial card opens it; replace and

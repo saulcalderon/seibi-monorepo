@@ -80,13 +80,15 @@ Preconditions:
   «Bombillo de freno» (what `service` records). Run it before `service`
   whenever a previous run died mid-way.
 - **Record, edit, withdraw.** `drive ios service` (then `android`). It
-  signs in before `startRecording`, checks Avisos asks «Cambio de aceite,
-  ¿Cuándo fue la última vez?» (`service-01-reminders-before`), opens the
+  signs in before `startRecording`, checks Avisos lists «Cambio de aceite»
+  among the tasks with no date (`avisos-unknown-toggle` →
+  `avisos-history-task-engine_oil`, `service-01-reminders-before`), opens the
   form from [+] (`service-02-form`), proves the guards («Agrega al menos
   un trabajo o pieza.», `service-03-items-required`; the missing reading,
   `service-06-mileage-required`) and the keyboards (`service-04`…`07`,
-  hiding each with the subflow `service-hide-keyboard.yaml`), saves
-  (`service-08-saved`), shows Avisos answered (`service-09-reminders-after`)
+  hiding each with the subflow `form-close-keyboard.yaml`), saves
+  (`service-08-saved`), shows the oil change gone from the tasks with no
+  date (`service-09-reminders-after`)
   and the Service in the Vehicle's list (`service-10-vehicle-services`),
   edits it (`service-11-edit`, `service-12-edited`) and withdraws it
   (`service-13-withdraw-confirm`, `service-14-withdrawn`) — the run leaves
@@ -107,9 +109,20 @@ Preconditions:
 - The shared test account changes under you: pick the Vehicle by name in
   `service-vehicle` («… 2015»), not by position; rerun if it was
   withdrawn mid-run.
-- The keyboard hides each field under it: the flow scrolls every field
-  into view before tapping and hides the keyboard with
-  `service-hide-keyboard.yaml` (the number pad has no return key).
+- The keyboard hides each field under it, and with it up the save bar
+  rides on it: a field under the bar still counts as visible to Maestro,
+  and a tap on it lands on «Guardar Servicio» (SEI-83). So a flow puts the
+  keyboard away after each field with `form-close-keyboard.yaml` (`env:
+  FIELD: <the field's testID>`): it taps the field's label
+  (`<field>-label`, plain text the form answers by putting the keyboard
+  away) and waits until no keyboard key is left. A drag on the form (the
+  older `service-hide-keyboard.yaml`) often leaves the keyboard up on iOS
+  right after Maestro types, and doesn't check. On Android both press
+  Back.
+- Going back up the form, scroll `direction: UP` only to a field that is
+  close: a scroll past the form's top drags the sheet down and asks
+  «¿Descartar los cambios?». To get back to the task chips, tap «Guardar
+  Servicio» with no task: the error scrolls «¿Qué se hizo?» into view.
 - Android shows an «Open|Abrir» app-link sheet on the `seibi-dev://vehicle/…`
   deep link; `service-discard` already taps it for iOS — check the same
   step's shape if a new flow deep-links on Android.

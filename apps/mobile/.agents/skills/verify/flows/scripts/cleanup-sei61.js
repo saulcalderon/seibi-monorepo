@@ -1,5 +1,6 @@
-// Maestro runScript (vehicle-detail-cleanup.yaml): removes what a failed
-// `vehicle-detail` run left on the test account — Services whose notes are
+// Maestro runScript (vehicle-detail.yaml, before it starts and when it ends,
+// passed or failed; vehicle-detail-cleanup.yaml): removes what a
+// `vehicle-detail` run left on the test account — Services whose notes start
 // «verify SEI-61» (soft-deleted, the way the app withdraws) and Routines
 // whose name starts «verify SEI-61» (deleted). GraalJsHttp has no PATCH, so
 // each Service's full row is read and PUT back with deleted_at set. Only
@@ -20,7 +21,7 @@ const auth = {
   'Content-Type': 'application/json',
 };
 
-const found = http.get(SUPABASE_URL + '/rest/v1/services?select=*&notes=eq.verify%20SEI-61&deleted_at=is.null', {
+const found = http.get(SUPABASE_URL + '/rest/v1/services?select=*&notes=like.verify%20SEI-61*&deleted_at=is.null', {
   headers: auth,
 });
 if (!found.ok) throw new Error('reading the verify SEI-61 Services failed: HTTP ' + found.status);

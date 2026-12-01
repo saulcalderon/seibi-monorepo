@@ -1,0 +1,31 @@
+# Subflow, not driven alone: puts the keyboard away from a form field and
+# waits until it is gone, so the next tap never lands on a field the keyboard
+# or the action bar riding on it covers (SEI-83). FIELD is the field's
+# testID. On iOS it taps the field's label (`<FIELD>-label`), the way a person
+# taps outside a field: the label is plain text just above the field, which
+# the form keeps in view over the keyboard, and the form's scroll view
+# answers a tap on it by putting the keyboard away (keyboardShouldPersistTaps
+# "handled"). A drag on the form, as service-hide-keyboard.yaml does, often
+# leaves the keyboard up right after Maestro types. On Android, Back.
+# Features: features/service.md, features/vehicle-detail.md.
+appId: ${APP_ID}
+name: Put the keyboard away from a form field
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: ${FIELD}-label
+      # Both the letter keyboard and the number pad list these keys.
+      - extendedWaitUntil:
+          notVisible:
+            id: 'UIKeyboardLayoutStar.*|dictation'
+          timeout: 5000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+# The sheet settles back to its height once the keyboard is gone.
+- waitForAnimationToEnd

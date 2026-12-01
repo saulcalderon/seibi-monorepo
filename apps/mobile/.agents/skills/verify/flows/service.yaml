@@ -21,12 +21,22 @@ name: Record a Service from the [+], edit it and withdraw it
       TEST_PASSWORD: ${TEST_PASSWORD}
 - startRecording: service
 
-# --- Before: the oil change has no Service yet, so Avisos asks when it was.
+# --- Before: the oil change has no Service yet, so Avisos lists it among
+# the tasks with no date («N tareas sin fecha», SEI-82).
 - tapOn:
     id: tab-reminders
 - extendedWaitUntil:
-    visible: 'Cambio de aceite, ¿Cuándo fue la última vez\?'
+    visible:
+      id: avisos-unknown-toggle
     timeout: 20000
+- tapOn:
+    id: avisos-unknown-toggle
+- scrollUntilVisible:
+    element:
+      id: avisos-history-task-engine_oil
+    centerElement: true
+    timeout: 15000
+- waitForAnimationToEnd
 - takeScreenshot: service-01-reminders-before
 
 # --- The [+] → «Registrar un Servicio» opens the form on the active Vehicle.
@@ -86,7 +96,10 @@ name: Record a Service from the [+], edit it and withdraw it
     id: service-save
 - takeScreenshot: service-04-keyboard-text
 # Costs per line: their sum is the total.
-- runFlow: service-hide-keyboard.yaml
+- runFlow:
+    file: form-close-keyboard.yaml
+    env:
+      FIELD: service-item-1-name
 - scrollUntilVisible:
     element:
       id: service-per-item-cost
@@ -103,7 +116,10 @@ name: Record a Service from the [+], edit it and withdraw it
 - assertVisible:
     id: service-save
 - takeScreenshot: service-05-keyboard-number
-- runFlow: service-hide-keyboard.yaml
+- runFlow:
+    file: form-close-keyboard.yaml
+    env:
+      FIELD: service-item-0-cost
 - scrollUntilVisible:
     element:
       id: service-item-1-cost
@@ -111,7 +127,10 @@ name: Record a Service from the [+], edit it and withdraw it
 - tapOn:
     id: service-item-1-cost
 - inputText: '12'
-- runFlow: service-hide-keyboard.yaml
+- runFlow:
+    file: form-close-keyboard.yaml
+    env:
+      FIELD: service-item-1-cost
 - scrollUntilVisible:
     element:
       id: service-items-total
@@ -129,7 +148,10 @@ name: Record a Service from the [+], edit it and withdraw it
 - tapOn:
     id: service-mileage
 - eraseText: 12
-- runFlow: service-hide-keyboard.yaml
+- runFlow:
+    file: form-close-keyboard.yaml
+    env:
+      FIELD: service-mileage
 - tapOn:
     id: service-save
 - extendedWaitUntil:
@@ -142,7 +164,10 @@ name: Record a Service from the [+], edit it and withdraw it
 - assertVisible:
     id: service-mileage
     text: '52,000'
-- runFlow: service-hide-keyboard.yaml
+- runFlow:
+    file: form-close-keyboard.yaml
+    env:
+      FIELD: service-mileage
 
 # --- Shop and notes; Guardar stays above the keyboard on the last field.
 - scrollUntilVisible:
@@ -152,7 +177,10 @@ name: Record a Service from the [+], edit it and withdraw it
 - tapOn:
     id: service-shop
 - inputText: Taller Central
-- runFlow: service-hide-keyboard.yaml
+- runFlow:
+    file: form-close-keyboard.yaml
+    env:
+      FIELD: service-shop
 - scrollUntilVisible:
     element:
       id: service-notes
@@ -180,13 +208,12 @@ name: Record a Service from the [+], edit it and withdraw it
 - takeScreenshot: service-08-saved
 
 # --- After: the oil change's Reminder now counts from this Service; it
-# leaves the top of the list (unknown Reminders come first) for its place.
-- assertNotVisible: 'Cambio de aceite, ¿Cuándo fue la última vez\?'
-- scrollUntilVisible:
-    element:
-      text: 'Cambio de aceite, En .*'
-    timeout: 20000
-    centerElement: true
+# leaves the tasks with no date.
+- extendedWaitUntil:
+    notVisible:
+      id: avisos-history-task-engine_oil
+    timeout: 15000
+- waitForAnimationToEnd
 - takeScreenshot: service-09-reminders-after
 
 # --- The Vehicle lists it; a tap opens it to edit.
@@ -237,7 +264,10 @@ name: Record a Service from the [+], edit it and withdraw it
     id: service-shop
 - eraseText: 20
 - inputText: Taller Norte
-- runFlow: service-hide-keyboard.yaml
+- runFlow:
+    file: form-close-keyboard.yaml
+    env:
+      FIELD: service-shop
 - tapOn:
     id: service-save
     waitToSettleTimeoutMs: 500
