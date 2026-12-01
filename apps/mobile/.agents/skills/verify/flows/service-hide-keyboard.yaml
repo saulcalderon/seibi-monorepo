@@ -1,7 +1,12 @@
 # Subflow, not driven alone: puts the keyboard away the way a person does
 # on the Service form. On iOS a short drag on the form (the number pad has no
 # return key); on Android Back, since a drag there moves the sheet itself.
-# Feature: features/service.md.
+# On iOS the drag often leaves the keyboard up right after Maestro types, and
+# this subflow doesn't check (SEI-83): a field under the save bar then still
+# counts as visible, and a tap on it lands on the save. New flows use
+# form-close-keyboard.yaml, which taps the field's label and waits for the
+# keyboard to go; chat, appointments, invoice and home-shortcuts still call
+# this one. Feature: features/service.md.
 appId: ${APP_ID}
 name: Put the keyboard away on the Service form
 ---

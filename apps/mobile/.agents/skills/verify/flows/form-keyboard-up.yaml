@@ -1,0 +1,19 @@
+# Subflow, not driven alone: waits until the keyboard Maestro just typed on
+# is up and the form has settled over it. Right after `inputText` it can
+# still be on its way up, and a tap placed from the layout before it rose
+# lands on a key, or misses «Guardar» (SEI-83). Use it before a screenshot
+# or a tap with the keyboard open. On Android, only the settle.
+# Features: features/service.md, features/vehicle-detail.md.
+appId: ${APP_ID}
+name: Wait for the keyboard over a form
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      # Both the letter keyboard and the number pad list these keys.
+      - extendedWaitUntil:
+          visible:
+            id: 'UIKeyboardLayoutStar.*|dictation'
+          timeout: 10000
+- waitForAnimationToEnd

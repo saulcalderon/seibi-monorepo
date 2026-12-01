@@ -3,9 +3,20 @@
 # same number, add/edit/delete a Routine, Datos, and the missing state.
 appId: ${APP_ID}
 name: Detalle del Vehículo shows its four tabs and edits them
+# Whatever the run saved goes when it ends, passed or failed: the Service and
+# the Routines carry the «verify SEI-61» marker from their first keystroke.
+onFlowComplete:
+  - runScript:
+      file: scripts/cleanup-sei61.js
+      env:
+        SUPABASE_URL: ${SUPABASE_URL}
+        SUPABASE_KEY: ${SUPABASE_KEY}
+        TEST_EMAIL: ${TEST_EMAIL}
+        TEST_PASSWORD: ${TEST_PASSWORD}
 ---
-# A failed run leaves its Service and Routines behind, and they change the
-# totals this flow asserts: clear them first.
+# A run cut short (the device or Maestro stopped) can still leave its Service
+# and Routines behind, and they change the totals this flow asserts: clear
+# them first too.
 - runScript:
     file: scripts/cleanup-sei61.js
     env:
@@ -89,43 +100,11 @@ name: Detalle del Vehículo shows its four tabs and edits them
       id: service-form-title
       text: Registrar Servicio
     timeout: 20000
+# The cleanup marker goes in first, while the form can't save anything yet:
+# with no task chosen, «Guardar Servicio» only says what is missing. So a
+# stray tap can never leave a Service the cleanup doesn't find (SEI-83).
 # One task, a $45.50 total, Mileage = the odometer read from the tile,
 # Taller Norte, notes «verify SEI-61».
-- tapOn:
-    id: service-task-engine_oil
-# Below the fold on a shorter screen (Android): scroll to it, don't expect it.
-- scrollUntilVisible:
-    element:
-      id: service-add-item
-    timeout: 15000
-- scrollUntilVisible:
-    element:
-      id: service-total-cost
-    centerElement: true
-- tapOn:
-    id: service-total-cost
-- inputText: '45.50'
-- assertVisible:
-    id: service-total-cost
-    text: '45.50'
-- runFlow: service-hide-keyboard.yaml
-# The form already offers today's odometer as the reading: typing would
-# append. Assert it shows what the tile said.
-- scrollUntilVisible:
-    element:
-      id: service-mileage
-    centerElement: true
-- assertVisible:
-    id: service-mileage
-    text: '${output.odometerText}'
-- scrollUntilVisible:
-    element:
-      id: service-shop
-    centerElement: true
-- tapOn:
-    id: service-shop
-- inputText: Taller Norte
-- runFlow: service-hide-keyboard.yaml
 - scrollUntilVisible:
     element:
       id: service-notes
@@ -133,6 +112,70 @@ name: Detalle del Vehículo shows its four tabs and edits them
 - tapOn:
     id: service-notes
 - inputText: verify SEI-61
+# Notas with the keyboard open: the field stays above «Guardar Servicio».
+- runFlow: form-keyboard-up.yaml
+- takeScreenshot: detail-03a-notes-keyboard
+# Each field is tapped only once the keyboard is gone: with it up, the save
+# bar rides on it, a field under the bar still counts as visible to Maestro,
+# and a tap on it lands on «Guardar Servicio» (SEI-83).
+- runFlow:
+    file: form-close-keyboard.yaml
+    env:
+      FIELD: service-notes
+- assertVisible:
+    id: service-notes
+    text: verify SEI-61
+# Shop, cost and Mileage sit just above the notes: up the form, no scroll
+# past its top (that drags the sheet down and asks to discard).
+- scrollUntilVisible:
+    element:
+      id: service-shop
+    direction: UP
+- tapOn:
+    id: service-shop
+- inputText: Taller Norte
+- runFlow:
+    file: form-close-keyboard.yaml
+    env:
+      FIELD: service-shop
+- scrollUntilVisible:
+    element:
+      id: service-total-cost
+    direction: UP
+- tapOn:
+    id: service-total-cost
+- inputText: '45.50'
+- assertVisible:
+    id: service-total-cost
+    text: '45.50'
+- runFlow:
+    file: form-close-keyboard.yaml
+    env:
+      FIELD: service-total-cost
+# The form already offers today's odometer as the reading: typing would
+# append. Assert it shows what the tile said.
+- scrollUntilVisible:
+    element:
+      id: service-mileage
+    direction: UP
+- assertVisible:
+    id: service-mileage
+    text: '${output.odometerText}'
+# Nothing to save yet: «Guardar Servicio» says so, keeps the form open and
+# scrolls up to «¿Qué se hizo?».
+- tapOn:
+    id: service-save
+- extendedWaitUntil:
+    visible: 'Agrega al menos un trabajo o pieza.'
+    timeout: 5000
+- assertVisible:
+    id: service-form
+- waitForAnimationToEnd
+- tapOn:
+    id: service-task-engine_oil
+- assertNotVisible: 'Agrega al menos un trabajo o pieza.'
+- waitForAnimationToEnd
+- takeScreenshot: detail-03b-ready-to-save
 - tapOn:
     id: service-save
     waitToSettleTimeoutMs: 500
@@ -239,7 +282,7 @@ name: Detalle del Vehículo shows its four tabs and edits them
 - inputText: '${output.odometer}'
 # The sheet rises above the open number pad with its title, field and
 # save in view (SEI-76).
-- waitForAnimationToEnd
+- runFlow: form-keyboard-up.yaml
 - assertVisible:
     id: correct-title
 - assertVisible:
@@ -300,11 +343,14 @@ name: Detalle del Vehículo shows its four tabs and edits them
 - tapOn:
     id: routine-name
 - inputText: verify SEI-61 trabajo
+# The keyboard can still be rising: a tap placed before it settles misses
+# the distance field (SEI-83).
+- runFlow: form-keyboard-up.yaml
 - tapOn:
     id: routine-distance
 - inputText: '20'
 # The Routine sheet too keeps its title and save over the pad (SEI-76).
-- waitForAnimationToEnd
+- runFlow: form-keyboard-up.yaml
 - assertVisible:
     id: routine-title
 - assertVisible:
