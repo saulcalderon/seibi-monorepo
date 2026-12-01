@@ -46,6 +46,12 @@ name: Estimados asks for one Estimate and lists it in the past queries
     visible:
       id: chat-input
     timeout: 15000
+# The chat opens on its latest message: the switch is up at the top.
+- scrollUntilVisible:
+    element:
+      id: estimates-mode-estimate
+    direction: UP
+    timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: estimates-01b-mode-chat
 - tapOn:

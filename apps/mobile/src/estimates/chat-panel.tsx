@@ -47,8 +47,10 @@ function announce(message: string) {
  */
 export function ChatPanel({ vehicle, header }: { vehicle: VehicleView; header: ReactNode }) {
   const { t } = useTranslation();
-  const { rt } = useUnistyles();
+  const { rt, theme } = useUnistyles();
   const reduced = useReducedMotion();
+  // The keyboard library's scroll view is not a Unistyles view, so it never sees GarageLook's scope: hand both the scoped background.
+  const bg = { backgroundColor: theme.colors.bg };
   const chat = useChat();
   const send = useSendChat();
   const profile = useProfile();
@@ -102,7 +104,7 @@ export function ChatPanel({ vehicle, header }: { vehicle: VehicleView; header: R
   const empty = messages.length === 0 && !pending;
 
   return (
-    <View style={styles.screen} testID="estimates-screen">
+    <View style={[styles.screen, bg]} testID="estimates-screen">
       <KeyboardChatScrollView
         // Its ref is a ScrollView; the library's own ref type resolves against a second copy of React's types.
         ref={scrollRef as never}
@@ -110,7 +112,7 @@ export function ChatPanel({ vehicle, header }: { vehicle: VehicleView; header: R
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={KEYBOARD_DISMISS}
-        style={styles.scroll}
+        style={[styles.scroll, bg]}
         contentContainerStyle={styles.content}
         onContentSizeChange={() => {
           if (!toEnd.current || chat.isLoading) return;
@@ -323,7 +325,6 @@ function AiUse() {
 const styles = StyleSheet.create((theme, rt) => ({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.bg,
   },
   scroll: {
     flex: 1,
