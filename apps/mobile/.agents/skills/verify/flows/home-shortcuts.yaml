@@ -1,14 +1,16 @@
 # Feature: features/home.md («Próximos», «N por atender») and
 # features/vehicle-detail.md (the tiles, `focus`). SEI-80, PR #54: on the
-# Vehicle Inicio shows, the Vehicle detail adds an Appointment («verify
-# SEI-80 taller») and a hand-written Reminder («verify SEI-80
+# Vehicle Inicio shows, «Completa tu historial» answers «Filtro de aceite»
+# with «Hace más de un año» (no Service on the test Yaris has it, so this
+# makes a Reminder overdue), and the Vehicle detail adds an Appointment
+# («verify SEI-80 taller») and a hand-written Reminder («verify SEI-80
 # recordatorio»), both today; agenda-check.js reads both rows back from
-# seibi-dev. Then Inicio's «Próximos» lists them and a row opens the detail;
-# «N por atender» (when the Vehicle has something due) opens Mantenimiento
-# scrolled to its group; the Uso tile scrolls to «Rutinas semanales» and the
-# Estado tile to the Vehicle's health group. cleanup-sei80.js removes both
-# before and after. Run through scripts/verify.sh drive <ios|android>
-# home-shortcuts.
+# seibi-dev. Then Inicio's «Próximos» lists them and a row opens the
+# detail; «N por atender» opens Mantenimiento scrolled to «Vencido»; the
+# Uso tile scrolls to «Rutinas semanales» and the Estado tile to the
+# Vehicle's health group. cleanup-sei80.js removes the Appointment, the
+# Reminder and the oil_filter answer before and after. Run through
+# scripts/verify.sh drive <ios|android> home-shortcuts.
 appId: ${APP_ID}
 name: Inicio's «Próximos» and the shortcuts into the Vehicle detail
 ---
@@ -24,13 +26,55 @@ name: Inicio's «Próximos» and the shortcuts into the Vehicle detail
 - runFlow: sign-in.yaml
 - startRecording: home-shortcuts
 
-# --- The Vehicle detail of Inicio's Vehicle: the three tiles.
+# --- Something due: «Filtro de aceite» (every 6 months), last done over a year ago.
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:
     visible:
       id: home-stage-vehicle
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: home-history
+    centerElement: true
+    timeout: 20000
+- runFlow:
+    when:
+      notVisible:
+        id: home-history-task-oil_filter
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: home-history-more
+          centerElement: true
+          timeout: 15000
+      - tapOn:
+          id: home-history-more
+# Centred: at the bottom edge the chip sits under the tab bar.
+- scrollUntilVisible:
+    element:
+      id: home-history-task-oil_filter
+    centerElement: true
+    timeout: 15000
+- tapOn:
+    id: home-history-task-oil_filter
+- extendedWaitUntil:
+    visible:
+      id: last-done-title
+    timeout: 15000
+- tapOn:
+    id: last-done-overYear
+- extendedWaitUntil:
+    notVisible:
+      id: last-done-title
+    timeout: 15000
+
+# --- The Vehicle detail of Inicio's Vehicle: the three tiles, Estado red.
+- scrollUntilVisible:
+    element:
+      id: home-stage-vehicle
+    direction: UP
+    timeout: 15000
 - tapOn:
     id: home-stage-vehicle
 - extendedWaitUntil:
@@ -42,6 +86,7 @@ name: Inicio's «Próximos» and the shortcuts into the Vehicle detail
     text: '.* de Kilometraje'
 - assertVisible:
     id: tile-health
+    text: 'Vencido, .* por atender'
 - assertVisible:
     id: tile-usage
 - waitForAnimationToEnd
@@ -92,9 +137,18 @@ name: Inicio's «Próximos» and the shortcuts into the Vehicle detail
 - tapOn:
     id: new-reminder-what
 - inputText: verify SEI-80 recordatorio
-- waitForAnimationToEnd
+# The sheet rises with the keyboard: let it settle, or the tap lands on the
+# bounds it had before (under the keyboard).
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible:
+    id: new-reminder-what
+    text: verify SEI-80 recordatorio
+- assertVisible:
+    id: new-reminder-save
 - tapOn:
     id: new-reminder-save
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     notVisible:
       id: new-reminder-title
@@ -173,37 +227,37 @@ name: Inicio's «Próximos» and the shortcuts into the Vehicle detail
     timeout: 15000
 - waitForAnimationToEnd
 - takeScreenshot: shortcuts-03-status-summary
+- assertVisible:
+    id: home-status-summary
+    text: '.*por atender'
+- tapOn:
+    id: home-status-summary
+- extendedWaitUntil:
+    visible:
+      id: reminder-group-overdue
+    timeout: 20000
+# Scrolled: the hero is above the screen, the group under the header.
+- assertNotVisible:
+    id: vehicle-hero
+- waitForAnimationToEnd
+- takeScreenshot: shortcuts-04-focus-scrolled
 - runFlow:
     when:
-      visible:
-        id: home-status-summary
-        text: '.*por atender'
+      platform: Android
     commands:
-      - tapOn:
-          id: home-status-summary
-      - extendedWaitUntil:
-          visible:
-            id: 'reminder-group-(overdue|soon)'
-          timeout: 20000
-      - waitForAnimationToEnd
-      - takeScreenshot: shortcuts-04-focus-scrolled
-      - runFlow:
-          when:
-            platform: Android
-          commands:
-            - back
-      - runFlow:
-          when:
-            platform: iOS
-          commands:
-            - swipe:
-                start: 1%, 50%
-                end: 80%, 50%
-                duration: 400
-      - extendedWaitUntil:
-          visible:
-            id: home-status-summary
-          timeout: 15000
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 1%, 50%
+          end: 80%, 50%
+          duration: 400
+- extendedWaitUntil:
+    visible:
+      id: home-status-summary
+    timeout: 15000
 
 # --- The tiles: Uso scrolls to «Rutinas semanales», Estado to its group.
 - scrollUntilVisible:
@@ -236,8 +290,11 @@ name: Inicio's «Próximos» and the shortcuts into the Vehicle detail
     id: tile-health
 - extendedWaitUntil:
     visible:
-      id: 'reminder-group-(overdue|soon|ok)'
+      id: reminder-group-overdue
     timeout: 15000
+# Scrolled past the tiles and tabs (at the page's end the scroll stops short).
+- assertNotVisible:
+    id: tile-health
 - waitForAnimationToEnd
 - takeScreenshot: shortcuts-06-estado-tile
 

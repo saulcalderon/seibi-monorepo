@@ -2,8 +2,11 @@
 // `home-shortcuts` run leaves on the test account — Appointments whose Shop
 // starts «verify SEI-80» (canceled, the way the app cancels one; RLS has no
 // delete on `appointments`) and hand-written Reminders whose title starts
-// «verify SEI-80» (soft-deleted, the way the app deletes them) — so each run
-// starts with none of its own in «Próximos». GraalJsHttp has no PATCH, so
+// «verify SEI-80» (soft-deleted, the way the app deletes them) — and the
+// flow's answer to «¿Cuándo fue “Filtro de aceite”?» (the `oil_filter`
+// state, deleted: no other flow answers it, and the test Yaris has no
+// Service with it), so each run starts with none of its own in «Próximos»
+// and that task unknown again. GraalJsHttp has no PATCH, so
 // each row is read and PUT back whole. Only ever points at SUPABASE_URL,
 // which verify.sh's doctor has checked is seibi-dev.
 if (!/^https:\/\/blirxlxmmrhafomkykmr\.supabase\.co$/.test(SUPABASE_URL)) {
@@ -39,4 +42,7 @@ for (const reminder of reminders) {
   if (!removed.ok) throw new Error('deleting the verify SEI-80 Reminder ' + reminder.id + ' failed: HTTP ' + removed.status);
 }
 
-output.cleaned = appointments.length + ' Appointments canceled, ' + reminders.length + ' Reminders deleted';
+const answered = http.delete(SUPABASE_URL + '/rest/v1/reminder_states?task_code=eq.oil_filter', { headers: auth, body: '{}' });
+if (!answered.ok) throw new Error('deleting the oil_filter answer failed: HTTP ' + answered.status);
+
+output.cleaned = appointments.length + ' Appointments canceled, ' + reminders.length + ' Reminders deleted, oil_filter answer removed';
