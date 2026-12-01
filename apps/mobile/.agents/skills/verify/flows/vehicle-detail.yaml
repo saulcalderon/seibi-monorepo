@@ -282,7 +282,7 @@ onFlowComplete:
 - inputText: '${output.odometer}'
 # The sheet rises above the open number pad with its title, field and
 # save in view (SEI-76).
-- waitForAnimationToEnd
+- runFlow: form-keyboard-up.yaml
 - assertVisible:
     id: correct-title
 - assertVisible:
@@ -343,11 +343,14 @@ onFlowComplete:
 - tapOn:
     id: routine-name
 - inputText: verify SEI-61 trabajo
+# The keyboard can still be rising: a tap placed before it settles misses
+# the distance field (SEI-83).
+- runFlow: form-keyboard-up.yaml
 - tapOn:
     id: routine-distance
 - inputText: '20'
 # The Routine sheet too keeps its title and save over the pad (SEI-76).
-- waitForAnimationToEnd
+- runFlow: form-keyboard-up.yaml
 - assertVisible:
     id: routine-title
 - assertVisible:

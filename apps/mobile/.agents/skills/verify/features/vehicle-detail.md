@@ -134,6 +134,12 @@ on `reminder-group-<health>` from the Estado tile, and on
   before its notes were typed (SEI-83, see [service.md](./service.md)).
   `detail-03a-notes-keyboard` shows «Notas» with the keyboard open, clear
   of the bar.
+- Right after Maestro types, the keyboard can still be rising: a tap
+  placed from the layout before it settles lands on a key or on the wrong
+  field. After each `inputText` that a tap follows with the keyboard
+  still open (Corregir lectura, the Routine sheet, the Notas shot), the
+  flow runs `form-keyboard-up.yaml` first; `form-close-keyboard.yaml` does
+  the same before its label tap.
 - «Quitar»/«Eliminar Rutina»/«Retirar de mi flota» are destructive: only
   the two marked verify rows are ever removed; the withdraw row is
   asserted visible but never tapped.
