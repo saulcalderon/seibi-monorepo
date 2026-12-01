@@ -123,10 +123,11 @@ export const size = {
   tile: { sm: 36, md: 44, lg: 64 },
   /**
    * Icon sides: `size-3.5` (badges), `size-4`, `size-5`, `size-6`, `size-7`
-   * (empty states); `quick` is the [+] sheet's icons and `stat` the Vehicle
-   * detail's tiles (both `size-[18px]`).
+   * (empty states); `quick` is the [+] sheet's icons, `stat` the Vehicle
+   * detail's tiles and `option` an option of Estimados' mode switch (all
+   * `size-[18px]`).
    */
-  icon: { xs: 14, sm: 16, quick: 18, stat: 18, md: 20, lg: 24, xl: 28 },
+  icon: { xs: 14, sm: 16, quick: 18, stat: 18, option: 18, md: 20, lg: 24, xl: 28 },
   /** A progress bar's track: `h-1`. */
   track: 4,
   /** A card in the [+] sheet's grid, under the first action (`min-h-28`). */

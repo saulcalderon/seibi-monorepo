@@ -13,6 +13,7 @@ import { useProfile } from '@/data/profile/queries';
 import { taskMap, type MaintenanceTask } from '@/data/task/catalog';
 import { formatDistance, vehicleChoiceLabel, vehicleName } from '@/lib/format';
 import { knowledgeProfile, type KnowledgeLevel } from '@/lib/knowledge';
+import { GarageScope } from '@/ui/garage-scope';
 import { TabScroll } from '@/shell/tab-scroll';
 import { Button } from '@/ui/button';
 import { Card, IconTile, ListRow, RowDivider } from '@/ui/card';
@@ -20,7 +21,7 @@ import { EmptyState, ErrorState, ListRowSkeleton, SkeletonGroup } from '@/ui/fee
 import { Icon } from '@/ui/icon';
 import { usePressed } from '@/ui/press';
 import { Text } from '@/ui/text';
-import { VehicleThumb } from '@/vehicle/fleet-card';
+import { AlertWord, VehicleThumb } from '@/vehicle/fleet-card';
 
 import { groupReminders, nothingPending, otherVehicles, vehicleBadge } from './avisos-logic';
 import { HistoryCard } from './history-card';
@@ -35,9 +36,18 @@ import { ReminderRow } from './reminder-row';
  * Vehicle's overdue Reminders, Appointments (with «Hecho») and
  * hand-written Reminders in one card, and «Por vencer», «Al día» and «Pospuestos» folded under it. A
  * Reminder opens its detail (`/reminder`); «N tareas sin fecha» unfolds
- * «Completa tu historial». «Nuevo» writes a hand-written Reminder.
+ * «Completa tu historial». «Nuevo» writes a hand-written Reminder. It wears
+ * Inicio's garage look (PR #54): the `garage` palette in light, night in night.
  */
 export function AvisosScreen() {
+  return (
+    <GarageScope>
+      <Avisos />
+    </GarageScope>
+  );
+}
+
+function Avisos() {
   const { t } = useTranslation();
   const router = useRouter();
   const garage = useGarage();
@@ -238,18 +248,16 @@ function VehicleAvisos({ vehicle, tasks, level }: { vehicle: VehicleView; tasks:
       <View style={styles.vehicleHeader}>
         <VehicleThumb vehicle={vehicle} />
         <View style={styles.grow}>
-          <Text testID="avisos-vehicle-name" step="callout" family="display" heading numberOfLines={1}>
+          <Text testID="avisos-vehicle-name" step="body" weight={500} heading numberOfLines={1}>
             {vehicleName(vehicle)}
           </Text>
           <Text step="footnote" tone="muted" numberOfLines={1}>
             {vehicle.year} · {plateOrMileage(vehicle, t('reminders.noMileage'))}
           </Text>
         </View>
-        <View style={styles.badge} testID="avisos-badge">
-          <Text step="caption" weight={600}>
-            {badgeText}
-          </Text>
-        </View>
+        <AlertWord alert={badge.kind === 'pending'} step="footnote" testID="avisos-badge">
+          {badgeText}
+        </AlertWord>
       </View>
 
       {/* Empty only when the one thing due is «Por vencer», folded below. */}
@@ -387,12 +395,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     gap: theme.space[3],
     paddingHorizontal: theme.space[1],
-  },
-  badge: {
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surface2,
-    paddingHorizontal: theme.space[2.5],
-    paddingVertical: theme.space[1],
   },
   line: {
     flexDirection: 'row',

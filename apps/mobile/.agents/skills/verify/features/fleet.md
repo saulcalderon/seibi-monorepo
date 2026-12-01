@@ -1,8 +1,10 @@
 # Mi flota and the Vehicle form
 
-Mi flota is the second tab. Its list shows each Vehicle as a card: the
-Model render or its silhouette in the Vehicle's paint, its name and year,
-Plate and current odometer, and its health. The Vehicle Inicio shows
+Mi flota is the second tab, in Inicio's garage look. Its list shows each
+Vehicle as a card: the Model render or its silhouette in the Vehicle's
+paint, its name and year, Plate and current odometer, and its health as a
+line (a red dot and «Vencido» or «Pronto» in red; «Al día» or «Sin
+datos» muted). The Vehicle Inicio shows
 comes first (a house icon), then by urgency. With two or more Vehicles
 the header has the system search bar and the list has «Todos · Requiere
 atención · Al día» chips; search matches every typed word against make,
@@ -25,7 +27,8 @@ input asks first.
 
 ## Sub-features
 
-- `list` the cards `id: fleet-vehicle-<n>` with `id: fleet-summary`;
+- `list` the cards `id: fleet-vehicle-<n>` (health line `id:
+  fleet-vehicle-<n>-health`) with `id: fleet-summary`;
   «Tu flota está vacía» is `id: fleet-empty`.
 - `search` the header search bar (a field at the bottom on iOS 26, a
   toolbar icon on Android); subflow `fleet-search-field.yaml` focuses it.

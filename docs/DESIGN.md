@@ -65,13 +65,15 @@ Three palette rules the PWA already has, and the port keeps:
   #ffffff` (`onInverseMuted` and `onInverseSoft` are white at 70 % and
   15 %), `overdue #ad2831`, `overdueSoft #f8e6e7`, `overdueText
   #ad2831` (the red already passes AA as text). Every other role is the
-  light palette's. Red is only for «Vencido». Night is not art-directed
+  light palette's. Red is only for what needs attention: «Vencido», and
+  on a Mi flota card «Pronto» too (PR #54's `FleetHealth`), always as a
+  dot with its word. Night is not art-directed
   for v3; Garage in night uses the base night palette. In the app it is
-  the `garage` theme, applied to a subtree with Unistyles' `ScopedTheme`.
-  The in-app screens carry it too (the PWA's PR #54): Inicio, Perfil, the [+]
-  sheet and a Reminder's detail draw on `garage` in light and on night in
-  night (`rt.themeName === 'dark' ? 'dark' : 'garage'`); Mi flota, Avisos,
-  Estimados and the Vehicle's detail follow in their own tickets.
+  the `garage` theme, applied to a subtree with Unistyles' `ScopedTheme`
+  (`GarageScope` in `src/ui/garage-scope.tsx`). The in-app screens carry it
+  too (the PWA's PR #54): Inicio, the Vehicle's detail, Mi flota, Avisos,
+  Estimados, Perfil, the [+] sheet and a Reminder's detail draw on `garage`
+  in light and on night in night (`rt.themeName === 'dark' ? 'dark' : 'garage'`).
 - **On Garage, the active Vehicle's paint is the only accent** (pager dot,
   interval bars). The 13 paint presets are `paints` in `palettes.ts`; the
   paint → accent rule is `paintAccent` in `src/theme/garage.ts`, the PWA's
@@ -224,7 +226,7 @@ lines fit its box (`text-fit.ts`).
 | `badge` | 28 | Status badges |
 | `row` | 56 | A tappable list row |
 | `tile.sm` / `md` / `lg` | 36 / 44 / 64 | Icon tiles; `lg` is the empty and error states' |
-| `icon.xs` … `xl`, `icon.quick`, `icon.stat` | 14, 16, 20, 24, 28; 18; 18 | Icon sides; `quick` is the [+] sheet's icons, `stat` the Vehicle detail's tiles |
+| `icon.xs` … `xl`, `icon.quick`, `icon.stat`, `icon.option` | 14, 16, 20, 24, 28; 18; 18; 18 | Icon sides; `quick` is the [+] sheet's icons, `stat` the Vehicle detail's tiles, `option` an option of Estimados' mode switch |
 | `track` | 4 | A progress bar (`h-1`) |
 | `quickAction` | 112 | A card in the [+] sheet's grid (`min-h-28`) |
 | `readable` | 288 | The widest centred body text (`max-w-[18rem]`) |
@@ -283,7 +285,7 @@ it natively without a re-render.
 | `SkeletonGroup`, `Skeleton`, `TextSkeleton`, `ListRowSkeleton` | `feedback.tsx` | Placeholders shaped like the content they replace, at its height (a `ListRowSkeleton` is a `ListRow`'s size); the group is announced once as «Cargando» | `ui/feedback.tsx` |
 | `EmptyState`, `ErrorState` | `feedback.tsx` | Icon tile, title (`<testID>-title`), body, one action; `ErrorState` has default copy and «Reintentar», and is announced | `ui/feedback.tsx` |
 | `StatusBadge`, `ProgressBar` | `feedback.tsx` | One per Reminder status, always with its text («Al día», «Pronto», «Vencido», «Revisar»); the bar is 4 pt on Garage's track (`garage.track`), fills in the status's colour to its value on mount and is a `progressbar` with its percentage | `ui/feedback.tsx` |
-| `GarageScope` | `garage-scope.tsx` | Draws its children on `garage` in light and on night in night: Perfil, the [+] sheet, a Reminder's detail (Inicio still has its own copy) | `.garage.v3` |
+| `GarageScope` | `garage-scope.tsx` | Draws its children on `garage` in light and on night in night: Mi flota, Avisos, Estimados, Perfil, the [+] sheet, a Reminder's detail (Inicio and the Vehicle detail still have their own copy) | `.garage.v3` |
 | `SheetTitle` | `sheet.tsx` | A garage sheet's title: 26/28, Archivo 300, tracked `-0.025em`, a heading. The [+] sheet and a Reminder's detail (`SheetHeader garage`) | `ui/Sheet.tsx` `look="v3"` |
 | `Toaster`, `notify`, `confirm` | `toast.tsx` | `sonner-native`, mounted once in `UIProvider`, at the top. `notify.success` is `inverse` with `onInverse` text, `notify.error` is `overdue` with `onInverse` text, both announced to VoiceOver and TalkBack with `announceForAccessibility` (on Android the toast itself never reaches the accessibility tree, so TalkBack hears it once but can't move to it). `confirm()` is the native alert and resolves to `true` or `false` | `ToastProvider` |
 | `Logo` | `logo.tsx` | The isotype, `size` `sm`/`md`/`lg`, `surface` `auto`/`light`/`dark`; labelled «Seibi» | `components/Logo.tsx` |
@@ -292,6 +294,7 @@ it natively without a re-render.
 | `AppleSignInButton`, `GoogleSignInButton` | `src/auth/provider-buttons.tsx` (not in the kit: they belong to sign-in) | Apple's: Apple's own `AppleAuthenticationButton`, «Continuar con Apple», black, a pill, as tall as Google's (Apple's HIG: the system button, equal prominence). Google's: built to Google's branding guidelines: light style (white fill, 1 pt `#747775` stroke, `#1f1f1f` text), the standard four-colour «G» at 20 pt, Google's padding (iOS 16 · 12 · 16, Android 12 · 10 · 12), a pill, «Continuar con Google» in the platform font at 500, 14/20 (`Text` `family="system"`: Google asks for Google Sans, which apps can't embed); `minHeight` 44, grows with the text; a spinner replaces the «G» while Google opens | Login's pills |
 | `UIProvider` | `provider.tsx` | Wraps the root layout: gesture handler, keyboard controller, toaster | — |
 | `PickerField`, `PickerList` | `picker.tsx` | `PickerField` is a `Field` that opens a pushed picker screen: a button showing the chosen value or the placeholder, with a forward chevron and the label spoken with them. `PickerList` is that screen's list (FlashList, the first view so the header's search bar and large title work; dragging it hides the keyboard): headers, notes and options in the inset-grouped style (`groupOptions` gives each option `first`/`middle`/`last`/`only` corners), the chosen one checked, a `custom` «Usar “…”» row that takes what was typed; each option's `spoken` can differ from its label. Replaces the PWA's Combobox for makes, years and models | `ui/Combobox.tsx` |
+| `ModeSwitch` | `estimates/mode-switch.tsx` (Estimados only, not kit) | «Estimar precio / Chat de Seibi» as PR #54 draws it: a radio group on `garage.control` (radius `xl`, padding 4), each option at least 44 pt with its icon (`icon.option`) and a 14 pt medium label; the chosen one `inverse` with `onInverse`, the other `muted`; `PressScale`; stacked at accessibility text sizes | The PWA's Estimados switch (#54) |
 | `PaintPicker` | `vehicle/paint-picker.tsx` (a form field, not kit) | The 13 paint presets as a row of `size.swatch` swatches in `theme.art.paint`, one of a group; a tap on the chosen one clears it, so the paint stays optional. Each swatch says its name | The PWA's paint picker |
 | `FloatingAction` | `floating-action.ios.tsx`, `floating-action.tsx` | The floating [+] (SEI-55), 56 pt (`size.fab`), `label` required (spoken alone). iOS: an interactive `GlassView` (`expo-glass-effect`) tinted `radiant` with an `onRadiant` [+], plus the kit's press scale; a solid `inverse` circle where Liquid Glass is missing. Android: Material 3's `FloatingActionButton` from `@expo/ui/jetpack-compose` (its own shape, elevation and ripple), `radiantStrong` with an `onRadiant` glyph (4.88:1). The app shell places it bottom right, `space[3]` above the tab bar | The Dock's centre [+] |
 

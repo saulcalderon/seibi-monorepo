@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { SearchBarCommands } from 'react-native-screens';
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { byUrgency } from '@/data/garage/derive';
 import type { VehicleView } from '@/data/garage/types';
 import { useGarage } from '@/data/garage/use-garage';
 import { useActiveVehicle } from '@/data/preferences/store';
+import { GarageScope } from '@/ui/garage-scope';
 import { TabScroll } from '@/shell/tab-scroll';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
@@ -28,10 +29,21 @@ const needsAttention = (v: VehicleView) => v.health === 'overdue' || v.health ==
  * then the most urgent, searchable by make, model, year or Plate in the
  * header's search bar and filtered by health. A Vehicle opens its detail in
  * this tab; «Agregar» opens the Vehicle form. Withdrawn Vehicles wait under
- * the list for 30 days, ready to be restored.
+ * the list for 30 days, ready to be restored. It wears Inicio's garage look
+ * (PR #54): the `garage` palette in light, night in night.
  */
 export default function FleetScreen() {
+  return (
+    <GarageScope>
+      <Fleet />
+    </GarageScope>
+  );
+}
+
+function Fleet() {
   const { t } = useTranslation();
+  // FlashList's own scroll view is not a Unistyles view, so it never sees GarageScope's scope: hand it the scoped background.
+  const { theme } = useUnistyles();
   const router = useRouter();
   const garage = useGarage();
   const { active } = useActiveVehicle(garage.vehicles);
@@ -104,7 +116,7 @@ export default function FleetScreen() {
   const header = (
     <View style={styles.header}>
       <View style={styles.summaryRow}>
-        <Text testID="fleet-summary" step="subhead" tone="muted" style={styles.summary}>
+        <Text testID="fleet-summary" step="footnote" weight={500} tone="muted" style={styles.summary}>
           {summary}
         </Text>
         <Button testID="fleet-add" variant="secondary" size="sm" icon="add" label={t('fleet.addShort')} accessibilityLabel={t('fleet.add')} onPress={add} />
@@ -156,7 +168,7 @@ export default function FleetScreen() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
-        style={styles.list}
+        style={[styles.list, { backgroundColor: theme.colors.bg }]}
         contentContainerStyle={styles.content}
       />
       {searchable ? (
@@ -182,7 +194,6 @@ function Gap() {
 const styles = StyleSheet.create((theme) => ({
   list: {
     flex: 1,
-    backgroundColor: theme.colors.bg,
   },
   content: {
     paddingHorizontal: theme.space[4],

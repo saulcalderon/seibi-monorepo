@@ -9,11 +9,11 @@ import type { VehicleView } from '@/data/garage/types';
 import { useGarage } from '@/data/garage/use-garage';
 import { useActiveVehicle } from '@/data/preferences/store';
 import { formatDistance, vehicleChoiceLabel } from '@/lib/format';
+import { GarageScope } from '@/ui/garage-scope';
 import { TabScroll } from '@/shell/tab-scroll';
 import { Button } from '@/ui/button';
 import { Card, ListRow, RowDivider } from '@/ui/card';
 import { EmptyState, ErrorState, ListRowSkeleton, SkeletonGroup } from '@/ui/feedback';
-import { Segmented } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { usePressed } from '@/ui/press';
 import { Text } from '@/ui/text';
@@ -21,8 +21,9 @@ import { VehicleThumb } from '@/vehicle/fleet-card';
 
 import { ChatPanel } from './chat-panel';
 import { EstimatePanel } from './estimate-panel';
-import { INITIAL_MODE, modeOptions, type EstimatesMode } from './estimates-logic';
+import { INITIAL_MODE, type EstimatesMode } from './estimates-logic';
 import { LocationGate } from './location-gate';
+import { ModeSwitch } from './mode-switch';
 
 /**
  * Estimados (S10, SEI-65; its chat SEI-69), the PWA's screens/Estimados.tsx
@@ -30,12 +31,17 @@ import { LocationGate } from './location-gate';
  * city, or, through the «Estimar precio / Chat de Seibi» switch, follow-up
  * questions to Seibi about it. The Vehicle is the one Inicio shows unless a
  * link names another (`?vehicle=`); `?task=` asks for that task's Estimate
- * on arrival, as the Reminder detail's «¿Cuánto cuesta?» does.
+ * on arrival, as the Reminder detail's «¿Cuánto cuesta?» does. It wears
+ * Inicio's garage look (PR #54): the `garage` palette in light, night in night.
  */
 export function EstimatesScreen() {
   const { vehicle, task } = useLocalSearchParams<{ vehicle?: string; task?: string }>();
   // A new link starts over, as the PWA's route did by keying the screen on its search.
-  return <Estimados key={`${vehicle ?? ''}:${task ?? ''}`} vehicleParam={vehicle} taskParam={task} />;
+  return (
+    <GarageScope>
+      <Estimados key={`${vehicle ?? ''}:${task ?? ''}`} vehicleParam={vehicle} taskParam={task} />
+    </GarageScope>
+  );
 }
 
 function Estimados({ vehicleParam, taskParam }: { vehicleParam?: string; taskParam?: string }) {
@@ -87,7 +93,7 @@ function Estimados({ vehicleParam, taskParam }: { vehicleParam?: string; taskPar
 
   const header = (
     <>
-      <Text step="subhead" tone="muted" style={styles.subtitle}>
+      <Text step="footnote" weight={500} tone="muted" style={styles.subtitle}>
         {t('estimates.subtitle')}
       </Text>
       <VehicleSwitcher
@@ -99,7 +105,7 @@ function Estimados({ vehicleParam, taskParam }: { vehicleParam?: string; taskPar
           select(id);
         }}
       />
-      <Segmented testID="estimates-mode" label={t('estimates.mode.label')} value={mode} onChange={setMode} options={modeOptions(t)} />
+      <ModeSwitch testID="estimates-mode" value={mode} onChange={setMode} />
     </>
   );
 

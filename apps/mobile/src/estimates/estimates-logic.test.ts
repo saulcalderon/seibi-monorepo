@@ -143,10 +143,10 @@ describe('waitingStep', () => {
 });
 
 describe('the switch', () => {
-  it('offers «Estimar precio» then «Chat de Seibi», and Estimados opens on the first', () => {
+  it('offers «Estimar precio» (calculator) then «Chat de Seibi» (message), and Estimados opens on the first', () => {
     expect(modeOptions(t)).toEqual([
-      { value: 'estimate', label: 'Estimar precio' },
-      { value: 'chat', label: 'Chat de Seibi' },
+      { value: 'estimate', label: 'Estimar precio', icon: 'estimates' },
+      { value: 'chat', label: 'Chat de Seibi', icon: 'chat' },
     ]);
     expect(INITIAL_MODE).toBe('estimate');
   });

@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
@@ -11,12 +12,12 @@ import { paintColor } from '@/lib/paint';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
 import { MenuButton } from '@/ui/controls';
-import { StatusBadge } from '@/ui/feedback';
 import { Icon } from '@/ui/icon';
 import { PressScale, usePressed } from '@/ui/press';
 import { Silhouette } from '@/ui/silhouette';
 import { Text } from '@/ui/text';
 
+import { fleetHealth } from './fleet-health';
 import { useRestoreWithToast, useWithdrawWithConfirm } from './use-withdraw';
 
 /** A Vehicle's picture: its Model render when it is ready, else its body-type silhouette in its paint. */
@@ -36,9 +37,40 @@ export function VehicleThumb({ vehicle, dimmed = false }: { vehicle: VehicleView
 }
 
 /**
- * One Vehicle in Mi flota (the PWA's FleetCard): its picture, name and
- * year, Plate and current odometer, and its health. A tap opens its detail
- * inside the tab; the «…» menu edits or withdraws it.
+ * A status said as a word, no pill (PR #54): with `alert`, a red dot before
+ * it and the word in the alert tone; otherwise the word alone, muted. Mi
+ * flota's health line and the Avisos header's «N por atender» are this.
+ */
+export function AlertWord({ alert, step, children, testID }: { alert: boolean; step: 'caption' | 'footnote'; children: string; testID?: string }) {
+  return (
+    <View style={styles.health} testID={testID}>
+      {alert ? <View style={styles.alertDot} /> : null}
+      <Text step={step} weight={500} tone={alert ? 'overdue' : 'muted'}>
+        {children}
+      </Text>
+    </View>
+  );
+}
+
+/** A Vehicle's health on its Mi flota card (the PWA's FleetHealth): red for «Vencido» and «Pronto». */
+export function FleetHealth({ health, testID }: { health: VehicleView['health']; testID?: string }) {
+  const { t } = useTranslation();
+  return (
+    <AlertWord alert={fleetHealth(health).urgent} step="caption" testID={testID}>
+      {healthWord(health, t)}
+    </AlertWord>
+  );
+}
+
+function healthWord(health: VehicleView['health'], t: TFunction) {
+  const { kind } = fleetHealth(health);
+  return kind === 'noData' ? t('fleet.card.noData') : t(`status.${kind}`);
+}
+
+/**
+ * One Vehicle in Mi flota (the PWA's FleetCard after PR #54): its picture,
+ * name and year, Plate and current odometer, and its health line. The whole
+ * card opens its detail inside the tab; the «…» menu edits or withdraws it.
  */
 export function FleetCard({ vehicle, home, testID }: { vehicle: VehicleView; home: boolean; testID: string }) {
   const { t } = useTranslation();
@@ -48,12 +80,11 @@ export function FleetCard({ vehicle, home, testID }: { vehicle: VehicleView; hom
   const name = vehicleName(vehicle);
   const odometer = vehicle.odometer != null ? formatDistance(vehicle.odometer, vehicle.measure) : t('fleet.card.noOdometer');
   const details = vehicle.plate ? t('fleet.card.plateAndOdometer', { plate: vehicle.plate, odometer }) : odometer;
-  const status = vehicle.health === 'unknown' ? t('fleet.card.noData') : t(`status.${vehicle.health}`);
+  const status = healthWord(vehicle.health, t);
   return (
     <PressScale pressed={pressed}>
-      <Card style={styles.card}>
-        <View style={styles.row}>
-          <Pressable
+      <Card style={styles.row}>
+        <Pressable
           testID={testID}
           accessibilityRole="button"
           accessibilityLabel={t(home ? 'fleet.card.spokenHome' : 'fleet.card.spoken', { name, year: vehicle.year, details, status })}
@@ -65,17 +96,22 @@ export function FleetCard({ vehicle, home, testID }: { vehicle: VehicleView; hom
           <View style={styles.text}>
             <View style={styles.title}>
               {home ? <Icon name="home" size="xs" /> : null}
-              <Text step="callout" weight={700} style={styles.name}>
-                {name}{' '}
-                <Text step="footnote" weight={600} tone="muted">
-                  {vehicle.year}
-                </Text>
+              <Text step="body" weight={500} style={styles.name}>
+                {name}
+              </Text>
+              <Text step="footnote" weight={500} tone="muted" style={styles.year}>
+                {vehicle.year}
               </Text>
             </View>
-            <Text step="footnote" tone="muted">
-              {details}
-            </Text>
-            <StatusBadge status={vehicle.health} label={status} />
+            <View style={styles.meta}>
+              <Text step="footnote" tone="muted" style={styles.details}>
+                {vehicle.plate ? t('fleet.card.platePrefix', { plate: vehicle.plate }) : null}
+                <Text step="footnote" weight={500}>
+                  {odometer}
+                </Text>
+              </Text>
+              <FleetHealth health={vehicle.health} testID={`${testID}-health`} />
+            </View>
           </View>
         </Pressable>
         <MenuButton
@@ -90,19 +126,6 @@ export function FleetCard({ vehicle, home, testID }: { vehicle: VehicleView; hom
             if (action === 'withdraw') void withdraw.run(vehicle);
           }}
         />
-        </View>
-        <Pressable
-          testID={`${testID}-more`}
-          accessibilityRole="button"
-          onPress={() => router.push(`/vehicle/${vehicle.id}`)}
-          style={styles.footer}
-          {...pressHandlers}
-        >
-          <Text step="footnote" weight={600} style={styles.footerText}>
-            {t('fleet.card.tapForMore')}
-          </Text>
-          <Icon name="forward" size="sm" tone="subtle" />
-        </Pressable>
       </Card>
     </PressScale>
   );
@@ -164,23 +187,10 @@ export function WithdrawnVehicles({ vehicles, open, onToggle }: { vehicles: Vehi
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
-  card: {},
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     paddingRight: theme.space[2],
-  },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space[2],
-    paddingHorizontal: theme.space[4],
-    paddingVertical: theme.space[3],
-    borderTopWidth: theme.size.border.thin,
-    borderColor: theme.colors.line,
-  },
-  footerText: {
-    flex: 1,
   },
   main: {
     flex: 1,
@@ -198,9 +208,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     overflow: 'hidden',
     borderRadius: theme.radius.xl,
     borderCurve: 'continuous',
-    backgroundColor: theme.colors.surface2,
-    borderWidth: theme.size.border.thin,
-    borderColor: theme.colors.line,
+    // PR #54: the garage control's fill, no ring or gradient.
+    backgroundColor: theme.garage.control,
     variants: {
       dimmed: { true: { opacity: theme.opacity.disabled }, false: {} },
     },
@@ -211,8 +220,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   text: {
     flex: 1,
-    alignItems: 'flex-start',
-    gap: theme.space[1],
+    alignSelf: 'stretch',
+    justifyContent: 'center',
+    gap: theme.space[1.5],
   },
   title: {
     flexDirection: 'row',
@@ -221,6 +231,33 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   name: {
     flexShrink: 1,
+  },
+  year: {
+    flexShrink: 0,
+    fontVariant: ['tabular-nums'],
+  },
+  meta: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: theme.space[2],
+    rowGap: theme.space[1],
+  },
+  details: {
+    flexShrink: 1,
+  },
+  health: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space[1.5],
+    flexShrink: 0,
+  },
+  alertDot: {
+    width: theme.size.dot,
+    height: theme.size.dot,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.overdue,
   },
   withdrawn: {
     gap: theme.space[2],
