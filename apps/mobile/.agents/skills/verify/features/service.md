@@ -88,7 +88,7 @@ Preconditions:
   `service-06-mileage-required`) and the keyboards (`service-04`…`07`,
   hiding each with the subflow `form-close-keyboard.yaml`), saves
   (`service-08-saved`), shows the oil change gone from the tasks with no
-  date (`service-09-reminders-after`)
+  date and «N tareas sin fecha» one lower (`service-09-reminders-after`)
   and the Service in the Vehicle's list (`service-10-vehicle-services`),
   edits it (`service-11-edit`, `service-12-edited`) and withdraws it
   (`service-13-withdraw-confirm`, `service-14-withdrawn`) — the run leaves
@@ -111,14 +111,16 @@ Preconditions:
   withdrawn mid-run.
 - The keyboard hides each field under it, and with it up the save bar
   rides on it: a field under the bar still counts as visible to Maestro,
-  and a tap on it lands on «Guardar Servicio» (SEI-83). So a flow puts the
-  keyboard away after each field with `form-close-keyboard.yaml` (`env:
+  and a tap on it lands on «Guardar Servicio» (SEI-83). So before tapping
+  another field, a flow puts the keyboard away with
+  `form-close-keyboard.yaml` (`env:
   FIELD: <the field's testID>`): it taps the field's label
   (`<field>-label`, plain text the form answers by putting the keyboard
   away) and waits until no keyboard key is left. A drag on the form (the
   older `service-hide-keyboard.yaml`) often leaves the keyboard up on iOS
   right after Maestro types, and doesn't check. On Android both press
-  Back.
+  Back. A tap on «Guardar Servicio» itself needs no hiding: the bar stays
+  above the keyboard (`service` saves straight from the notes).
 - Going back up the form, scroll `direction: UP` only to a field that is
   close: a scroll past the form's top drags the sheet down and asks
   «¿Descartar los cambios?». To get back to the task chips, tap «Guardar
