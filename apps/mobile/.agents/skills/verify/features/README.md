@@ -25,9 +25,10 @@ before a ticket's flow and whenever a flow fails on leftover data.
 - **Profile:** first run done (`onboarded_at` set), name «E2E», a
   Knowledge level, El Salvador · San Salvador (what
   `first-run-finish.yaml` saves; `estimates` needs the location).
-- **Vehicles:** one active, the account's first Toyota Yaris 2015 (black,
-  so seibi-dev has its schedule and render). Any other active Vehicle is
-  withdrawn. RLS has no delete on Vehicles, so withdrawn ones stay
+- **Vehicles:** one active Toyota Yaris 2015 (the oldest active one, else
+  the oldest withdrawn one, restored; `data-layer` creates it in black, so
+  seibi-dev has its schedule and render). Any other active Vehicle is
+  withdrawn, other sessions' included. RLS has no delete on Vehicles, so withdrawn ones stay
   withdrawn and drop out of Mi flota's «retirados» after 30 days.
 - **The Yaris's history:** no live Service, so every Reminder is unknown
   and «Completa tu historial» asks for «Cambio de aceite» (`reminders`,

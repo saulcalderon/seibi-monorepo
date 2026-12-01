@@ -235,9 +235,11 @@ runs it first by itself).
 It runs `flows/test-account-reset.yaml`, whose script
 (`flows/scripts/reset-test-account.js`) signs in as the test account with
 its password and writes only through Supabase's REST API under the
-account's own RLS, as the app does: Vehicles and Services withdrawn,
-Appointments canceled, hand-written Reminders deleted (`deleted_at`),
-Routines and Reminder states deleted. No service key, no Supabase CLI, and
+account's own RLS, the way the app changes the same rows: Vehicles and
+Services withdrawn, Appointments canceled, hand-written Reminders deleted
+(`deleted_at`), Routines and Reminder states deleted. One thing the app
+doesn't do: it also deletes the withdrawn Services' invoice files, as
+`cleanup-sei67.js` does. No service key, no Supabase CLI, and
 it refuses any URL but seibi-dev's. It needs the booted device (Maestro
 runs the script there), not Metro or the app. It is idempotent: a second
 reset changes nothing.
@@ -318,8 +320,8 @@ Proof standards for a PR (`AGENTS.md` → "Prove it works"):
 ```
 
 Only when Saul asks for it. After `launch` and `doctor: OK`, `batch`
-first resets the test account (`reset`, its row `test-account-reset` in
-the table), then drives every flow the feature map ([`features/README.md`](features/README.md)
+first resets the test account (`reset`; it stops there if the reset
+fails, since every flow would then fail on data), then drives every flow the feature map ([`features/README.md`](features/README.md)
 → Features) names, one after another in map order, through `drive`, and
 keeps going after a failure. It leaves out subflows (named there as
 `<name>.yaml`; they record no video) and the destructive flows

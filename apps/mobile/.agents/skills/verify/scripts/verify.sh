@@ -271,7 +271,8 @@ flow_signs_in() { grep -qE 'TEST_PASSWORD|sign-in\.yaml' "$FLOWS_DIR/$1.yaml"; }
 # Maestro's logs and command records repeat what inputText typed; keep the password out of the evidence.
 scrub_password() {
   [[ -n "${SEIBI_TEST_PASSWORD:-}" ]] || return 0
-  grep -rlF -- "$SEIBI_TEST_PASSWORD" "$1" 2>/dev/null | while read -r file; do
+  # No match is the usual case: grep exits 1, which pipefail would turn into an exit.
+  { grep -rlF -- "$SEIBI_TEST_PASSWORD" "$1" 2>/dev/null || true; } | while read -r file; do
     P="$SEIBI_TEST_PASSWORD" python3 -I -c '
 import os, sys
 path = sys.argv[1]
@@ -561,8 +562,9 @@ cmd_batch() {
   cmd_doctor "$platform" > "$dir/doctor.txt" || { cat "$dir/doctor.txt"; die "doctor failed; see above"; }
   : > "$dir/rows.txt"
   log "batch on $platform: ${#flows[@]} flows, destructive ones skipped (${DESTRUCTIVE_FLOWS[*]}); summary: $dir/summary.txt"
-  # Every flow starts from the baseline; a failed reset is a row like any other.
+  # Every flow starts from the baseline: without it, failures would be the data's, not the app's.
   batch_run "$platform" test-account-reset "" "$dir" reset
+  [[ "$BATCH_RC" == 0 ]] || die "the test account reset failed, so no flow ran; see $dir/01-test-account-reset.log"
   for flow in "${flows[@]}"; do
     # A cleanup flow runs beside the flow it cleans up after, not in its own place.
     [[ "$flow" == *-cleanup && "$list" == *" ${flow%-cleanup} "* ]] && continue

@@ -3,13 +3,15 @@
 // baseline every flow assumes (features/README.md → Test account baseline),
 // whatever earlier or failed runs left on it:
 //
-//   - one active Vehicle, the account's first Toyota Yaris 2015 (restored
-//     if it was withdrawn); every other active Vehicle withdrawn, as Mi
+//   - one active Vehicle, a Toyota Yaris 2015: the oldest active one, else
+//     the oldest withdrawn one, restored; every other active Vehicle withdrawn, as Mi
 //     flota withdraws one (deleted_at). RLS has no delete on Vehicles, so
 //     withdrawn ones stay withdrawn and leave Mi flota after 30 days.
-//   - no live Service (each withdrawn, as Historial's «Quitar» does, and
-//     its invoice files deleted from `service-invoices`), so every derived
-//     Reminder of the Yaris has no date: «Cambio de aceite» asks again.
+//   - no live Service (each withdrawn, as Historial's «Quitar» does), so
+//     every derived Reminder of the Yaris has no date: «Cambio de aceite»
+//     asks again. Unlike «Quitar», which keeps the file, it also deletes
+//     each withdrawn Service's invoice from `service-invoices`, as
+//     cleanup-sei67.js does, so no test receipt piles up in the bucket.
 //   - no open Appointment (canceled, as «Cancelar» does; RLS has no delete),
 //     no live hand-written Reminder (deleted_at, as the bin does), no
 //     Routine (deleted, as «Eliminar Rutina» does), no Reminder state (no
@@ -263,8 +265,9 @@ if (mode === 'check') {
   if (after.reminders.length > 0) problems.push(after.reminders.length + ' live hand-written Reminders');
   if (after.routines.length > 0) problems.push(after.routines.length + ' Routines');
   if (after.reminder_states.length > 0) problems.push(after.reminder_states.length + ' Reminder states');
-  if (!after.profile || !after.profile.onboarded || after.profile.country !== 'SV' || after.profile.city !== 'San Salvador') {
-    problems.push('the profile is not onboarded in San Salvador, SV');
+  const p = after.profile;
+  if (!p || !p.onboarded || p.display_name !== 'E2E' || !p.knowledge_level || p.country !== 'SV' || p.city !== 'San Salvador') {
+    problems.push('the profile is not the first-run one (E2E, a level, San Salvador, SV, onboarded)');
   }
   if (problems.length > 0) throw new Error('the reset left ' + problems.join(', '));
 
