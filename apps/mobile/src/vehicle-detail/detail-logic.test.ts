@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 
 import type { MileageRecord, RoutineRecord, ServiceRecord } from '@/data/garage/types';
 
-import { latestReadings, routinesWeeklyTotal, scheduleBanner, scheduleGeneralBody, servicesByMonth, usageSourceKey, yearSpend } from './detail-logic';
+import {
+  detailFocus,
+  healthTone,
+  latestReadings,
+  routinesWeeklyTotal,
+  scheduleBanner,
+  scheduleGeneralBody,
+  servicesByMonth,
+  usageSourceKey,
+  yearSpend,
+} from './detail-logic';
 
 const service = (id: string, performedOn: string, totalCost: number | null = null): ServiceRecord => ({
   id,
@@ -67,5 +77,32 @@ describe('scheduleBanner', () => {
     expect(scheduleBanner({ scheduleSource: 'general', schedule: { status: 'none' } as never })).toBe('general-cta');
     expect(scheduleGeneralBody({ schedule: { status: 'general' } as never })).toBe('generalFound');
     expect(scheduleGeneralBody({ schedule: null })).toBe('generalNone');
+  });
+});
+
+describe('detailFocus (the `focus` route param)', () => {
+  it('takes overdue and soon', () => {
+    expect(detailFocus('overdue')).toBe('overdue');
+    expect(detailFocus('soon')).toBe('soon');
+  });
+
+  it('ignores anything else', () => {
+    expect(detailFocus(undefined)).toBeUndefined();
+    expect(detailFocus('')).toBeUndefined();
+    expect(detailFocus('ok')).toBeUndefined();
+    expect(detailFocus('OVERDUE')).toBeUndefined();
+    expect(detailFocus(['overdue', 'soon'])).toBeUndefined();
+  });
+});
+
+describe('healthTone (the Estado tile)', () => {
+  it('is red when something is overdue or due soon', () => {
+    expect(healthTone('overdue')).toBe('overdue');
+    expect(healthTone('soon')).toBe('overdue');
+  });
+
+  it('is ink otherwise', () => {
+    expect(healthTone('ok')).toBe('ink');
+    expect(healthTone('unknown')).toBe('ink');
   });
 });

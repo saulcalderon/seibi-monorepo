@@ -1,7 +1,9 @@
 // The Vehicle detail's pure rules, ported from the PWA's VehicleDetail.tsx so
 // they can be tested without the screen: month grouping, this year's spend,
-// the readings slice, the routines total and the tile/banner wording keys.
+// the readings slice, the routines total, the tile/banner wording keys and
+// the `focus` route param.
 import type { UsageRate } from '@seibi/maintenance-engine/odometer';
+import type { VehicleHealth } from '@seibi/maintenance-engine/reminders';
 
 import type { MileageRecord, RoutineRecord, ServiceRecord, VehicleView } from '@/data/garage/types';
 
@@ -57,4 +59,17 @@ export function scheduleBanner(vehicle: Pick<VehicleView, 'scheduleSource' | 'sc
 /** The body of the general banner: the published summary when there is one. */
 export function scheduleGeneralBody(vehicle: Pick<VehicleView, 'schedule'>): 'generalFound' | 'generalNone' {
   return vehicle.schedule?.status === 'general' ? 'generalFound' : 'generalNone';
+}
+
+/** A status group the detail can open scrolled to (`vehicle/<id>?focus=overdue`), from Inicio's «N por atender». */
+export type DetailFocus = 'overdue' | 'soon';
+
+/** The `focus` route param: «overdue» or «soon»; anything else is ignored. */
+export function detailFocus(raw: string | string[] | undefined): DetailFocus | undefined {
+  return raw === 'overdue' || raw === 'soon' ? raw : undefined;
+}
+
+/** The Estado tile's word: red when something is overdue or due soon, ink otherwise (PR #54). */
+export function healthTone(health: VehicleHealth): 'overdue' | 'ink' {
+  return health === 'overdue' || health === 'soon' ? 'overdue' : 'ink';
 }

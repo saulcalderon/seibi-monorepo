@@ -20,6 +20,7 @@ import { Icon } from '@/ui/icon';
 import { Text } from '@/ui/text';
 
 import { scheduleBanner, scheduleGeneralBody } from './detail-logic';
+import type { AnchorRef } from './vehicle-detail';
 
 /**
  * Mantenimiento: the schedule banner, «Completa tu historial», the Reminder
@@ -28,7 +29,7 @@ import { scheduleBanner, scheduleGeneralBody } from './detail-logic';
  * «Cancelar» (S13); a hand-written Reminder has «Hecho» and the bin.
  * «Agendar Cita» and «Recordatorio» write new ones for this Vehicle.
  */
-export function MaintenanceTab({ vehicle }: { vehicle: VehicleView }) {
+export function MaintenanceTab({ vehicle, anchor }: { vehicle: VehicleView; anchor: AnchorRef }) {
   const { t } = useTranslation();
   const router = useRouter();
   const garage = useGarage();
@@ -45,7 +46,7 @@ export function MaintenanceTab({ vehicle }: { vehicle: VehicleView }) {
       <ScheduleBanner vehicle={vehicle} />
       <HistoryCard testID="detail-history" vehicleId={vehicle.id} reminders={vehicle.reminders.filter((r) => r.status === 'unknown')} tasks={byCode} level={profile.data?.knowledgeLevel} />
       {groups.map((g) => (
-        <View key={g.status} style={styles.section} testID={`reminder-group-${g.status}`}>
+        <View key={g.status} ref={anchor(g.status)} style={styles.section} testID={`reminder-group-${g.status}`}>
           <SectionHeader title={`${t(`status.${g.status}`)} (${g.items.length})`} />
           <Card>
             {g.items.map((reminder, index) => (

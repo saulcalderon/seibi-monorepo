@@ -121,8 +121,11 @@ export const size = {
   row: 56,
   /** Icon tiles: `size-9`, `size-11`, and the empty state's `size-16`. */
   tile: { sm: 36, md: 44, lg: 64 },
-  /** Icon sides: `size-3.5` (badges), `size-4`, `size-5`, `size-6`, `size-7` (empty states). */
-  icon: { xs: 14, sm: 16, md: 20, lg: 24, xl: 28 },
+  /**
+   * Icon sides: `size-3.5` (badges), `size-4`, `size-5`, `size-6`, `size-7`
+   * (empty states), and `stat`, the Vehicle detail's tiles (`size-[18px]`).
+   */
+  icon: { xs: 14, sm: 16, md: 20, lg: 24, xl: 28, stat: 18 },
   /** A progress bar's track: `h-2`. */
   track: 8,
   /** A status dot beside a label: `size-1.5` (a pending task on a Service's task chip). */

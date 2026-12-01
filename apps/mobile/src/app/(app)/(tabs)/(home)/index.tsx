@@ -29,6 +29,8 @@ export default function HomeScreen() {
       onUpdateMileage={(id) => router.push({ pathname: '/update-mileage', params: { vehicleId: id } })}
       // A Reminder's detail (S9) is a sheet over the tabs.
       onOpenReminder={(vehicleId, task) => router.push({ pathname: '/reminder', params: { vehicleId, task } })}
+      // «N por atender» opens the Vehicle detail on Mantenimiento, scrolled to the overdue or soon group.
+      onOpenStatus={(id, focus) => router.push({ pathname: '/vehicle/[id]', params: { id, tab: 'mantenimiento', focus } })}
       // The Vehicle form (S5) opens as a modal over the tabs.
       onAddVehicle={() => router.push('/vehicle/new')}
       onRetry={garage.refetch}

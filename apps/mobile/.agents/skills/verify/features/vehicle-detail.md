@@ -3,9 +3,11 @@
 Opening a Vehicle — from Mi flota's card, Inicio's stage, or the
 `seibi-dev://vehicle/<id>` deep link — shows its detail: the name and a
 subtitle (year · versión · placa), «Editar Vehículo» in the header, the
-Vehicle's art as a hero, and three tiles (Kilometraje with «actualizar»,
-Salud with the pending count, weekly Uso). Four tabs switch through the
-route's `tab` param: «Mantenimiento» (the plan banner and the Reminder
+Vehicle's art as a hero, and three tiles (Kilometraje's number and unit,
+Estado's word and «N por atender» or «Al día», Uso per week), on the
+garage palette in light as Inicio (PR #54). Four tabs switch through the
+route's `tab` param, and `?focus=overdue|soon` (Inicio's «N por
+atender») scrolls Mantenimiento to that group: «Mantenimiento» (the plan banner and the Reminder
 groups «Vencido», «Pronto», «Al día», plus «Citas y recordatorios» when it
 has items), «Historial» (the «Servicios» and «Gastado este año» stats,
 «Registrar Servicio», the Services grouped by month as expandable cards —
@@ -27,9 +29,16 @@ flota».
   (`src/vehicle/vehicle-art.tsx`): `id: vehicle-hero-art-poster` when the
   Vehicle has a render, else `id: vehicle-hero-art-silhouette` (Inicio's
   are `home-vehicle-poster` / `home-vehicle-silhouette`).
-- `tiles` `id: tile-odometer`, `id: tile-health`, `id: tile-usage`; the
-  first opens «Actualizar Kilometraje» for this Vehicle, the last jumps to
-  Uso.
+- `tiles` `id: tile-odometer` (spoken «Kilometraje: 52,340 km»), `id:
+  tile-health`, `id: tile-usage` (spoken «Uso: N km por semana»); all
+  three are buttons (SEI-80, PR #54). Kilometraje opens «Actualizar
+  Kilometraje» for this Vehicle; Estado (its word red when overdue or
+  soon) switches to Mantenimiento and scrolls to the Vehicle's health
+  group (`reminder-group-<health>`); Uso switches to Uso and scrolls to
+  «Rutinas semanales» (`id: routines-section`).
+- `focus` `?focus=overdue` or `soon` (from Inicio's «N por atender»)
+  opens Mantenimiento scrolled so `reminder-group-<focus>` sits under the
+  header, once, after the data loads; any other value is ignored.
 - `tabs` `id: detail-tabs` is a radio group; `id: detail-tabs-<tab>`
   selects `mantenimiento` (default), `historial`, `uso` or `datos` and
   lands in `?tab=` for deep links.
@@ -79,7 +88,10 @@ flota».
 
 - Mi flota → tap a card (`id: fleet-vehicle-<n>`).
 - Inicio → tap the stage's Vehicle name (`id: home-stage-vehicle`).
-- Deep link `seibi-dev://vehicle/<id>` and `…?tab=historial|uso|datos`.
+- Deep link `seibi-dev://vehicle/<id>` and `…?tab=historial|uso|datos`
+  (`&focus=overdue|soon` on Mantenimiento).
+- Inicio → «N por atender» (`id: home-status-summary`) or a «Próximos»
+  row (`id: home-agenda-<n>`).
 - Record-service flow: Historial → «Registrar Servicio».
 - Correct-reading flow: Historial → a «Lecturas de kilometraje» row.
 - Routine flow: Uso → «Agregar rutina» or a routine row.
@@ -98,6 +110,10 @@ an interrupted earlier run can't change the totals it asserts;
 the account's RLS (the marker text only shows inside an expanded card). `service`
 exercises edit and withdraw from Historial's card. Commands as in
 `../SKILL.md`: `scripts/verify.sh drive <ios|android> vehicle-detail`.
+The tiles' scrolls and `focus` are driven by `home-shortcuts` (see
+[home.md](./home.md)): it lands on `routines-section` from the Uso tile,
+on `reminder-group-<health>` from the Estado tile, and on
+`reminder-group-(overdue|soon)` from Inicio's «N por atender».
 
 ## Gotchas
 

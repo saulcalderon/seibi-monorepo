@@ -203,7 +203,7 @@ lines fit its box (`text-fit.ts`).
 | `badge` | 28 | Status badges |
 | `row` | 56 | A tappable list row |
 | `tile.sm` / `md` / `lg` | 36 / 44 / 64 | Icon tiles; `lg` is the empty and error states' |
-| `icon.xs` … `xl` | 14, 16, 20, 24, 28 | Icon sides |
+| `icon.xs` … `xl`, `icon.stat` | 14, 16, 20, 24, 28; 18 | Icon sides; `stat` is the Vehicle detail's tiles |
 | `track` | 8 | A progress bar |
 | `readable` | 288 | The widest centred body text (`max-w-[18rem]`) |
 | `logo.sm` / `md` / `lg` | 24 / 44 / 72 | The isotype's height |

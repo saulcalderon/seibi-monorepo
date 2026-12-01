@@ -139,6 +139,25 @@ name: Inicio pages between Vehicles, remembers the choice and shows its empty st
     timeout: 3000
 - takeScreenshot: fixture-05-status
 
+# --- «Próximos» (SEI-80): the Yaris's two Appointments and its Reminder, soonest first.
+- scrollUntilVisible:
+    element:
+      id: home-agenda-2
+    centerElement: true
+    timeout: 20000
+- assertVisible:
+    id: home-agenda-0
+    text: 'Cita en el taller, .*, mañana'
+- assertVisible:
+    id: home-agenda-1
+    text: 'Recordatorio: Renovar el marchamo, .*, en 5 días'
+- assertVisible:
+    id: home-agenda-2
+    text: 'Cita: Taller Central, .*, en 12 días'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: fixture-05b-proximos
+
 # --- No Vehicles: «Sin Vehículos todavía» and a way to add one.
 - openLink: ${APP_URL}garage-fixture?case=empty
 - runFlow:

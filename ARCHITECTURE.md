@@ -433,8 +433,19 @@ The migration's order, scope and tickets are in
     «Actualizar» opens `/update-mileage` with the Vehicle's id (S8 reads
     it). «Estado» shows up to four known, unsnoozed Reminders, overdue
     first, with «Todo al día» or «N por atender»; a card opens the
-    Reminder's detail (S9, `onOpenReminder`). «Completa tu historial» (the
-    unknown tasks, S9's `HistoryCard`) follows «Estado».
+    Reminder's detail (S9, `onOpenReminder`). «N por atender» is a button
+    (PR #54, SEI-80) that opens the Vehicle detail on Mantenimiento with
+    `focus=overdue` when anything is overdue, else `focus=soon`
+    (`statusFocus`, `onOpenStatus`); «Todo al día» stays text.
+    «Completa tu historial» (the unknown tasks, S9's `HistoryCard`)
+    follows «Estado».
+  - **Próximos** (PR #54's Agenda, SEI-80): the Vehicle's upcoming
+    Appointments and open hand-written Reminders in one list, soonest
+    first (`agendaItems`; an Appointment before a Reminder on the same
+    day): a calendar or bell tile, «<Taller or Recordatorio> · <día>»
+    and how far it is (`relativeDays`). An Appointment without a Shop is
+    «Cita en el taller». A row opens the Vehicle detail; hidden when
+    empty.
   - **Empty.** «Sin Vehículos todavía»; «Agregar mi Vehículo» opens
     `/vehicle/new`, S5's Vehicle form. The button follows the line
     under the stage instead of sitting pinned above the tab bar as in the
@@ -443,8 +454,8 @@ The migration's order, scope and tickets are in
     (`?case=empty`), the same `Garage` drawn from two sample Vehicles
     derived by the engine (`src/home/dev/`, required behind
     `EXPO_PUBLIC_APP_VARIANT` like the data check). It shows what the
-    shared test account can't: paging, a missing poster, the cards and
-    the empty state. It writes nothing to seibi-dev.
+    shared test account can't: paging, a missing poster, the cards,
+    «Próximos» and the empty state. It writes nothing to seibi-dev.
 - **Mi flota** (`(fleet)/fleet.tsx`, S5, SEI-60): the PWA's Fleet. A
   FlashList of cards (`src/vehicle/fleet-card.tsx`): the Model render or
   the silhouette in the Vehicle's paint, name and year, Plate and current
@@ -502,10 +513,21 @@ The migration's order, scope and tickets are in
   stack, `src/vehicle-detail/vehicle-detail.tsx`) opens from Mi flota's
   card, Inicio's stage and the `seibi-dev://vehicle/<id>` deep link. A
   `?tab=` param (`mantenimiento` default, `historial`, `uso`, `datos`)
-  names the tab and switches with `router.setParams`. The header edits
-  (`vehicle/<id>/edit`), the hero reuses the art Inicio's stage extracts
-  (`src/vehicle/vehicle-art.tsx`), and of the three tiles Kilometraje
-  opens update-mileage, Salud only reads, and Uso switches to its tab. Mantenimiento carries the
+  names the tab and switches with `router.setParams`; `?focus=overdue`
+  or `soon` (Inicio's «N por atender»; anything else is ignored,
+  `detailFocus`) scrolls Mantenimiento to that group once the Vehicle
+  has loaded, once. The screen is on the garage palette in light, as
+  Inicio (PR #54). The header edits (`vehicle/<id>/edit`), the hero
+  reuses the art Inicio's stage extracts (`src/vehicle/vehicle-art.tsx`),
+  and the three tiles (PR #54, SEI-80) all tap: Kilometraje (its number
+  big and light, the unit under it) opens update-mileage; Estado (the
+  status word, red when overdue or soon, and «N por atender» or «Al
+  día») switches to Mantenimiento and scrolls to the Vehicle's health
+  group; Uso (per week) switches to Uso and scrolls to «Rutinas
+  semanales». The scroll puts the section 16 pt under the header: the
+  section is measured in the scroll content (`measureLayout`) and the
+  header's height read from a safe-area provider of the screen's own
+  (iOS's header is see-through). Mantenimiento carries the
   schedule banner («Buscar plan del fabricante» runs
   `useRefreshVehicleData`) and the Vencido/Pronto/Al día Reminder groups;
   «Completa tu historial» above them; a row opens the Reminder's detail
@@ -719,8 +741,8 @@ The migration's order, scope and tickets are in
   `service_id`. «Cancelar» sets `canceled_at`; unlike the PWA it asks
   first with the native alert, as deleting a hand-written Reminder does.
   Closing the form with changes asks «¿Descartar la Cita?». Editing an
-  Appointment has no screen, as in the PWA; Inicio's «Agenda» (#54) is
-  not ported.
+  Appointment has no screen, as in the PWA; Inicio's «Próximos» (#54's
+  Agenda, SEI-80) lists them and opens the Vehicle detail.
 - **Estimados** (S10, SEI-65; its chat SEI-69): the PWA's Estimados (as
   of `6e3b818`), in `src/estimates/` (`estimates-screen.tsx`,
   `estimate-panel.tsx`, `estimate-card.tsx`, `location-gate.tsx`,

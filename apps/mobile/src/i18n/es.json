@@ -52,7 +52,20 @@
       "title": "Estado",
       "allClear": "Todo al día",
       "attention": "{{count}} por atender",
-      "card": "{{task}}, {{status}}"
+      "card": "{{task}}, {{status}}",
+      "attentionHint": "Abre el Mantenimiento de tu Vehículo"
+    },
+    "agenda": {
+      "title": "Próximos",
+      "appointment": "Cita en el taller",
+      "row": "{{title}} · {{day}}",
+      "kind": {
+        "appointment": "Cita",
+        "reminder": "Recordatorio"
+      },
+      "spoken": "{{kind}}: {{title}}, {{day}}, {{when}}",
+      "spokenPlain": "{{title}}, {{day}}, {{when}}",
+      "hint": "Abre los detalles de tu Vehículo"
     },
     "empty": {
       "title": "Sin Vehículos todavía",
@@ -445,12 +458,15 @@
     },
     "tiles": {
       "mileage": "Kilometraje",
-      "update": "{{measure}} · actualizar",
-      "health": "estado",
-      "pending_one": "{{count}} pendiente",
-      "pending_other": "{{count}} pendientes",
-      "perWeek": "{{measure}} por semana",
-      "usage": "Uso"
+      "mileageSpoken": "Kilometraje: {{value}} {{measure}}",
+      "mileageHint": "Actualiza el Kilometraje",
+      "attention": "{{count}} por atender",
+      "clear": "Al día",
+      "healthHint": "Muestra su Mantenimiento",
+      "perWeek": "por semana",
+      "usageSpoken": "Uso: {{value}} {{measure}} por semana",
+      "usageNone": "Uso: sin estimar todavía",
+      "usageHint": "Muestra sus Rutinas semanales"
     },
     "schedule": {
       "pending": "Buscando el plan del fabricante para tu {{model}}. Mientras tanto usamos recomendaciones generales.",
