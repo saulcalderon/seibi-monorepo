@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, type ViewInstance } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 import type { VehicleView } from '@/data/garage/types';
@@ -10,7 +10,7 @@ import { Card, IconTile, RowDivider, SectionHeader } from '@/ui/card';
 import { Icon } from '@/ui/icon';
 import { Text } from '@/ui/text';
 
-import { routinesWeeklyTotal, usageSourceKey } from './detail-logic';
+import { routinesWeeklyTotal, usageSourceKey, type AnchorRef } from './detail-logic';
 
 /**
  * Uso: the «Uso estimado» card (readings/routines source lines, the «severo»
@@ -18,7 +18,7 @@ import { routinesWeeklyTotal, usageSourceKey } from './detail-logic';
  * the Routine sheet (`/routine?vehicleId=&routineId=`). Ported from the
  * PWA's UsageTab.
  */
-export function UsageTab({ vehicle }: { vehicle: VehicleView }) {
+export function UsageTab({ vehicle, anchor }: { vehicle: VehicleView; anchor: AnchorRef<ViewInstance> }) {
   const { t } = useTranslation();
   const router = useRouter();
   const weekly = routinesWeeklyTotal(vehicle.routines);
@@ -57,7 +57,7 @@ export function UsageTab({ vehicle }: { vehicle: VehicleView }) {
         />
       </Card>
 
-      <View style={styles.section} testID="routines-section">
+      <View ref={anchor('routines')} style={styles.section} testID="routines-section">
         <SectionHeader title={t('vehicleDetail.routines.title')} />
         {vehicle.routines.length === 0 ? (
           <Text step="subhead" tone="muted" style={styles.hint} testID="routines-empty">

@@ -152,7 +152,8 @@ Inicio (Garage v3) has two sizes outside the scale (`garageType` in
 todavía» at 32/34 in Archivo 300, tracked `-0.025em`; the odometer at
 52/54 in Archivo 300, tracked `-0.03em`, with tabular figures (the PWA's
 Inicio uses Archivo, not Geist Mono, for it). Both grow with the system
-text size.
+text size. The Vehicle detail's Kilometraje and Uso tiles follow it (PR
+#54): `title2` in Archivo 300 with tabular figures, not Geist Mono.
 
 **Text that fits.** On Android, React Native 0.88 measures a text that has
 a `lineHeight` (every step does) at its exact width, then lays it out for
@@ -203,7 +204,7 @@ lines fit its box (`text-fit.ts`).
 | `badge` | 28 | Status badges |
 | `row` | 56 | A tappable list row |
 | `tile.sm` / `md` / `lg` | 36 / 44 / 64 | Icon tiles; `lg` is the empty and error states' |
-| `icon.xs` … `xl` | 14, 16, 20, 24, 28 | Icon sides |
+| `icon.xs` … `xl`, `icon.stat` | 14, 16, 20, 24, 28; 18 | Icon sides; `stat` is the Vehicle detail's tiles |
 | `track` | 8 | A progress bar |
 | `readable` | 288 | The widest centred body text (`max-w-[18rem]`) |
 | `logo.sm` / `md` / `lg` | 24 / 44 / 72 | The isotype's height |
@@ -249,7 +250,7 @@ it natively without a re-render.
 | Component | File | Variants and behaviour | From the PWA |
 | --- | --- | --- | --- |
 | `Text` | `text.tsx` | `step` (the type scale), `family` (`display`, `sans`, `mono`; `system`, the platform font at 500, only where a third party's brand rules ask for it), `weight` (300–700, as a font file), `tone` (`ink`, `muted`, `subtle`, `radiant`, `ok`, `soon`, `overdue`, `unknown`, `onInverse`, `onRadiant`; each status tone uses its `*Text` role), `align`, `heading` (`accessibilityRole="header"`). On Android it hangs a thin space after its words so no line is cut (Type → Text that fits) | — |
-| `Icon` | `icon.tsx` | `size` `xs`–`xl`, `tone` or `color`, `label` (only when the icon means something alone), `fixed`. See Icons | lucide-react |
+| `Icon` | `icon.tsx` | `size` `xs`–`xl` or `stat`, `tone` or `color`, `label` (only when the icon means something alone), `fixed`. See Icons | lucide-react |
 | `Button` | `button.tsx` | `variant`: `primary` (`radiantStrong`, glow), `secondary`, `tonal` (`surface3` with no border, pressed `garage.controlPressed`: Inicio's «Actualizar»), `ghost`, `ghostDanger` (no fill, `overdueText` label, pressed `overdueSoft`: Perfil's «Eliminar mi cuenta»), `danger`, `inverse`; `size`: `sm` 36, `md` 44, `lg` 56 (`minHeight`; `sm` gets `hitSlop` to 44); `icon`, `trailingIcon`, `loading` (the platform's spinner in place of the icon, keeps its label and colors, ignores presses, `busy`; the PWA also dims it, which left Android's thin arc almost invisible on the orange), `disabled` (dims to `opacity.disabled`), `block` | `ui/Button.tsx` |
 | `IconButton` | `button.tsx` | `ghost`, `secondary`, `inverse`; 44 × 44; `round` makes it a circle (Inicio's arrows); `label` is required | `ui/Button.tsx` |
 | `Chip` | `chip.tsx` | `selected`, `count`, `icon`, `radio` (one of a group: `accessibilityRole="radio"`, the group is a `radiogroup`), `dot` (`soon`/`overdue`: a status dot after the label, e.g. a due Maintenance task) | filter chips |
@@ -334,7 +335,9 @@ Reanimated 4 and Gesture Handler. The PWA's curves become
 
 The theme's `motion` tokens hold the kit's timings: press feedback 120 ms
 to scale 0.97 on the `out` curve `(0.23, 1, 0.32, 1)`, landing on
-press-in (buttons and chips; rows highlight instead); the skeleton's pulse,
+press-in (buttons and chips, and Inicio's and the Vehicle detail's
+cards: the «Estado» cards, «Próximos» and the three tiles, each a card of
+its own as the PWA's `PRESS`; rows highlight instead); the skeleton's pulse,
 900 ms each way; a progress bar's fill on mount, 700 ms on `smooth`. They
 are Reanimated CSS transitions and animations. Sheets, menus, pickers,
 alerts and screen transitions are the system's own.
