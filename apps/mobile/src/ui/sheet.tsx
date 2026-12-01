@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native-unistyles';
 import { Text } from './text';
 
 /**
- * A garage sheet's title (the PWA's Sheet `look="v3"`, PR #54): 26/28 in
+ * A garage sheet's title (the PWA's Sheet `look="v3"`): 26/28 in
  * Archivo 300, tracked `-0.025em`, marked as a heading. It grows with the
  * system text size. The [+] sheet and a Reminder's detail use it.
  */

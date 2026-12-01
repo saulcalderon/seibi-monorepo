@@ -61,7 +61,7 @@ function useFieldSpeech({ label, optional, error, hint }: FieldShellProps) {
 export interface TextFieldProps extends FieldShellProps, Omit<TextInputProps, 'style' | 'placeholderTextColor' | 'testID'> {
   /** A unit shown inside the field, on the right («km»). */
   suffix?: string;
-  /** The unit at 16 pt, regular, instead of 14 pt semibold: the Mileage sheet's reading (PR #54). */
+  /** The unit at 16 pt, regular, instead of 14 pt semibold: the Mileage sheet's reading. */
   largeSuffix?: boolean;
   /** Geist Mono with tabular figures, for numbers. */
   mono?: boolean;

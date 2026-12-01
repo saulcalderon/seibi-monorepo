@@ -4,7 +4,7 @@ import { openBrowserAsync } from 'expo-web-browser';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
-import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
 
 import { errorMessage } from '@/data/errors';
 import type { VehicleView } from '@/data/garage/types';
@@ -18,6 +18,7 @@ import { taskIcon } from '@/lib/task-icon';
 import { Button } from '@/ui/button';
 import { Card, IconTile } from '@/ui/card';
 import { ProgressBar, StatusBadge } from '@/ui/feedback';
+import { GarageScope } from '@/ui/garage-scope';
 import { Icon } from '@/ui/icon';
 import { Text } from '@/ui/text';
 import { notify } from '@/ui/toast';
@@ -39,12 +40,11 @@ const SOURCE_TITLE_MAX = 48;
  * «Agendar» with its screen, side by side as in the PWA.
  */
 export function ReminderDetailSheet({ vehicleId, taskCode }: { vehicleId?: string; taskCode?: string }) {
-  const { rt } = useUnistyles();
-  // The garage sheet (PR #54's `look="v3"`): Garage's palette on a white panel in light, night in night.
+  // The garage sheet (the PWA's `look="v3"`): Garage's palette on a white panel.
   return (
-    <ScopedTheme name={rt.themeName === 'dark' ? 'dark' : 'garage'}>
+    <GarageScope>
       <ReminderDetailContent vehicleId={vehicleId} taskCode={taskCode} />
-    </ScopedTheme>
+    </GarageScope>
   );
 }
 

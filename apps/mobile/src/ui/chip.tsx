@@ -29,7 +29,7 @@ export interface ChipProps {
 
 /**
  * A pill for filters and choices (the PWA's Chip): no ring, the garage
- * control's fill, selected chips turn inverse (PR #54); the state is also
+ * control's fill, selected chips turn inverse; the state is also
  * spoken, so colour is never the only signal.
  * Chips are 40 pt tall to sit in a row; `hitSlop` takes the touch area to 44.
  */
@@ -86,7 +86,7 @@ const styles = StyleSheet.create((theme) => ({
       disabled: { true: { opacity: theme.opacity.disabled }, false: {} },
       selected: {
         true: { backgroundColor: theme.colors.inverse },
-        // `--g-control`: Garage's control fill, also outside Garage (PR #54).
+        // `--g-control`: Garage's control fill, also outside Garage.
         false: { backgroundColor: theme.garage.control },
       },
     },

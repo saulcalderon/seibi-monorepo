@@ -24,7 +24,7 @@ export interface ButtonProps extends Pick<PressableProps, 'onPress' | 'testID' |
   block?: boolean;
 }
 
-/** Each variant's text and icon colour. The primary button writes the screen's background colour on `ink` (PR #54). */
+/** Each variant's text and icon colour. The primary button writes the screen's background colour on `ink`. */
 const TONE = { primary: 'bg', secondary: 'ink', tonal: 'ink', ghost: 'ink', ghostDanger: 'overdue', danger: 'overdue', inverse: 'onInverse' } as const;
 /** The label's step for each size: 0.82, 0.92 and 1 rem in the PWA. */
 const STEP = { sm: 'footnote', md: 'subhead', lg: 'callout' } as const;
@@ -91,7 +91,7 @@ export interface IconButtonProps extends Pick<PressableProps, 'onPress' | 'testI
   /** Required: the button has no visible words, so this is all VoiceOver and TalkBack say. */
   label: string;
   variant?: 'ghost' | 'secondary' | 'inverse';
-  /** A circle instead of a rounded square. `secondary` is always a circle (PR #54). */
+  /** A circle instead of a rounded square. `secondary` is always a circle. */
   round?: boolean;
   disabled?: boolean;
 }
@@ -138,7 +138,7 @@ const styles = StyleSheet.create((theme) => ({
         lg: { minHeight: theme.size.control.lg, paddingHorizontal: theme.space[6], gap: theme.space[2.5], borderRadius: theme.radius.xl },
       },
       variant: {
-        // Ink with the screen's background as its text, no glow (PR #54): black on light, light on night.
+        // Ink with the screen's background as its text, no glow: black on light, light on night.
         primary: { backgroundColor: theme.colors.ink },
         secondary: { backgroundColor: theme.colors.surface, borderWidth: theme.size.border.thin, borderColor: theme.colors.line },
         // A filled control with no border: Inicio's «Actualizar» (`--g-control`, which is `surface3` on Garage and night).
@@ -182,7 +182,7 @@ const styles = StyleSheet.create((theme) => ({
       iconVariant: {
         // As the ghost Button: clipping keeps the pressed fill rounded on Android.
         ghost: { overflow: 'hidden' },
-        // A white circle lifted by the card shadow, no ring (PR #54).
+        // A white circle lifted by the card shadow, no ring.
         secondary: {
           backgroundColor: theme.colors.surface,
           borderRadius: theme.radius.pill,

@@ -24,7 +24,7 @@ the theme; don't write it in the screen.
 | Role | Light | Night | Use |
 | --- | --- | --- | --- |
 | `radiant` | `#e85322` | `#e85322` | Brand accent for non-text: focus rings, active indicators, icons |
-| `radiantStrong` | `#c9431a` | `#c9431a` | The Android [+]'s fill (white glyph 4.88:1). Not the primary button since PR #54 |
+| `radiantStrong` | `#c9431a` | `#c9431a` | The Android [+]'s fill (white glyph 4.88:1) |
 | `radiantText` | `#c14019` | `#ec7148` | Radiant-coloured text and links |
 | `radiantSoft` | `#fdeee8` | `rgb(232 83 34 / 16%)` | Brand-tinted backgrounds |
 | `bg` | `#f2f4f7` | `#0e0f11` | Screen background |
@@ -68,7 +68,7 @@ Three palette rules the PWA already has, and the port keeps:
   light palette's. Red is only for «Vencido». Night is not art-directed
   for v3; Garage in night uses the base night palette. In the app it is
   the `garage` theme, applied to a subtree with Unistyles' `ScopedTheme`.
-  Since PR #54 the in-app screens carry it too: Inicio, Perfil, the [+]
+  The in-app screens carry it too (the PWA's PR #54): Inicio, Perfil, the [+]
   sheet and a Reminder's detail draw on `garage` in light and on night in
   night (`rt.themeName === 'dark' ? 'dark' : 'garage'`); Mi flota, Avisos,
   Estimados and the Vehicle's detail follow in their own tickets.
@@ -108,7 +108,7 @@ and the four colours of the «G»), which Google's branding guidelines fix.
 | `shadow.card` | `0 1px 2px rgb(20 21 23 / 4%), 0 10px 28px rgb(20 21 23 / 6%)` | `0 1px 0 rgb(255 255 255 / 4%) inset, 0 10px 28px rgb(0 0 0 / 35%)` |
 | `shadow.float` | `0 12px 40px rgb(20 21 23 / 16%), 0 2px 6px rgb(20 21 23 / 8%)` | `0 16px 44px rgb(0 0 0 / 55%)` |
 
-The primary button lost its radiant glow in PR #54; no shadow replaces it.
+The primary button has no shadow.
 
 React Native's `boxShadow` style (New Architecture) takes these strings.
 Put a shadow on the rounded surface itself, not on a square container
@@ -164,15 +164,15 @@ detail) at 26/28 in Archivo 300, tracked `-0.025em`; the odometer at
 Inicio uses Archivo, not Geist Mono, for it). All grow with the system
 text size.
 
-**Screen titles** (PR #54). Every tab's large title (`TabStack`, Inicio's
-greeting included) is Archivo 300 at 32 pt, the garage display size. The
+**Screen titles.** Every tab's large title (`TabStack`, Inicio's
+greeting included) and Perfil's are Archivo 300 at 32 pt, the garage display size. The
 native large title takes a font and a size but no tracking or line
-height, so the PWA's `-0.025em` and 34 px line are left to the system. A
+height, so the PWA's `-0.025em` and 34 px line are left to the system;
+Android has no large title and keeps its small one. A
 subtitle under a screen's title is `footnote` (13 pt) in Archivo 500,
 `muted`, `space[1.5]` below the title. Section titles (`SectionHeader`)
 are `body` (15 pt) in Archivo 500 with no tracking; their action is
-`footnote` in Archivo 500, `muted`, with a `muted` chevron, no longer
-radiant.
+`footnote` in Archivo 500, `muted`, with a `muted` chevron.
 
 **Text that fits.** On Android, React Native 0.88 measures a text that has
 a `lineHeight` (every step does) at its exact width, then lays it out for
@@ -224,7 +224,7 @@ lines fit its box (`text-fit.ts`).
 | `row` | 56 | A tappable list row |
 | `tile.sm` / `md` / `lg` | 36 / 44 / 64 | Icon tiles; `lg` is the empty and error states' |
 | `icon.xs` … `xl` | 14, 16, 20, 24, 28 | Icon sides; `icon.quick` (18) is the [+] sheet's icons |
-| `track` | 4 | A progress bar (`h-1` since PR #54; was 8) |
+| `track` | 4 | A progress bar (`h-1`) |
 | `quickAction` | 112 | A card in the [+] sheet's grid (`min-h-28`) |
 | `readable` | 288 | The widest centred body text (`max-w-[18rem]`) |
 | `logo.sm` / `md` / `lg` | 24 / 44 / 72 | The isotype's height |
@@ -270,18 +270,19 @@ it natively without a re-render.
 
 | Component | File | Variants and behaviour | From the PWA |
 | --- | --- | --- | --- |
-| `Text` | `text.tsx` | `step` (the type scale), `family` (`display`, `sans`, `mono`; `system`, the platform font at 500, only where a third party's brand rules ask for it), `weight` (300–700, as a font file), `tone` (`ink`, `muted`, `subtle`, `radiant`, `ok`, `soon`, `overdue`, `unknown`, `onInverse`, `onRadiant`; each status tone uses its `*Text` role), `align`, `heading` (`accessibilityRole="header"`). On Android it hangs a thin space after its words so no line is cut (Type → Text that fits) | — |
-| `Icon` | `icon.tsx` | `size` `xs`–`xl`, `tone` or `color`, `label` (only when the icon means something alone), `fixed`. See Icons | lucide-react |
-| `Button` | `button.tsx` | `variant`: `primary` (`ink` fill with a `bg`-coloured label and icon, no shadow, pressed `opacity.pressed`; since PR #54: black on light, light on night), `secondary`, `tonal` (`surface3` with no border, pressed `garage.controlPressed`: Inicio's «Actualizar»), `ghost`, `ghostDanger` (no fill, `overdueText` label, pressed `overdueSoft`: Perfil's «Eliminar mi cuenta»), `danger`, `inverse`; `size`: `sm` 36, `md` 44, `lg` 56 (`minHeight`; `sm` gets `hitSlop` to 44); `icon`, `trailingIcon`, `loading` (the platform's spinner in place of the icon, keeps its label and colors, ignores presses, `busy`; the PWA also dims it, which left Android's thin arc almost invisible on the fill), `disabled` (dims to `opacity.disabled`), `block` | `ui/Button.tsx` |
-| `IconButton` | `button.tsx` | `ghost`, `secondary` (a `surface` circle with `shadow.card`, no ring, PR #54), `inverse`; 44 × 44; `round` makes `ghost` and `inverse` circles too; `label` is required | `ui/Button.tsx` |
-| `Chip` | `chip.tsx` | No ring; unselected on Garage's control fill (`garage.control`), selected `inverse`; label `subhead` in Archivo 500 (PR #54). `selected`, `count` (on `surface`, or `inverse` when selected), `icon`, `radio` (one of a group: `accessibilityRole="radio"`, the group is a `radiogroup`), `dot` (`soon`/`overdue`: a status dot after the label, e.g. a due Maintenance task) | filter chips |
+| `Text` | `text.tsx` | `step` (the type scale), `family` (`display`, `sans`, `mono`; `system`, the platform font at 500, only where a third party's brand rules ask for it), `weight` (300–700, as a font file), `tone` (`ink`, `muted`, `subtle`, `radiant`, `ok`, `soon`, `overdue`, `unknown`, `onInverse`, `onInverseMuted`, `onRadiant`, `bg` (the screen's background as text on an `ink` fill: the primary button); each status tone uses its `*Text` role), `align`, `heading` (`accessibilityRole="header"`). On Android it hangs a thin space after its words so no line is cut (Type → Text that fits) | — |
+| `Icon` | `icon.tsx` | `size` `xs`–`xl` (and `quick`, 18), `tone` (the Text tones' base roles, `bg` included) or `color`, `label` (only when the icon means something alone), `fixed`. See Icons | lucide-react |
+| `Button` | `button.tsx` | `variant`: `primary` (`ink` fill with a `bg`-coloured label and icon, no shadow, pressed `opacity.pressed`: black on light, light on night), `secondary`, `tonal` (`surface3` with no border, pressed `garage.controlPressed`: Inicio's «Actualizar»), `ghost`, `ghostDanger` (no fill, `overdueText` label, pressed `overdueSoft`: Perfil's «Eliminar mi cuenta»), `danger`, `inverse`; `size`: `sm` 36, `md` 44, `lg` 56 (`minHeight`; `sm` gets `hitSlop` to 44); `icon`, `trailingIcon`, `loading` (the platform's spinner in place of the icon, keeps its label and colors, ignores presses, `busy`; the PWA also dims it, which left Android's thin arc almost invisible on the fill), `disabled` (dims to `opacity.disabled`), `block` | `ui/Button.tsx` |
+| `IconButton` | `button.tsx` | `ghost`, `secondary` (a `surface` circle with `shadow.card`, no ring), `inverse`; 44 × 44; `round` makes `ghost` and `inverse` circles too; `label` is required | `ui/Button.tsx` |
+| `Chip` | `chip.tsx` | No ring; unselected on Garage's control fill (`garage.control`), selected `inverse`; label `subhead` in Archivo 500. `selected`, `count` (on `surface`, or `inverse` when selected), `icon`, `radio` (one of a group: `accessibilityRole="radio"`, the group is a `radiogroup`), `dot` (`soon`/`overdue`: a status dot after the label, e.g. a due Maintenance task) | filter chips |
 | `Card`, `SectionHeader`, `ListRow`, `RowDivider`, `IconTile` | `card.tsx` | A `ListRow` with `onPress` is one button with a chevron and a background highlight on press (never a scale); from `largeTextScale` (1.35×) its title, subtitle and trailing part stack. `IconTile` tone: `neutral`, `radiant`, `ok`, `soon`, `overdue`, `unknown`; size `sm`, `md` | `ui/Card.tsx` |
 | `TextField`, `TextAreaField`, `NumberField`, `MileageField`, `Segmented`, `Field` | `fields.tsx` | Label above, `hint`, `error` (replaces the hint, red border, announced), `optional` («· opcional»), `suffix` (units; `largeSuffix` sets it at `callout`, regular: the Mileage sheet's reading), `mono`; a 2 pt `radiant` ring on focus. `NumberField` `kind`: `integer`, `decimal`. `MileageField` keeps a number, groups thousands as it is typed (es-SV: `45,000`) and shows `km` or `mi`. `Segmented` is a radio group | `ui/fields.tsx` |
 | `SelectField`, `Toggle`, `MenuButton`, `DateField` | `controls.tsx`, `native-controls*.tsx` | The platform's own controls from `@expo/ui` (results below). `Toggle` is a settings row whose switch carries the row's text as its label; from `largeTextScale` the switch goes under the text | `ui/fields.tsx` |
 | `FormLayout` | `form.tsx` | A form's scroll view (`scrollRef` exposes it so a field can scroll itself into view) plus an action bar that rides on the keyboard (`react-native-keyboard-controller`): «Guardar» never sits under it. In a `formSheet` the sheet itself rises above the keyboard, so the bar rises only by what the keyboard still covers (`sheet-keyboard.ts`; the sheet rule is in `ARCHITECTURE.md` → UI kit). Dragging the form puts the keyboard away on iOS (the number pad has no return key). On Android a downward drag on a form sheet moves the sheet and closes it, typed values and all; Back puts the keyboard away there. Real forms must ask before closing with unsaved input (`usePreventRemove`); the sample form doesn't. The content of an Expo Router `formSheet` route, which replaces the PWA's Sheet | `ui/Sheet.tsx` |
 | `SkeletonGroup`, `Skeleton`, `TextSkeleton`, `ListRowSkeleton` | `feedback.tsx` | Placeholders shaped like the content they replace, at its height (a `ListRowSkeleton` is a `ListRow`'s size); the group is announced once as «Cargando» | `ui/feedback.tsx` |
 | `EmptyState`, `ErrorState` | `feedback.tsx` | Icon tile, title (`<testID>-title`), body, one action; `ErrorState` has default copy and «Reintentar», and is announced | `ui/feedback.tsx` |
-| `StatusBadge`, `ProgressBar` | `feedback.tsx` | One per Reminder status, always with its text («Al día», «Pronto», «Vencido», «Revisar»); the bar is 4 pt on Garage's track (`garage.track`, PR #54), fills in the status's colour to its value on mount and is a `progressbar` with its percentage | `ui/feedback.tsx` |
+| `StatusBadge`, `ProgressBar` | `feedback.tsx` | One per Reminder status, always with its text («Al día», «Pronto», «Vencido», «Revisar»); the bar is 4 pt on Garage's track (`garage.track`), fills in the status's colour to its value on mount and is a `progressbar` with its percentage | `ui/feedback.tsx` |
+| `GarageScope` | `garage-scope.tsx` | Draws its children on `garage` in light and on night in night: Perfil, the [+] sheet, a Reminder's detail (Inicio still has its own copy) | `.garage.v3` |
 | `SheetTitle` | `sheet.tsx` | A garage sheet's title: 26/28, Archivo 300, tracked `-0.025em`, a heading. The [+] sheet and a Reminder's detail (`SheetHeader garage`) | `ui/Sheet.tsx` `look="v3"` |
 | `Toaster`, `notify`, `confirm` | `toast.tsx` | `sonner-native`, mounted once in `UIProvider`, at the top. `notify.success` is `inverse` with `onInverse` text, `notify.error` is `overdue` with `onInverse` text, both announced to VoiceOver and TalkBack with `announceForAccessibility` (on Android the toast itself never reaches the accessibility tree, so TalkBack hears it once but can't move to it). `confirm()` is the native alert and resolves to `true` or `false` | `ToastProvider` |
 | `Logo` | `logo.tsx` | The isotype, `size` `sm`/`md`/`lg`, `surface` `auto`/`light`/`dark`; labelled «Seibi» | `components/Logo.tsx` |
@@ -431,7 +432,7 @@ Which background each text role sits on:
 
 | Palette | Pair | PWA | Port | Worst ratio after |
 | --- | --- | --- | --- | --- |
-| light | White on the primary button (until PR #54; now `bg` on `ink`) | `radiant` 3.69 | fill `radiantStrong` | 4.88 |
+| light | White on the Android [+] | `radiant` 3.69 | fill `radiantStrong` | 4.88 |
 | light | Radiant text on surfaces and `radiantSoft` | `radiant` 3.69 | `radiantText #c14019` | 4.63 |
 | light | `subtle` on `bg`, `surface`, `surface2` | `#8a909a` 2.92 | `#686e79` | 4.65 |
 | light | «Al día» text, incl. on `okSoft` | `ok` 3.86 | `okText #157c4c` | 4.61 |

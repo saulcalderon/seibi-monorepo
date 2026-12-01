@@ -29,7 +29,7 @@ export function SectionHeader({
 }) {
   return (
     <View style={styles.sectionHeader} testID={testID}>
-      {/* Garage type (PR #54): the title 15 pt in Archivo 500 with no tracking, the action 13 pt muted. */}
+      {/* Garage type: the title 15 pt in Archivo 500 with no tracking, the action 13 pt muted. */}
       <Text step="body" weight={500} heading style={styles.sectionTitle}>
         {title}
       </Text>

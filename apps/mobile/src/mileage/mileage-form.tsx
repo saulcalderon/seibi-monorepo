@@ -162,7 +162,6 @@ function MileageFormBody({ vehicles, vehicle: startVehicle }: { vehicles: Vehicl
         <IconButton testID="mileage-close" icon="close" label={t('mileage.close')} onPress={() => router.back()} />
       </View>
 
-      {/* 13 pt Archivo 500, no longer Geist Mono (PR #54). */}
       <Text testID="mileage-context" step="footnote" weight={500} tone="muted">
         {mileageContext(vehicle, t)}
       </Text>

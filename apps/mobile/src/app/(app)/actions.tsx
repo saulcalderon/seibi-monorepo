@@ -1,8 +1,9 @@
 import { useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
-import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
 
+import { GarageScope } from '@/ui/garage-scope';
 import { Icon, type IconName } from '@/ui/icon';
 import { PressScale, usePressed } from '@/ui/press';
 import { SheetTitle } from '@/ui/sheet';
@@ -16,8 +17,8 @@ const ACTIONS: { key: 'service' | 'mileage' | 'appointment'; icon: IconName; hre
 ];
 
 /**
- * The actions sheet the [+] opens (the PWA's quick actions, with PR #54's
- * garage look): what you can record or plan from anywhere, as a grid whose
+ * The actions sheet the [+] opens (the PWA's quick actions, in its garage
+ * look): what you can record or plan from anywhere, as a grid whose
  * first action leads on `inverse`. It draws on the `garage` palette in
  * light and on night in night, as Inicio does.
  *
@@ -27,11 +28,10 @@ const ACTIONS: { key: 'service' | 'mileage' | 'appointment'; icon: IconName; hre
  * opens only once this one has left: what the PWA's `onExited` does.
  */
 export default function ActionsSheet() {
-  const { rt } = useUnistyles();
   return (
-    <ScopedTheme name={rt.themeName === 'dark' ? 'dark' : 'garage'}>
+    <GarageScope>
       <QuickActions />
-    </ScopedTheme>
+    </GarageScope>
   );
 }
 

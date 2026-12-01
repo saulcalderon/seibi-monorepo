@@ -126,7 +126,7 @@ export const size = {
    * (empty states); `quick` is the [+] sheet's icons (`size-[18px]`).
    */
   icon: { xs: 14, sm: 16, quick: 18, md: 20, lg: 24, xl: 28 },
-  /** A progress bar's track: `h-1` since PR #54 (was `h-2`). */
+  /** A progress bar's track: `h-1`. */
   track: 4,
   /** A card in the [+] sheet's grid, under the first action (`min-h-28`). */
   quickAction: 112,

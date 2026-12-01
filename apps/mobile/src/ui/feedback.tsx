@@ -283,7 +283,7 @@ const styles = StyleSheet.create((theme, rt) => ({
       },
     },
   },
-  // 4 pt on Garage's track colour (`--g-track`, PR #54).
+  // 4 pt on Garage's track colour (`--g-track`).
   track: {
     height: theme.size.track,
     overflow: 'hidden',

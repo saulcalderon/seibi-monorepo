@@ -18,7 +18,7 @@ import { Text } from '@/ui/text';
 
 /**
  * The sheet's title, an optional line under it, and «Cerrar». `garage` draws
- * the title in the garage sheet's type (a Reminder's detail, PR #54).
+ * the title in the garage sheet's type (a Reminder's detail).
  */
 export function SheetHeader({ title, body, garage = false, testID }: { title: string; body?: string; garage?: boolean; testID: string }) {
   const { t } = useTranslation();
