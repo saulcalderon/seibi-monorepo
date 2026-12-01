@@ -88,7 +88,7 @@ Preconditions:
   `service-06-mileage-required`) and the keyboards (`service-04`…`07`,
   hiding each with the subflow `form-close-keyboard.yaml`), saves
   (`service-08-saved`), shows the oil change gone from the tasks with no
-  date and «N tareas sin fecha» one lower (`service-09-reminders-after`)
+  date and dated in «Pronto» or «Al día» (`service-09-reminders-after`)
   and the Service in the Vehicle's list (`service-10-vehicle-services`),
   edits it (`service-11-edit`, `service-12-edited`) and withdraws it
   (`service-13-withdraw-confirm`, `service-14-withdrawn`) — the run leaves

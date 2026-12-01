@@ -29,10 +29,6 @@ name: Record a Service from the [+], edit it and withdraw it
     visible:
       id: avisos-unknown-toggle
     timeout: 20000
-# How many tasks have no date: one fewer once the Service is saved.
-- copyTextFrom:
-    id: avisos-unknown-toggle
-- evalScript: ${output.undatedAfter = parseInt(maestro.copiedText.replace(/[^0-9].*$/, ''), 10) - 1}
 - tapOn:
     id: avisos-unknown-toggle
 - scrollUntilVisible:
@@ -100,10 +96,12 @@ name: Record a Service from the [+], edit it and withdraw it
     element:
       id: service-item-1-name
     centerElement: true
+    speed: 10
 - waitForAnimationToEnd
 - tapOn:
     id: service-item-1-name
 - inputText: Bombillo de freno
+- runFlow: form-keyboard-up.yaml
 - assertVisible:
     id: service-save
 - takeScreenshot: service-04-keyboard-text
@@ -126,9 +124,12 @@ name: Record a Service from the [+], edit it and withdraw it
     element:
       id: service-item-0-cost
     centerElement: true
+    speed: 10
+- waitForAnimationToEnd
 - tapOn:
     id: service-item-0-cost
 - inputText: '45.50'
+- runFlow: form-keyboard-up.yaml
 - assertVisible:
     id: service-save
 - takeScreenshot: service-05-keyboard-number
@@ -140,6 +141,8 @@ name: Record a Service from the [+], edit it and withdraw it
     element:
       id: service-item-1-cost
     centerElement: true
+    speed: 10
+- waitForAnimationToEnd
 - tapOn:
     id: service-item-1-cost
 - inputText: '12'
@@ -151,6 +154,7 @@ name: Record a Service from the [+], edit it and withdraw it
     element:
       id: service-items-total
     centerElement: true
+    speed: 10
 - assertVisible:
     id: service-items-total
     text: 'Total: \$57\.50'
@@ -161,6 +165,8 @@ name: Record a Service from the [+], edit it and withdraw it
     element:
       id: service-mileage
     centerElement: true
+    speed: 10
+- waitForAnimationToEnd
 - tapOn:
     id: service-mileage
 - eraseText: 12
@@ -190,6 +196,8 @@ name: Record a Service from the [+], edit it and withdraw it
     element:
       id: service-shop
     centerElement: true
+    speed: 10
+- waitForAnimationToEnd
 - tapOn:
     id: service-shop
 - inputText: Taller Central
@@ -201,9 +209,12 @@ name: Record a Service from the [+], edit it and withdraw it
     element:
       id: service-notes
     centerElement: true
+    speed: 10
+- waitForAnimationToEnd
 - tapOn:
     id: service-notes
 - inputText: verify SEI-62
+- runFlow: form-keyboard-up.yaml
 - assertVisible:
     id: service-save
 - takeScreenshot: service-07-keyboard-notes
@@ -223,19 +234,31 @@ name: Record a Service from the [+], edit it and withdraw it
     timeout: 15000
 - takeScreenshot: service-08-saved
 
-# --- After: the oil change's Reminder now counts from this Service; it
-# leaves the tasks with no date, and the row counts one fewer.
+# --- After: the oil change's Reminder now counts from this Service: it
+# leaves the tasks with no date and turns up, dated, in «Pronto» or «Al
+# día» (both folded; «Al día» shows only when it has a Reminder).
 - extendedWaitUntil:
     notVisible:
       id: avisos-history-task-engine_oil
     timeout: 15000
 - scrollUntilVisible:
     element:
-      id: avisos-unknown-toggle
+      id: avisos-group-soon-toggle
     direction: UP
-- assertVisible:
-    id: avisos-unknown-toggle
-    text: '${output.undatedAfter} tareas? sin fecha.*'
+- tapOn:
+    id: avisos-group-soon-toggle
+- runFlow:
+    when:
+      visible:
+        id: avisos-group-ok-toggle
+    commands:
+      - tapOn:
+          id: avisos-group-ok-toggle
+- scrollUntilVisible:
+    element:
+      text: 'Cambio de aceite, .*'
+    centerElement: true
+    timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: service-09-reminders-after
 
@@ -280,6 +303,7 @@ name: Record a Service from the [+], edit it and withdraw it
     element:
       id: service-shop
     centerElement: true
+    speed: 10
 - assertVisible:
     id: service-shop
     text: Taller Central

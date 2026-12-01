@@ -17,17 +17,12 @@ name: Put the keyboard away from a form field
     when:
       platform: iOS
     commands:
-      # The keyboard can still be on its way up after Maestro types; a tap
-      # placed from the layout before it rose lands on a key. Wait for it,
-      # and for the form to scroll the field clear of the save bar, first.
-      # Both the letter keyboard and the number pad list these keys.
-      - extendedWaitUntil:
-          visible:
-            id: 'UIKeyboardLayoutStar.*|dictation'
-          timeout: 10000
-      - waitForAnimationToEnd
+      # The keyboard can still be on its way up after Maestro types: wait
+      # for it, and for the form to scroll the field clear of the save bar.
+      - runFlow: form-keyboard-up.yaml
       - tapOn:
           id: ${FIELD}-label
+      # Both the letter keyboard and the number pad list these keys.
       - extendedWaitUntil:
           notVisible:
             id: 'UIKeyboardLayoutStar.*|dictation'
