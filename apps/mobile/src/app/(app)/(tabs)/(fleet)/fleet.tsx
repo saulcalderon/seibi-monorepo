@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { SearchBarCommands } from 'react-native-screens';
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { byUrgency } from '@/data/garage/derive';
 import type { VehicleView } from '@/data/garage/types';
@@ -42,6 +42,8 @@ export default function FleetScreen() {
 
 function Fleet() {
   const { t } = useTranslation();
+  // FlashList's own scroll view is not a Unistyles view, so it never sees GarageLook's scope: hand it the scoped background.
+  const { theme } = useUnistyles();
   const router = useRouter();
   const garage = useGarage();
   const { active } = useActiveVehicle(garage.vehicles);
@@ -166,7 +168,7 @@ function Fleet() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
-        style={styles.list}
+        style={[styles.list, { backgroundColor: theme.colors.bg }]}
         contentContainerStyle={styles.content}
       />
       {searchable ? (
@@ -192,7 +194,6 @@ function Gap() {
 const styles = StyleSheet.create((theme) => ({
   list: {
     flex: 1,
-    backgroundColor: theme.colors.bg,
   },
   content: {
     paddingHorizontal: theme.space[4],
