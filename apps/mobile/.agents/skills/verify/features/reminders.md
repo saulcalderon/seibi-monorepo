@@ -93,6 +93,13 @@ SEI-64 …», clears any snooze on the account and deletes the flow's
   `android`): Avisos with its badge, «Por vencer» and the push card's stub
   line (`reminders-01-avisos`); the first overdue row, else the first «Por
   vencer» one, opens its detail with status and source (`reminders-02-detail`).
+- **A detail alone, read only.** `scripts/verify.sh drive ios
+  reminder-detail`: Avisos → the first «Por vencer» row, else the first
+  «Al día» one → its detail, the garage sheet (white panel, light title,
+  the bar in the status's colour; `reminder-detail-01-sheet`) → «Cerrar».
+  It saves nothing and needs no particular state of the test account, so
+  it proves the sheet's look when `reminders`' preconditions don't hold
+  (SEI-81).
 - **Snooze and restore.** «Posponer 7 días» closes the sheet and the row
   shows in «Pospuestos» as «Pospuesto» (`reminders-03-snoozed`); its
   «Reactivar aviso» empties «Pospuestos» (`reminders-04-restored`).
