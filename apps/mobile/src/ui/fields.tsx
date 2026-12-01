@@ -19,15 +19,21 @@ export interface FieldShellProps {
   testID?: string;
 }
 
+interface FieldProps extends FieldShellProps {
+  /** A testID for the label (`<field>-label`): plain text a flow taps to put the keyboard away, as a person taps outside the field. */
+  labelTestID?: string;
+  children: ReactNode;
+}
+
 /**
  * The label, hint and error around a control: the PWA's Field. The error is
  * text (never only a red border) and is read out when it appears.
  */
-export function Field({ label, hint, error, optional, children, testID, errorTestID }: FieldShellProps & { children: ReactNode }) {
+export function Field({ label, hint, error, optional, children, testID, errorTestID, labelTestID }: FieldProps) {
   const { t } = useTranslation();
   return (
     <View style={styles.field} testID={testID}>
-      <Text step="footnote" weight={600} tone="muted" style={styles.label}>
+      <Text testID={labelTestID} step="footnote" weight={600} tone="muted" style={styles.label}>
         {label}
         {optional ? (
           <Text step="footnote" tone="subtle">
@@ -76,7 +82,7 @@ export function TextField({ label, hint, error, errorTestID, optional, suffix, l
   const speech = useFieldSpeech({ label, hint, error, optional });
   styles.useVariants({ focused, invalid: Boolean(error), multiline: Boolean(multiline), mono });
   return (
-    <Field label={label} hint={hint} error={error} errorTestID={errorTestID} optional={optional}>
+    <Field label={label} hint={hint} error={error} errorTestID={errorTestID} optional={optional} labelTestID={testID ? `${testID}-label` : undefined}>
       <View style={styles.control}>
         <TextInput
           testID={testID}

@@ -103,9 +103,13 @@ flota».
 
 Preconditions: the baseline, and the test account's first Vehicle on
 seibi-dev (the Toyota Yaris). `vehicle-detail` walks every tab and saves
-and removes a Service and a Routine with the `verify SEI-61` marker. It
-starts by running `scripts/cleanup-sei61.js` (before the recording), so
-an interrupted earlier run can't change the totals it asserts;
+and removes a Service and a Routine with the `verify SEI-61` marker. The
+Service's notes carry the marker before the form can save anything (no
+task chosen yet), so even a stray tap on «Guardar Servicio» leaves only a
+marked Service (SEI-83). It runs `scripts/cleanup-sei61.js` before the
+recording and again in `onFlowComplete`, which Maestro runs when the flow
+ends, passed or failed, so a run removes what it saved even when it stops
+mid-way and an interrupted earlier run can't change the totals it asserts;
 `vehicle-detail-cleanup` runs the same cleanup alone, through REST under
 the account's RLS (the marker text only shows inside an expanded card). `service`
 exercises edit and withdraw from Historial's card. Commands as in
@@ -120,6 +124,22 @@ on `reminder-group-<health>` from the Estado tile, and on
 - The Service's Mileage is the odometer read from `id: tile-odometer`,
   never a hardcoded number — the test Yaris moves with every `mileage`
   run.
+- The Service form is filled from the bottom up: notes (the marker),
+  Taller, Costo total, then the Mileage check; «Guardar Servicio» with no
+  task answers «Agrega al menos un trabajo o pieza.» and scrolls up to the
+  chips; then «Cambio de aceite» and the save. After each field the flow
+  puts the keyboard away with `form-close-keyboard.yaml` before the next
+  tap: with the keyboard up, the save bar rides on it and covers «Notas»,
+  which Maestro still counts visible, and a tap there saved the Service
+  before its notes were typed (SEI-83, see [service.md](./service.md)).
+  `detail-03a-notes-keyboard` shows «Notas» with the keyboard open, clear
+  of the bar.
+- Right after Maestro types, the keyboard can still be rising: a tap
+  placed from the layout before it settles lands on a key or on the wrong
+  field. After each `inputText` that a tap follows with the keyboard
+  still open (Corregir lectura, the Routine sheet, the Notas shot), the
+  flow runs `form-keyboard-up.yaml` first; `form-close-keyboard.yaml` does
+  the same before its label tap.
 - «Quitar»/«Eliminar Rutina»/«Retirar de mi flota» are destructive: only
   the two marked verify rows are ever removed; the withdraw row is
   asserted visible but never tapped.
