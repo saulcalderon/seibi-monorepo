@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
-import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
 
 import { AppointmentRow } from '@/appointments/appointment-row';
 import type { VehicleView } from '@/data/garage/types';
@@ -13,6 +13,7 @@ import { useProfile } from '@/data/profile/queries';
 import { taskMap, type MaintenanceTask } from '@/data/task/catalog';
 import { formatDistance, vehicleChoiceLabel, vehicleName } from '@/lib/format';
 import { knowledgeProfile, type KnowledgeLevel } from '@/lib/knowledge';
+import { GarageLook } from '@/shell/garage-look';
 import { TabScroll } from '@/shell/tab-scroll';
 import { Button } from '@/ui/button';
 import { Card, IconTile, ListRow, RowDivider } from '@/ui/card';
@@ -20,7 +21,7 @@ import { EmptyState, ErrorState, ListRowSkeleton, SkeletonGroup } from '@/ui/fee
 import { Icon } from '@/ui/icon';
 import { usePressed } from '@/ui/press';
 import { Text } from '@/ui/text';
-import { VehicleThumb } from '@/vehicle/fleet-card';
+import { AlertWord, VehicleThumb } from '@/vehicle/fleet-card';
 
 import { groupReminders, nothingPending, otherVehicles, vehicleBadge } from './avisos-logic';
 import { HistoryCard } from './history-card';
@@ -39,11 +40,10 @@ import { ReminderRow } from './reminder-row';
  * Inicio's garage look (PR #54): the `garage` palette in light, night in night.
  */
 export function AvisosScreen() {
-  const { rt } = useUnistyles();
   return (
-    <ScopedTheme name={rt.themeName === 'dark' ? 'dark' : 'garage'}>
+    <GarageLook>
       <Avisos />
-    </ScopedTheme>
+    </GarageLook>
   );
 }
 
@@ -255,13 +255,9 @@ function VehicleAvisos({ vehicle, tasks, level }: { vehicle: VehicleView; tasks:
             {vehicle.year} · {plateOrMileage(vehicle, t('reminders.noMileage'))}
           </Text>
         </View>
-        {/* PR #54: no pill; a red dot and the count in the alert tone when something is overdue. */}
-        <View style={styles.badge} testID="avisos-badge">
-          {badge.kind === 'pending' ? <View style={styles.alertDot} /> : null}
-          <Text step="footnote" weight={500} tone={badge.kind === 'pending' ? 'overdue' : 'muted'}>
-            {badgeText}
-          </Text>
-        </View>
+        <AlertWord alert={badge.kind === 'pending'} step="footnote" testID="avisos-badge">
+          {badgeText}
+        </AlertWord>
       </View>
 
       {/* Empty only when the one thing due is «Por vencer», folded below. */}
@@ -399,18 +395,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     gap: theme.space[3],
     paddingHorizontal: theme.space[1],
-  },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space[1.5],
-    flexShrink: 0,
-  },
-  alertDot: {
-    width: theme.size.dot,
-    height: theme.size.dot,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.overdue,
   },
   line: {
     flexDirection: 'row',

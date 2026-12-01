@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { Icon } from '@/ui/icon';
+import { Icon, type IconName } from '@/ui/icon';
 import { PressScale, usePressed } from '@/ui/press';
 import { Text } from '@/ui/text';
 
@@ -40,7 +40,7 @@ function ModeOption({
   testID,
 }: {
   label: string;
-  icon: 'estimates' | 'chat';
+  icon: IconName;
   selected: boolean;
   onPress: () => void;
   testID: string;

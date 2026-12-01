@@ -37,20 +37,28 @@ export function VehicleThumb({ vehicle, dimmed = false }: { vehicle: VehicleView
 }
 
 /**
- * A Vehicle's health on its Mi flota card (the PWA's FleetHealth, PR #54): a
- * red dot and the word in the alert tone when it is «Vencido» or «Pronto»,
- * the word alone and muted otherwise. No pill.
+ * A status said as a word, no pill (PR #54): with `alert`, a red dot before
+ * it and the word in the alert tone; otherwise the word alone, muted. Mi
+ * flota's health line and the Avisos header's «N por atender» are this.
  */
-export function FleetHealth({ health, testID }: { health: VehicleView['health']; testID?: string }) {
-  const { t } = useTranslation();
-  const { urgent } = fleetHealth(health);
+export function AlertWord({ alert, step, children, testID }: { alert: boolean; step: 'caption' | 'footnote'; children: string; testID?: string }) {
   return (
     <View style={styles.health} testID={testID}>
-      {urgent ? <View style={styles.alertDot} /> : null}
-      <Text step="caption" weight={500} tone={urgent ? 'overdue' : 'muted'}>
-        {healthWord(health, t)}
+      {alert ? <View style={styles.alertDot} /> : null}
+      <Text step={step} weight={500} tone={alert ? 'overdue' : 'muted'}>
+        {children}
       </Text>
     </View>
+  );
+}
+
+/** A Vehicle's health on its Mi flota card (the PWA's FleetHealth): red for «Vencido» and «Pronto». */
+export function FleetHealth({ health, testID }: { health: VehicleView['health']; testID?: string }) {
+  const { t } = useTranslation();
+  return (
+    <AlertWord alert={fleetHealth(health).urgent} step="caption" testID={testID}>
+      {healthWord(health, t)}
+    </AlertWord>
   );
 }
 

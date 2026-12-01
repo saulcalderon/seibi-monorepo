@@ -8,6 +8,7 @@ import type { Estimate } from '@/data/estimate/queries';
 import type { EstimateResult } from '@/data/estimate/schemas';
 import { countryName, type Country } from '@/data/profile/countries';
 import { formatDay, formatUsdRange, isoDate } from '@/lib/format';
+import type { IconName } from '@/ui/icon';
 
 /** The tasks people price most, after the Vehicle's own pending ones (the PWA's POPULAR). */
 const POPULAR = ['engine_oil', 'brake_pads_front', 'battery', 'tires', 'wheel_alignment', 'ac_service', 'coolant', 'spark_plugs'];
@@ -119,7 +120,7 @@ export type EstimatesMode = 'estimate' | 'chat';
 export const INITIAL_MODE: EstimatesMode = 'estimate';
 
 /** The switch's two options, in the PWA's order, each with its icon (PR #54: Calculator, MessageCircle). */
-export function modeOptions(t: TFunction): { value: EstimatesMode; label: string; icon: 'estimates' | 'chat' }[] {
+export function modeOptions(t: TFunction): { value: EstimatesMode; label: string; icon: IconName }[] {
   return [
     { value: 'estimate', label: t('estimates.mode.estimate'), icon: 'estimates' },
     { value: 'chat', label: t('estimates.mode.chat'), icon: 'chat' },

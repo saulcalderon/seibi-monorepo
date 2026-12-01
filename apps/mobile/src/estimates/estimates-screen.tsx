@@ -2,13 +2,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
-import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
 
 import { byUrgency } from '@/data/garage/derive';
 import type { VehicleView } from '@/data/garage/types';
 import { useGarage } from '@/data/garage/use-garage';
 import { useActiveVehicle } from '@/data/preferences/store';
 import { formatDistance, vehicleChoiceLabel } from '@/lib/format';
+import { GarageLook } from '@/shell/garage-look';
 import { TabScroll } from '@/shell/tab-scroll';
 import { Button } from '@/ui/button';
 import { Card, ListRow, RowDivider } from '@/ui/card';
@@ -35,12 +36,11 @@ import { ModeSwitch } from './mode-switch';
  */
 export function EstimatesScreen() {
   const { vehicle, task } = useLocalSearchParams<{ vehicle?: string; task?: string }>();
-  const { rt } = useUnistyles();
   // A new link starts over, as the PWA's route did by keying the screen on its search.
   return (
-    <ScopedTheme name={rt.themeName === 'dark' ? 'dark' : 'garage'}>
+    <GarageLook>
       <Estimados key={`${vehicle ?? ''}:${task ?? ''}`} vehicleParam={vehicle} taskParam={task} />
-    </ScopedTheme>
+    </GarageLook>
   );
 }
 

@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { SearchBarCommands } from 'react-native-screens';
-import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
 
 import { byUrgency } from '@/data/garage/derive';
 import type { VehicleView } from '@/data/garage/types';
 import { useGarage } from '@/data/garage/use-garage';
 import { useActiveVehicle } from '@/data/preferences/store';
+import { GarageLook } from '@/shell/garage-look';
 import { TabScroll } from '@/shell/tab-scroll';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
@@ -32,11 +33,10 @@ const needsAttention = (v: VehicleView) => v.health === 'overdue' || v.health ==
  * (PR #54): the `garage` palette in light, night in night.
  */
 export default function FleetScreen() {
-  const { rt } = useUnistyles();
   return (
-    <ScopedTheme name={rt.themeName === 'dark' ? 'dark' : 'garage'}>
+    <GarageLook>
       <Fleet />
-    </ScopedTheme>
+    </GarageLook>
   );
 }
 
