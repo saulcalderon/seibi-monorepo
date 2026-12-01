@@ -120,7 +120,14 @@ Preconditions:
   older `service-hide-keyboard.yaml`) often leaves the keyboard up on iOS
   right after Maestro types, and doesn't check. On Android both press
   Back. A tap on «Guardar Servicio» itself needs no hiding: the bar stays
-  above the keyboard (`service` saves straight from the notes).
+  above the keyboard (`service` saves straight from the notes), but the
+  keyboard can still be rising right after Maestro types, and a tap placed
+  before it settles lands on a key: run `form-keyboard-up.yaml` first.
+- Centring scrolls (`centerElement`) in the form can fling a field past
+  the sheet's top, where Maestro still finds it and taps the backdrop
+  (which asks to discard): `service` scrolls gently (`speed: 10`) and
+  waits for the form to settle before each tap, and doesn't centre a
+  field already in view.
 - Going back up the form, scroll `direction: UP` only to a field that is
   close: a scroll past the form's top drags the sheet down and asks
   «¿Descartar los cambios?». To get back to the task chips, tap «Guardar

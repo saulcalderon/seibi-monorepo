@@ -133,7 +133,9 @@ handles, required state, commands and observable proof.
   reading it writes, edit and withdraw, «¿Descartar los cambios?».
   Flows: `service`, `service-discard`, `service-cleanup`; subflows
   `form-close-keyboard.yaml` (puts the keyboard away from a field and
-  waits for it to go) and the older `service-hide-keyboard.yaml`.
+  waits for it to go), `form-keyboard-up.yaml` (waits for the keyboard to
+  settle before a tap or shot over it) and the older
+  `service-hide-keyboard.yaml`.
 - [La factura de un Servicio](./invoice.md): «Factura o recibo» in the
   Service form, from the camera or the library, uploaded where the PWA
   keeps invoices; «Factura» on the Historial card opens it; replace and
