@@ -113,6 +113,14 @@ onFlowComplete:
     id: service-notes
 - inputText: verify SEI-61
 # Notas with the keyboard open: the field stays above «Guardar Servicio».
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: 'UIKeyboardLayoutStar.*|dictation'
+          timeout: 10000
 - waitForAnimationToEnd
 - takeScreenshot: detail-03a-notes-keyboard
 # Each field is tapped only once the keyboard is gone: with it up, the save
