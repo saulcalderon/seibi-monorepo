@@ -87,8 +87,15 @@ name: Record a Service from the [+], edit it and withdraw it
     element:
       id: service-add-item
     centerElement: true
+# The centring scroll can still be gliding: a tap then only stops it, and
+# no line is added. Let it settle, then expect the new line.
+- waitForAnimationToEnd
 - tapOn:
     id: service-add-item
+- extendedWaitUntil:
+    visible:
+      id: service-item-1
+    timeout: 5000
 - scrollUntilVisible:
     element:
       id: service-item-1-name
