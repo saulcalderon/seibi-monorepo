@@ -18,6 +18,7 @@ Everything goes through one helper, run from `apps/mobile`:
 .agents/skills/verify/scripts/verify.sh doctor  ios|android
 .agents/skills/verify/scripts/verify.sh drive   ios|android <flow>
 .agents/skills/verify/scripts/verify.sh batch   ios|android
+.agents/skills/verify/scripts/verify.sh reset   ios|android [--check]
 .agents/skills/verify/scripts/verify.sh cleanup [ios|android|all]
 .agents/skills/verify/scripts/verify.sh a11y    ios|android large-text|reduce-motion|reset
 .agents/skills/verify/scripts/verify.sh where
@@ -214,6 +215,47 @@ preview builds; `verify.sh` starts Metro with `EXPO_PUBLIC_TEST_SIGN_IN=1`.
   delete the test account; recreate it before anything else signs in
   ([`features/auth.md`](features/auth.md) → Gotchas).
 
+## Reset the test account
+
+```bash
+.agents/skills/verify/scripts/verify.sh reset ios            # or android
+.agents/skills/verify/scripts/verify.sh reset ios --check    # only read
+```
+
+Every flow shares the one test account, and a failed run can leave its
+data behind (a dated «Cambio de aceite», a stray Service, an open
+Appointment, an extra Vehicle) and fail the next flow that assumes the
+baseline. `reset` puts the account back to that baseline
+([`features/README.md`](features/README.md) → Test account baseline):
+one active Toyota Yaris 2015 and nothing else live on it, and the
+first-run profile. Run it before driving a flow on a ticket, whenever a
+flow fails on data rather than on the app, and before a full run (`batch`
+runs it first by itself).
+
+It runs `flows/test-account-reset.yaml`, whose script
+(`flows/scripts/reset-test-account.js`) signs in as the test account with
+its password and writes only through Supabase's REST API under the
+account's own RLS, the way the app changes the same rows: Vehicles and
+Services withdrawn, Appointments canceled, hand-written Reminders deleted
+(`deleted_at`), Routines and Reminder states deleted. One thing the app
+doesn't do: it also deletes the withdrawn Services' invoice files, as
+`cleanup-sei67.js` does. No service key, no Supabase CLI, and
+it refuses any URL but seibi-dev's. It needs the booted device (Maestro
+runs the script there), not Metro or the app. It is idempotent: a second
+reset changes nothing.
+
+It logs the account's state before and after as JSON (Vehicles with their
+odometer, live Services, open Appointments, hand-written Reminders,
+Routines, Reminder states, the profile, the withdrawn Vehicles and AI rows
+counted) and saves it as `before.json` and `after.json` in
+`~/seibi-verify/<YYYYMMDD-HHMMSS>-test-account-<reset|check>-<platform>/`:
+that is the read-only seibi-dev evidence for the PR. `--check` writes
+nothing and saves only `before.json`. It fails if the account doesn't end
+at the baseline.
+
+The account is shared: never reset while another session drives a flow
+on it.
+
 ## Evidence
 
 Each `drive` writes one run folder outside git:
@@ -251,11 +293,13 @@ Proof standards for a PR (`AGENTS.md` → "Prove it works"):
   run a read-only `SELECT` against the hosted **seibi-dev** Supabase
   project (Supabase MCP `execute_sql`) that shows the saved row, and paste
   the query and result in the PR. Never write to seibi-dev by hand to make
-  a journey pass, and never touch production. One setup write is allowed:
-  `flows/scripts/reset-first-run.js` puts the test account back to before
-  its first run (the profile fields a new account has empty), because no
-  user can undo a finished first run and the first-run flows need one to
-  prove. It writes nothing a journey then asserts.
+  a journey pass, and never touch production. Two setup writes are
+  allowed: `flows/scripts/reset-first-run.js` puts the test account back
+  to before its first run (the profile fields a new account has empty),
+  because no user can undo a finished first run and the first-run flows
+  need one to prove; and `verify.sh reset` (see Reset the test account)
+  puts it back to the baseline the flows start from. Neither writes
+  anything a journey then asserts.
 - Mocks only where a production boundary already isolates the outside
   system.
 - Drive only the ticket's own flow, on its main path, on iOS, on the
@@ -276,7 +320,8 @@ Proof standards for a PR (`AGENTS.md` → "Prove it works"):
 ```
 
 Only when Saul asks for it. After `launch` and `doctor: OK`, `batch`
-drives every flow the feature map ([`features/README.md`](features/README.md)
+first resets the test account (`reset`; it stops there if the reset
+fails, since every flow would then fail on data), then drives every flow the feature map ([`features/README.md`](features/README.md)
 → Features) names, one after another in map order, through `drive`, and
 keeps going after a failure. It leaves out subflows (named there as
 `<name>.yaml`; they record no video) and the destructive flows
@@ -329,8 +374,8 @@ shared: run `reset` after every such run, failed ones too.
 
 ## Helpers
 
-- `scripts/verify.sh`: the launch, doctor, drive, batch, cleanup and a11y
-  commands above. Run it with no arguments for usage. Settings, all optional:
+- `scripts/verify.sh`: the launch, doctor, drive, batch, reset, cleanup
+  and a11y commands above. Run it with no arguments for usage. Settings, all optional:
   `SEIBI_VERIFY_PORT` (Metro port, default 8081; use another to run beside
   a Metro you don't own), `SEIBI_VERIFY_EVIDENCE` (evidence root),
   `SEIBI_VERIFY_AVD` (default `seibi-pixel`), `SEIBI_VERIFY_EMU_PORT`
@@ -340,6 +385,7 @@ shared: run `reset` after every such run, failed ones too.
 - `flows/*.yaml`: one Maestro flow per feature journey, named in the
   feature's file. `flows/sign-in.yaml`, `flows/open-profile.yaml`, `flows/close-sheet.yaml`, `flows/ui-kit-open.yaml` and
   `flows/home-fixture-open.yaml` and `flows/first-run-finish.yaml` are subflows, not driven alone.
+  `flows/test-account-reset.yaml` is run by `verify.sh reset` only.
   `flows/scripts/` holds the JavaScript that flows run with `runScript`.
 
 ## Slim simulator

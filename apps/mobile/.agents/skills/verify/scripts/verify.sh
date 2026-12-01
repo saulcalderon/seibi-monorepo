@@ -6,8 +6,11 @@
 #   verify.sh doctor  ios|android               read-only: is this instance worth driving?
 #   verify.sh drive   ios|android <flow>        run flows/<flow>.yaml, record video + screenshots,
 #                                               then check the corners of every round-* crop
-#   verify.sh batch   ios|android               drive every flow the feature map names, one after
-#                                               another, then print a pass/fail table (on request)
+#   verify.sh batch   ios|android               reset the test account, then drive every flow the
+#                                               feature map names, one after another, and print a
+#                                               pass/fail table (on request)
+#   verify.sh reset   ios|android [--check]     put the seibi-dev test account back to the flows'
+#                                               baseline (--check: only read); before/after.json
 #   verify.sh cleanup [ios|android|all]         stop what launch started (all: Metro too); evidence stays
 #   verify.sh a11y    ios|android <setting>     large-text | reduce-motion | reset: the device's
 #                                               text size and motion settings, for flows that need them
@@ -268,7 +271,8 @@ flow_signs_in() { grep -qE 'TEST_PASSWORD|sign-in\.yaml' "$FLOWS_DIR/$1.yaml"; }
 # Maestro's logs and command records repeat what inputText typed; keep the password out of the evidence.
 scrub_password() {
   [[ -n "${SEIBI_TEST_PASSWORD:-}" ]] || return 0
-  grep -rlF -- "$SEIBI_TEST_PASSWORD" "$1" 2>/dev/null | while read -r file; do
+  # No match is the usual case: grep exits 1, which pipefail would turn into an exit.
+  { grep -rlF -- "$SEIBI_TEST_PASSWORD" "$1" 2>/dev/null || true; } | while read -r file; do
     P="$SEIBI_TEST_PASSWORD" python3 -I -c '
 import os, sys
 path = sys.argv[1]
@@ -519,12 +523,16 @@ flow_a11y() {
 BATCH_N=0
 BATCH_RC=0
 batch_run() {
-  local platform="$1" flow="$2" note="$3" dir="$4" log start evidence result
+  local platform="$1" flow="$2" note="$3" dir="$4" command="${5:-drive}" log start evidence result
   BATCH_N=$((BATCH_N + 1))
   log="$dir/$(printf '%02d' "$BATCH_N")-$flow.log"
   start=$SECONDS
   set +e
-  ( set -e; cmd_drive "$platform" "$flow" ) 2>&1 | tee "$log"
+  if [[ "$command" == reset ]]; then
+    ( set -e; cmd_reset "$platform" ) 2>&1 | tee "$log"
+  else
+    ( set -e; cmd_drive "$platform" "$flow" ) 2>&1 | tee "$log"
+  fi
   BATCH_RC=${PIPESTATUS[0]}
   set -e
   scrub_password "$dir"
@@ -534,8 +542,9 @@ batch_run() {
     $(((SECONDS - start) / 60)) $(((SECONDS - start) % 60)) "${evidence:-- (see $log)}" >> "$dir/rows.txt"
 }
 
-# Drives every flow the feature map names on one platform, one after another,
-# and keeps going after a failure. A <flow>-cleanup runs right before its
+# Resets the test account (cmd_reset), then drives every flow the feature map
+# names on one platform, one after another, and keeps going after a failure.
+# A <flow>-cleanup runs right before its
 # <flow> (so a run that died earlier can't fail it) and again when <flow>
 # fails; a flow whose header asks for large text or Reduce Motion gets that
 # setting first and `a11y reset` after. Run only when a full run is asked for.
@@ -553,6 +562,9 @@ cmd_batch() {
   cmd_doctor "$platform" > "$dir/doctor.txt" || { cat "$dir/doctor.txt"; die "doctor failed; see above"; }
   : > "$dir/rows.txt"
   log "batch on $platform: ${#flows[@]} flows, destructive ones skipped (${DESTRUCTIVE_FLOWS[*]}); summary: $dir/summary.txt"
+  # Every flow starts from the baseline: without it, failures would be the data's, not the app's.
+  batch_run "$platform" test-account-reset "" "$dir" reset
+  [[ "$BATCH_RC" == 0 ]] || die "the test account reset failed, so no flow ran; see $dir/01-test-account-reset.log"
   for flow in "${flows[@]}"; do
     # A cleanup flow runs beside the flow it cleans up after, not in its own place.
     [[ "$flow" == *-cleanup && "$list" == *" ${flow%-cleanup} "* ]] && continue
@@ -580,6 +592,63 @@ cmd_batch() {
     echo "result:    $passed passed, $failed failed"
   } | tee "$dir/summary.txt"
   [[ "$failed" == 0 ]]
+}
+
+# --- Test account reset --------------------------------------------------------
+
+# Puts the seibi-dev test account back to the baseline every flow assumes
+# (features/README.md → Test account baseline) with flows/test-account-reset.yaml:
+# the account's own session under its RLS, never a service key. --check only
+# reads. Maestro needs a booted device, not Metro or the app. The account's
+# state before (and after) goes to before.json (after.json) in the run's folder.
+cmd_reset() {
+  local platform mode=reset device run_dir status=0 supabase_url which state log_file
+  platform="$(platform_arg "${1:-}")"
+  case "${2:-}" in
+    "") ;;
+    --check) mode=check ;;
+    *) die "usage: verify.sh reset ios|android [--check]" ;;
+  esac
+  load_test_account
+  [[ -n "${SEIBI_TEST_EMAIL:-}" && -n "${SEIBI_TEST_PASSWORD:-}" ]] \
+    || die "the reset signs in: set SEIBI_TEST_EMAIL and SEIBI_TEST_PASSWORD, or create $TEST_ACCOUNT_FILE (SKILL.md → Sign-in)"
+  supabase_url="$(app_env EXPO_PUBLIC_SUPABASE_URL)"
+  [[ "$supabase_url" == "https://$SEIBI_DEV_REF.supabase.co" ]] \
+    || die "the reset only runs against seibi-dev; the app's Supabase URL is ${supabase_url:-unset} (apps/mobile/.env.local)"
+  if [[ "$platform" == ios ]]; then
+    device="$(sim_udid)"
+    [[ -n "$device" && "$(sim_state "$device")" == Booted ]] || die "the $SIM_NAME simulator is not booted: verify.sh launch ios first"
+  else
+    device="$SERIAL"
+    emu_running || die "$SERIAL is not running: verify.sh launch android first"
+  fi
+  run_dir="$EVIDENCE_ROOT/$(date +%Y%m%d-%H%M%S)-test-account-$mode-$platform"
+  mkdir -p "$run_dir"
+  log "test account $mode on $platform; evidence: $run_dir"
+  "$MAESTRO" test --device "$device" --no-ansi "$FLOWS_DIR/test-account-reset.yaml" \
+    -e APP_ID="$APP_ID" -e MODE="$mode" \
+    -e TEST_EMAIL="$SEIBI_TEST_EMAIL" -e TEST_PASSWORD="$SEIBI_TEST_PASSWORD" \
+    -e SUPABASE_URL="$supabase_url" -e SUPABASE_KEY="$(app_env EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY)" \
+    --test-output-dir "$run_dir" --debug-output "$run_dir/debug" \
+    --format junit --output "$run_dir/report.xml" 2>&1 | tee "$run_dir/maestro.log" || status=1
+  scrub_password "$run_dir"
+  # The script logs each state as one JSON line, which Maestro writes to its
+  # debug log as `… JsConsole: test-account before: {…}` (commands.json and
+  # the logs also hold the script's source, which names the same prefix).
+  log_file="$(find "$run_dir/debug" -name maestro.log | head -1)"
+  [[ -n "$log_file" ]] && grep -m1 -oE "JsConsole: test-account (reset|check): .*" "$log_file" | sed 's/^JsConsole: //' || true
+  for which in before after; do
+    state=""
+    [[ -n "$log_file" ]] && state="$(grep -m1 -oE "JsConsole: test-account $which: \{.*\}$" "$log_file" | sed "s/^JsConsole: test-account $which: //" || true)"
+    [[ -n "$state" ]] || continue
+    printf '%s\n' "$state" | python3 -I -m json.tool > "$run_dir/$which.json" || { log "$which state is not JSON"; status=1; }
+    printf '%-10s %s\n' "$which:" "$run_dir/$which.json"
+  done
+  [[ -f "$run_dir/before.json" ]] || { log "the script logged no state; see $run_dir/maestro.log"; status=1; }
+  [[ "$mode" == check || -f "$run_dir/after.json" ]] || status=1
+  echo "evidence:  $run_dir"
+  [[ "$status" == 0 ]] && echo "result:    PASS" || echo "result:    FAIL"
+  return "$status"
 }
 
 cmd_cleanup() {
@@ -660,8 +729,9 @@ case "${1:-}" in
   doctor) shift; cmd_doctor "$@" ;;
   drive) shift; cmd_drive "$@" ;;
   batch) shift; cmd_batch "$@" ;;
+  reset) shift; cmd_reset "$@" ;;
   cleanup) shift; cmd_cleanup "$@" ;;
   a11y) shift; cmd_a11y "$@" ;;
   where) echo "$EVIDENCE_ROOT" ;;
-  *) sed -n '2,27p' "${BASH_SOURCE[0]}"; exit 2 ;;
+  *) sed -n '2,30p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac

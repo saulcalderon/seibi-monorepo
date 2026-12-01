@@ -15,6 +15,39 @@ matching feature file as the recipe. The commands come from
 - Never drive a Metro, simulator or emulator that this verification run did
   not start or check with `doctor`.
 
+## Test account baseline
+
+Every flow that signs in uses one seibi-dev test account and starts from
+this state. `verify.sh reset <ios|android>` puts the account back to it
+(`../SKILL.md` → Reset the test account); `batch` runs it first. Run it
+before a ticket's flow and whenever a flow fails on leftover data.
+
+- **Profile:** first run done (`onboarded_at` set), name «E2E», a
+  Knowledge level, El Salvador · San Salvador (what
+  `first-run-finish.yaml` saves; `estimates` needs the location).
+- **Vehicles:** one active Toyota Yaris 2015 (the oldest active one, else
+  the oldest withdrawn one, restored; `data-layer` creates it in black, so
+  seibi-dev has its schedule and render). Any other active Vehicle is
+  withdrawn, other sessions' included. RLS has no delete on Vehicles, so withdrawn ones stay
+  withdrawn and drop out of Mi flota's «retirados» after 30 days.
+- **The Yaris's history:** no live Service, so every Reminder is unknown
+  and «Completa tu historial» asks for «Cambio de aceite» (`reminders`,
+  `service`, `estimates-from-reminder`) and «Filtro de aceite»
+  (`home-shortcuts`). No Reminder state (no «¿Cuándo fue…?» answer, «No
+  sé» or snooze), no Routine (`vehicle-detail` expects its own as
+  `routine-0`), no open Appointment (`appointments` expects its own first),
+  no live hand-written Reminder.
+- **Mileage:** the Yaris's readings stay. Readings are corrected, never
+  deleted, so the odometer climbs with every `mileage` and `data-layer`
+  run; flows read it from the screen and never assume a number.
+- **Read-only for the account:** Estimate requests and chat messages
+  (written by Edge Functions) stay; `reset` counts them.
+
+`reset` logs the state before and after as JSON (`before.json`,
+`after.json` in its run folder); `reset --check` only reads. A flow's own
+`*-cleanup` still removes what that flow leaves, so a single flow can be
+rerun without a full reset.
+
 ## Driving conventions
 
 - Every flow cold-starts the app through `${DEV_URL}`; start each recipe
