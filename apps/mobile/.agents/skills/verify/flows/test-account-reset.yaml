@@ -1,0 +1,20 @@
+# Feature map: features/README.md → Test account baseline. Puts the
+# seibi-dev test account back to the state every flow assumes (one active
+# Toyota Yaris 2015, no live Service, Appointment, hand-written Reminder,
+# Routine or Reminder state, the first-run profile) and logs it before and
+# after. Not a journey: it opens no app and records no video, so `drive`
+# and `batch`'s flow list never pick it. Run it through
+# scripts/verify.sh reset <ios|android> [--check] (`batch` runs it first),
+# which passes MODE (reset, or check to only read) and saves the two
+# states as before.json and after.json.
+appId: ${APP_ID}
+name: Reset the seibi-dev test account to the flows' baseline
+---
+- runScript:
+    file: scripts/reset-test-account.js
+    env:
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_KEY: ${SUPABASE_KEY}
+      TEST_EMAIL: ${TEST_EMAIL}
+      TEST_PASSWORD: ${TEST_PASSWORD}
+      MODE: ${MODE}
