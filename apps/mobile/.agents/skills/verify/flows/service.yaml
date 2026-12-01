@@ -112,10 +112,14 @@ name: Record a Service from the [+], edit it and withdraw it
     file: form-close-keyboard.yaml
     env:
       FIELD: service-item-1-name
+# «Costo por pieza» heads the lines, just above the one typed in: back up
+# the form (not centred, so it never scrolls past the top, which drags the
+# sheet down).
 - scrollUntilVisible:
     element:
       id: service-per-item-cost
-    centerElement: true
+    direction: UP
+- waitForAnimationToEnd
 - tapOn:
     id: service-per-item-cost
 - scrollUntilVisible:
