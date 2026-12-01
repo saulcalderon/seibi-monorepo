@@ -150,10 +150,10 @@ name: Inicio pages between Vehicles, remembers the choice and shows its empty st
     text: 'Cita en el taller, .*, mañana'
 - assertVisible:
     id: home-agenda-1
-    text: 'Recordatorio: Renovar el marchamo, .*, en 5 días'
+    text: 'Renovar el marchamo, .*, en 5 días. Recordatorio'
 - assertVisible:
     id: home-agenda-2
-    text: 'Cita: Taller Central, .*, en 12 días'
+    text: 'Taller Central, .*, en 12 días. Cita'
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: fixture-05b-proximos

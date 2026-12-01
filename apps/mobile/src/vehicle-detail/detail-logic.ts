@@ -61,6 +61,17 @@ export function scheduleGeneralBody(vehicle: Pick<VehicleView, 'schedule'>): 'ge
   return vehicle.schedule?.status === 'general' ? 'generalFound' : 'generalNone';
 }
 
+/** A section the detail can scroll to: a Reminder group in Mantenimiento, or «Rutinas semanales» in Uso. */
+export type DetailAnchor = VehicleHealth | 'routines';
+
+/** Hands a tab a ref callback for each section it can be scrolled to. */
+export type AnchorRef<Node> = (anchor: DetailAnchor) => (node: Node | null) => void;
+
+/** The tab a section lives in: the Estado tile's groups in Mantenimiento, the Uso tile's routines in Uso. */
+export function anchorTab(anchor: DetailAnchor): 'mantenimiento' | 'uso' {
+  return anchor === 'routines' ? 'uso' : 'mantenimiento';
+}
+
 /** A status group the detail can open scrolled to (`vehicle/<id>?focus=overdue`), from Inicio's «N por atender». */
 export type DetailFocus = 'overdue' | 'soon';
 

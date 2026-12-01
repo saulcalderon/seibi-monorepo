@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { MileageRecord, RoutineRecord, ServiceRecord } from '@/data/garage/types';
 
 import {
+  anchorTab,
   detailFocus,
   healthTone,
   latestReadings,
@@ -92,6 +93,16 @@ describe('detailFocus (the `focus` route param)', () => {
     expect(detailFocus('ok')).toBeUndefined();
     expect(detailFocus('OVERDUE')).toBeUndefined();
     expect(detailFocus(['overdue', 'soon'])).toBeUndefined();
+  });
+});
+
+describe('anchorTab', () => {
+  it('finds «Rutinas semanales» in Uso and every Reminder group in Mantenimiento', () => {
+    expect(anchorTab('routines')).toBe('uso');
+    expect(anchorTab('overdue')).toBe('mantenimiento');
+    expect(anchorTab('soon')).toBe('mantenimiento');
+    expect(anchorTab('ok')).toBe('mantenimiento');
+    expect(anchorTab('unknown')).toBe('mantenimiento');
   });
 });
 

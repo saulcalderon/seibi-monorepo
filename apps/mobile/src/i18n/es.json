@@ -63,7 +63,7 @@
         "appointment": "Cita",
         "reminder": "Recordatorio"
       },
-      "spoken": "{{kind}}: {{title}}, {{day}}, {{when}}",
+      "spoken": "{{title}}, {{day}}, {{when}}. {{kind}}",
       "spokenPlain": "{{title}}, {{day}}, {{when}}",
       "hint": "Abre los detalles de tu Vehículo"
     },
@@ -457,15 +457,15 @@
       "datos": "Datos"
     },
     "tiles": {
-      "mileage": "Kilometraje",
-      "mileageSpoken": "Kilometraje: {{value}} {{measure}}",
+      "mileageSpoken": "{{value}} {{measure}} de Kilometraje",
+      "mileageNone": "Sin lectura de Kilometraje",
       "mileageHint": "Actualiza el Kilometraje",
       "attention": "{{count}} por atender",
       "clear": "Al día",
       "healthHint": "Muestra su Mantenimiento",
       "perWeek": "por semana",
-      "usageSpoken": "Uso: {{value}} {{measure}} por semana",
-      "usageNone": "Uso: sin estimar todavía",
+      "usageSpoken": "{{value}} {{measure}} por semana de Uso",
+      "usageNone": "Uso por semana sin estimar todavía",
       "usageHint": "Muestra sus Rutinas semanales"
     },
     "schedule": {

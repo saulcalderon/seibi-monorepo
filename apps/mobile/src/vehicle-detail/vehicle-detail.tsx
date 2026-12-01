@@ -20,7 +20,7 @@ import { Text, type TextTone } from '@/ui/text';
 import { VehicleArt } from '@/vehicle/vehicle-art';
 
 import { DataTab } from './data-tab';
-import { healthTone, type DetailFocus } from './detail-logic';
+import { anchorTab, healthTone, type AnchorRef, type DetailAnchor, type DetailFocus } from './detail-logic';
 import { HistoryTab } from './history-tab';
 import { MaintenanceTab } from './maintenance-tab';
 import { UsageTab } from './usage-tab';
@@ -36,12 +36,6 @@ export function detailTab(raw: string | undefined): DetailTab {
 const HERO_HEIGHT = 224;
 /** Approximate page width for the hero's silhouette cap (the floor's own ratio). */
 const HERO_WIDTH = 390;
-
-/** A section the screen can scroll to: a Reminder group in Mantenimiento, or «Rutinas semanales» in Uso. */
-export type DetailAnchor = 'overdue' | 'soon' | 'ok' | 'unknown' | 'routines';
-
-/** Hands a tab a ref callback for each section it can be scrolled to. */
-export type AnchorRef = (anchor: DetailAnchor) => (node: ViewInstance | null) => void;
 
 /**
  * Detalle del Vehículo (S6, SEI-61), ported from the PWA's VehicleDetail.tsx
@@ -61,10 +55,13 @@ export function VehicleDetail({ vehicleId, tab, focus }: { vehicleId: string; ta
   const { scroll, anchorRef, focusAnchor, setInsetTop } = useScrollAnchors(focus ?? null, tab, vehicle != null);
 
   const setTab = (next: DetailTab) => router.setParams({ tab: next });
-  const focusOn = (anchor: DetailAnchor, on: DetailTab) => {
+  // The Estado and Uso tiles: their tab, scrolled to their section.
+  const openSection = (anchor: DetailAnchor) => {
     focusAnchor(anchor);
-    if (tab !== on) setTab(on);
+    if (tab !== anchorTab(anchor)) setTab(anchorTab(anchor));
   };
+  const odometer = vehicle?.odometer != null ? formatNumber(vehicle.odometer) : null;
+  const perWeek = vehicle?.usage ? formatNumber(vehicle.usage.perDay * 7) : null;
 
   return (
     <>
@@ -123,12 +120,13 @@ export function VehicleDetail({ vehicleId, tab, focus }: { vehicleId: string; ta
                 <Tile
                   testID="tile-odometer"
                   icon="mileage"
-                  value={vehicle.odometer != null ? formatNumber(vehicle.odometer) : '—'}
+                  value={odometer ?? '—'}
                   caption={measureLabel(vehicle.measure)}
-                  label={t('vehicleDetail.tiles.mileageSpoken', {
-                    value: vehicle.odometer != null ? formatNumber(vehicle.odometer) : t('home.mileage.none'),
-                    measure: measureLabel(vehicle.measure),
-                  })}
+                  label={
+                    odometer
+                      ? t('vehicleDetail.tiles.mileageSpoken', { value: odometer, measure: measureLabel(vehicle.measure) })
+                      : t('vehicleDetail.tiles.mileageNone')
+                  }
                   hint={t('vehicleDetail.tiles.mileageHint')}
                   onPress={() => router.push({ pathname: '/update-mileage', params: { vehicleId: vehicle.id } })}
                 />
@@ -136,24 +134,24 @@ export function VehicleDetail({ vehicleId, tab, focus }: { vehicleId: string; ta
                   testID="tile-health"
                   icon="privacy"
                   value={t(`status.${vehicle.health}`)}
-                  word
+                  kind="status"
                   tone={healthTone(vehicle.health)}
                   caption={vehicle.pending > 0 ? t('vehicleDetail.tiles.attention', { count: vehicle.pending }) : t('vehicleDetail.tiles.clear')}
                   hint={t('vehicleDetail.tiles.healthHint')}
-                  onPress={() => focusOn(vehicle.health, 'mantenimiento')}
+                  onPress={() => openSection(vehicle.health)}
                 />
                 <Tile
                   testID="tile-usage"
                   icon="route"
-                  value={vehicle.usage ? formatNumber(vehicle.usage.perDay * 7) : '—'}
+                  value={perWeek ?? '—'}
                   caption={t('vehicleDetail.tiles.perWeek')}
                   label={
-                    vehicle.usage
-                      ? t('vehicleDetail.tiles.usageSpoken', { value: formatNumber(vehicle.usage.perDay * 7), measure: measureLabel(vehicle.measure) })
+                    perWeek
+                      ? t('vehicleDetail.tiles.usageSpoken', { value: perWeek, measure: measureLabel(vehicle.measure) })
                       : t('vehicleDetail.tiles.usageNone')
                   }
                   hint={t('vehicleDetail.tiles.usageHint')}
-                  onPress={() => focusOn('routines', 'uso')}
+                  onPress={() => openSection('routines')}
                 />
               </View>
               <Segmented
@@ -200,10 +198,11 @@ function useScrollAnchors(initial: DetailAnchor | null, tab: DetailTab, loaded: 
   const nodes = useRef(new Map<DetailAnchor, ViewInstance>());
   const refs = useRef(new Map<DetailAnchor, (node: ViewInstance | null) => void>());
   const pending = useRef<DetailAnchor | null>(initial);
-  const [request, setRequest] = useState(0);
+  // Bumped by a tile, so the effect below runs even when the tab and data haven't changed.
+  const [focusRequest, setFocusRequest] = useState(0);
   const [insetTop, setInsetTop] = useState<number | null>(null);
 
-  const anchorRef = useCallback<AnchorRef>((anchor) => {
+  const anchorRef = useCallback<AnchorRef<ViewInstance>>((anchor) => {
     let callback = refs.current.get(anchor);
     if (!callback) {
       callback = (node) => {
@@ -217,13 +216,13 @@ function useScrollAnchors(initial: DetailAnchor | null, tab: DetailTab, loaded: 
 
   const focusAnchor = useCallback((anchor: DetailAnchor) => {
     pending.current = anchor;
-    setRequest((n) => n + 1);
+    setFocusRequest((n) => n + 1);
   }, []);
 
   useEffect(() => {
     const anchor = pending.current;
     if (!anchor || !loaded || insetTop === null) return;
-    if (tab !== (anchor === 'routines' ? 'uso' : 'mantenimiento')) return;
+    if (tab !== anchorTab(anchor)) return;
     pending.current = null;
     const node = nodes.current.get(anchor);
     const content = scroll.current?.getInnerViewRef();
@@ -231,7 +230,7 @@ function useScrollAnchors(initial: DetailAnchor | null, tab: DetailTab, loaded: 
     node.measureLayout(content, (_x, y) => {
       scroll.current?.scrollTo({ y: Math.max(0, y - insetTop - theme.space[4]), animated: !reduced });
     });
-  }, [request, tab, loaded, insetTop, reduced, theme]);
+  }, [focusRequest, tab, loaded, insetTop, reduced, theme]);
 
   return { scroll, anchorRef, focusAnchor, setInsetTop };
 }
@@ -266,7 +265,7 @@ function Tile({
   icon,
   value,
   caption,
-  word = false,
+  kind = 'number',
   tone = 'ink',
   label,
   hint,
@@ -276,8 +275,8 @@ function Tile({
   icon: IconName;
   value: string;
   caption: string;
-  /** Estado's tile: a word in the body size, not a number. */
-  word?: boolean;
+  /** `status`: Estado's word in the body size; `number`: a big light number. */
+  kind?: 'number' | 'status';
   tone?: Extract<TextTone, 'ink' | 'overdue'>;
   label?: string;
   hint: string;
@@ -298,7 +297,7 @@ function Tile({
       <PressScale pressed={pressed} style={styles.tileSlot}>
         <View style={styles.tile}>
           <Icon name={icon} size="stat" tone="ink" fixed />
-          {word ? (
+          {kind === 'status' ? (
             <Text step="body" weight={500} tone={tone} numberOfLines={1} adjustsFontSizeToFit style={styles.tileValue}>
               {value}
             </Text>

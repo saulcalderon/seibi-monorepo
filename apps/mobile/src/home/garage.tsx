@@ -305,6 +305,8 @@ function Agenda({ vehicle, onOpen }: { vehicle: VehicleView; onOpen: () => void 
 
 function AgendaRow({ item, today, onPress, testID }: { item: AgendaItem; today: string; onPress: () => void; testID: string }) {
   const { t } = useTranslation();
+  const { theme, rt } = useUnistyles();
+  const stacked = rt.fontScale >= theme.largeTextScale;
   const { pressed, pressHandlers } = usePressed();
   const title = item.title ?? t('home.agenda.appointment');
   const day = formatDay(item.when);
@@ -325,12 +327,15 @@ function AgendaRow({ item, today, onPress, testID }: { item: AgendaItem; today: 
         {...pressHandlers}
       >
         <IconTile icon={item.kind === 'appointment' ? 'appointment' : 'reminders'} size="sm" />
-        <Text step="subhead" weight={500} numberOfLines={1} style={styles.agendaText}>
-          {t('home.agenda.row', { title, day })}
-        </Text>
-        <Text step="footnote" weight={500} tone="muted">
-          {when}
-        </Text>
+        {/* One line that truncates, as the PWA; at accessibility sizes the line wraps and the day goes under it. */}
+        <View style={styles.agendaText}>
+          <Text step="subhead" weight={500} numberOfLines={stacked ? undefined : 1} style={styles.agendaLine}>
+            {t('home.agenda.row', { title, day })}
+          </Text>
+          <Text step="footnote" weight={500} tone="muted">
+            {when}
+          </Text>
+        </View>
       </Pressable>
     </PressScale>
   );
@@ -529,6 +534,13 @@ const styles = StyleSheet.create((theme, rt) => {
     },
     agendaText: {
       flex: 1,
+      flexDirection: stacked ? 'column' : 'row',
+      alignItems: stacked ? 'flex-start' : 'center',
+      gap: stacked ? theme.space[0.5] : theme.space[3],
+    },
+    agendaLine: {
+      flexShrink: 1,
+      flexGrow: 1,
     },
     alertDot: {
       width: theme.size.pagerDot.side,

@@ -39,7 +39,7 @@ name: Inicio's «Próximos» and the shortcuts into the Vehicle detail
     timeout: 20000
 - assertVisible:
     id: tile-odometer
-    text: 'Kilometraje: .*'
+    text: '.* de Kilometraje'
 - assertVisible:
     id: tile-health
 - assertVisible:
@@ -134,14 +134,14 @@ name: Inicio's «Próximos» and the shortcuts into the Vehicle detail
     centerElement: true
     timeout: 20000
 - scrollUntilVisible:
-    element: 'Recordatorio: verify SEI-80 recordatorio, .*, hoy'
+    element: 'verify SEI-80 recordatorio, .*, hoy. Recordatorio'
     centerElement: true
     timeout: 15000
-- assertVisible: 'Cita: verify SEI-80 taller, .*, hoy'
+- assertVisible: 'verify SEI-80 taller, .*, hoy. Cita'
 - waitForAnimationToEnd
 - takeScreenshot: shortcuts-02-proximos
 # A row opens the Vehicle detail.
-- tapOn: 'Cita: verify SEI-80 taller, .*, hoy'
+- tapOn: 'verify SEI-80 taller, .*, hoy. Cita'
 - extendedWaitUntil:
     visible:
       id: vehicle-hero

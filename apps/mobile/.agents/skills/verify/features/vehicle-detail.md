@@ -29,8 +29,8 @@ flota».
   (`src/vehicle/vehicle-art.tsx`): `id: vehicle-hero-art-poster` when the
   Vehicle has a render, else `id: vehicle-hero-art-silhouette` (Inicio's
   are `home-vehicle-poster` / `home-vehicle-silhouette`).
-- `tiles` `id: tile-odometer` (spoken «Kilometraje: 52,340 km»), `id:
-  tile-health`, `id: tile-usage` (spoken «Uso: N km por semana»); all
+- `tiles` `id: tile-odometer` (spoken «52,340 km de Kilometraje»), `id:
+  tile-health`, `id: tile-usage` (spoken «N km por semana de Uso»); all
   three are buttons (SEI-80, PR #54). Kilometraje opens «Actualizar
   Kilometraje» for this Vehicle; Estado (its word red when overdue or
   soon) switches to Mantenimiento and scrolls to the Vehicle's health
