@@ -83,12 +83,12 @@ name: Record a Service from the [+], edit it and withdraw it
 - tapOn:
     id: service-task-engine_oil
 - assertNotVisible: 'Agrega al menos un trabajo o pieza.'
+# Right under the chosen line, in view. A centring scroll here can glide
+# past it, and a tap while the form still glides only stops it: no
+# centring, let the form settle, and expect the new line.
 - scrollUntilVisible:
     element:
       id: service-add-item
-    centerElement: true
-# The centring scroll can still be gliding: a tap then only stops it, and
-# no line is added. Let it settle, then expect the new line.
 - waitForAnimationToEnd
 - tapOn:
     id: service-add-item
@@ -100,6 +100,7 @@ name: Record a Service from the [+], edit it and withdraw it
     element:
       id: service-item-1-name
     centerElement: true
+- waitForAnimationToEnd
 - tapOn:
     id: service-item-1-name
 - inputText: Bombillo de freno
