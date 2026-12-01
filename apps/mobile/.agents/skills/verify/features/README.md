@@ -112,7 +112,7 @@ handles, required state, commands and observable proof.
   other Vehicles' line, the push card, a Reminder's detail with
   snooze and restore, «Completa tu historial» and «¿Cuándo fue…?»,
   hand-written Reminders created, completed and deleted. Flows:
-  `reminders`, `reminders-cleanup`.
+  `reminders`, `reminders-cleanup`, `reminder-detail` (read only).
 - [Agendar una Cita](./appointments.md): «Agendar Cita» from the [+], the
   Vehicle detail and a Reminder's «Agendar»; the Appointment in Avisos with
   «Hecho» and in the Vehicle detail with «Marcar hecho» and «Cancelar»

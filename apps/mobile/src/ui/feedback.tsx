@@ -283,11 +283,12 @@ const styles = StyleSheet.create((theme, rt) => ({
       },
     },
   },
+  // 4 pt on Garage's track colour (`--g-track`).
   track: {
     height: theme.size.track,
     overflow: 'hidden',
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surface3,
+    backgroundColor: theme.garage.track,
   },
   fill: {
     position: 'absolute',

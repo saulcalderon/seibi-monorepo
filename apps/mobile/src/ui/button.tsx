@@ -24,8 +24,8 @@ export interface ButtonProps extends Pick<PressableProps, 'onPress' | 'testID' |
   block?: boolean;
 }
 
-/** Each variant's text and icon colour. */
-const TONE = { primary: 'onRadiant', secondary: 'ink', tonal: 'ink', ghost: 'ink', ghostDanger: 'overdue', danger: 'overdue', inverse: 'onInverse' } as const;
+/** Each variant's text and icon colour. The primary button writes the screen's background colour on `ink`. */
+const TONE = { primary: 'bg', secondary: 'ink', tonal: 'ink', ghost: 'ink', ghostDanger: 'overdue', danger: 'overdue', inverse: 'onInverse' } as const;
 /** The label's step for each size: 0.82, 0.92 and 1 rem in the PWA. */
 const STEP = { sm: 'footnote', md: 'subhead', lg: 'callout' } as const;
 const ICON = { sm: 'sm', md: 'sm', lg: 'md' } as const;
@@ -91,7 +91,7 @@ export interface IconButtonProps extends Pick<PressableProps, 'onPress' | 'testI
   /** Required: the button has no visible words, so this is all VoiceOver and TalkBack say. */
   label: string;
   variant?: 'ghost' | 'secondary' | 'inverse';
-  /** A circle instead of a rounded square: the carousel's arrows on Inicio. */
+  /** A circle instead of a rounded square. `secondary` is always a circle. */
   round?: boolean;
   disabled?: boolean;
 }
@@ -138,7 +138,8 @@ const styles = StyleSheet.create((theme) => ({
         lg: { minHeight: theme.size.control.lg, paddingHorizontal: theme.space[6], gap: theme.space[2.5], borderRadius: theme.radius.xl },
       },
       variant: {
-        primary: { backgroundColor: theme.colors.radiantStrong, boxShadow: theme.shadow.primary },
+        // Ink with the screen's background as its text, no glow: black on light, light on night.
+        primary: { backgroundColor: theme.colors.ink },
         secondary: { backgroundColor: theme.colors.surface, borderWidth: theme.size.border.thin, borderColor: theme.colors.line },
         // A filled control with no border: Inicio's «Actualizar» (`--g-control`, which is `surface3` on Garage and night).
         tonal: { backgroundColor: theme.colors.surface3 },
@@ -154,7 +155,7 @@ const styles = StyleSheet.create((theme) => ({
       disabled: { true: { opacity: theme.opacity.disabled }, false: {} },
     },
     compoundVariants: [
-      { variant: 'primary', pressed: true, styles: { backgroundColor: theme.colors.radiantPressed } },
+      { variant: 'primary', pressed: true, styles: { opacity: theme.opacity.pressed } },
       { variant: 'secondary', pressed: true, styles: { backgroundColor: theme.colors.surface2 } },
       { variant: 'tonal', pressed: true, styles: { backgroundColor: theme.garage.controlPressed } },
       { variant: 'ghost', pressed: true, styles: { backgroundColor: theme.colors.surface3 } },
@@ -181,10 +182,10 @@ const styles = StyleSheet.create((theme) => ({
       iconVariant: {
         // As the ghost Button: clipping keeps the pressed fill rounded on Android.
         ghost: { overflow: 'hidden' },
+        // A white circle lifted by the card shadow, no ring.
         secondary: {
           backgroundColor: theme.colors.surface,
-          borderWidth: theme.size.border.thin,
-          borderColor: theme.colors.line,
+          borderRadius: theme.radius.pill,
           boxShadow: theme.shadow.card,
         },
         inverse: { backgroundColor: theme.colors.inverse },

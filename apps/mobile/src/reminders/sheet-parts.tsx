@@ -7,6 +7,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { useGarage } from '@/data/garage/use-garage';
 import { Button, IconButton } from '@/ui/button';
 import { ErrorState, Skeleton, SkeletonGroup, TextSkeleton } from '@/ui/feedback';
+import { SheetTitle } from '@/ui/sheet';
 import { Text } from '@/ui/text';
 
 /*
@@ -15,16 +16,25 @@ import { Text } from '@/ui/text';
  * line. Perfil's sheets draw the same.
  */
 
-/** The sheet's title, an optional line under it, and «Cerrar». */
-export function SheetHeader({ title, body, testID }: { title: string; body?: string; testID: string }) {
+/**
+ * The sheet's title, an optional line under it, and «Cerrar». `garage` draws
+ * the title in the garage sheet's type (a Reminder's detail).
+ */
+export function SheetHeader({ title, body, garage = false, testID }: { title: string; body?: string; garage?: boolean; testID: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   return (
     <View style={styles.header}>
       <View style={styles.headerRow}>
-        <Text testID={`${testID}-title`} step="title3" family="display" heading style={styles.title}>
-          {title}
-        </Text>
+        {garage ? (
+          <View style={styles.garageTitle}>
+            <SheetTitle testID={`${testID}-title`}>{title}</SheetTitle>
+          </View>
+        ) : (
+          <Text testID={`${testID}-title`} step="title3" family="display" heading style={styles.title}>
+            {title}
+          </Text>
+        )}
         <IconButton testID={`${testID}-close`} icon="close" label={t('reminders.close')} onPress={() => router.back()} />
       </View>
       {body ? (
@@ -99,6 +109,11 @@ const styles = StyleSheet.create((theme) => ({
   },
   title: {
     flex: 1,
+  },
+  // The PWA's v3 title sits 8 pt lower (`pt-2`), level with «Cerrar»'s icon.
+  garageTitle: {
+    flex: 1,
+    paddingTop: theme.space[2],
   },
   message: {
     gap: theme.space[4],

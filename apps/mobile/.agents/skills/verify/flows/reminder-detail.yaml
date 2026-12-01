@@ -1,0 +1,69 @@
+# Feature: features/reminders.md. A Reminder's detail on its own, read
+# only: Avisos → the first «Por vencer» Reminder, else the first «Al día»
+# one → its detail sheet (the garage sheet: white panel, light title, the
+# bar in the status's colour) → «Cerrar». Saves nothing, so it runs on any
+# state of the test account. Run through scripts/verify.sh drive
+# <ios|android> reminder-detail.
+appId: ${APP_ID}
+name: A Reminder's detail opens from Avisos and closes
+---
+- stopApp
+- openLink: ${DEV_URL}
+- runFlow: sign-in.yaml
+- startRecording: reminder-detail
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    id: tab-reminders
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: avisos-vehicle-name
+    timeout: 30000
+# The «Al día» branch goes first: once a sheet is open the row under it no
+# longer counts as visible, so checking it after the tap would run both.
+- tapOn:
+    id: avisos-group-soon-toggle
+- runFlow:
+    when:
+      notVisible:
+        id: avisos-soon-0
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: avisos-group-ok-toggle
+          centerElement: true
+          timeout: 15000
+      - tapOn:
+          id: avisos-group-ok-toggle
+      - scrollUntilVisible:
+          element:
+            id: avisos-ok-0
+          centerElement: true
+          timeout: 15000
+      - tapOn:
+          id: avisos-ok-0
+- runFlow:
+    when:
+      visible:
+        id: avisos-soon-0
+    commands:
+      - tapOn:
+          id: avisos-soon-0
+- extendedWaitUntil:
+    visible:
+      id: reminder-detail-title
+    timeout: 15000
+- assertVisible:
+    id: reminder-detail-status
+- assertVisible:
+    id: reminder-detail-record
+- waitForAnimationToEnd
+- takeScreenshot: reminder-detail-01-sheet
+- tapOn:
+    id: reminder-detail-close
+- extendedWaitUntil:
+    notVisible:
+      id: reminder-detail-title
+    timeout: 15000
+- stopRecording

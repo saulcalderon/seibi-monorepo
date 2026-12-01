@@ -162,7 +162,7 @@ function MileageFormBody({ vehicles, vehicle: startVehicle }: { vehicles: Vehicl
         <IconButton testID="mileage-close" icon="close" label={t('mileage.close')} onPress={() => router.back()} />
       </View>
 
-      <Text testID="mileage-context" step="footnote" family="mono" tone="muted">
+      <Text testID="mileage-context" step="footnote" weight={500} tone="muted">
         {mileageContext(vehicle, t)}
       </Text>
 
@@ -188,6 +188,7 @@ function MileageFormBody({ vehicles, vehicle: startVehicle }: { vehicles: Vehicl
         placeholder={formatNumber(vehicle.odometer ?? 0)}
         error={fieldError}
         errorTestID="mileage-error"
+        largeSuffix
         ref={input}
       />
 

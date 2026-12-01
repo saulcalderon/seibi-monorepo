@@ -348,9 +348,15 @@ The migration's order, scope and tickets are in
     `/actions`.
   - **Actions sheet** (`(app)/actions.tsx`): a `formSheet` sized to its
     content, «¿Qué quieres hacer?» with «Registrar un Servicio»,
-    «Actualizar Kilometraje» and «Agendar Cita». An action replaces
-    the sheet with its own (`router.replace`): `record-service` (S7),
-    `update-mileage` (S8) and `schedule-appointment` (S13).
+    «Actualizar Kilometraje» and «Agendar Cita», in PR #54's garage look
+    (SEI-81): a two-column grid whose first action spans the row on
+    `inverse`, on the `garage` palette in light and night in night. An
+    action replaces the sheet with its own (`router.replace`):
+    `record-service` (S7), `update-mileage` (S8) and
+    `schedule-appointment` (S13). On iOS react-native-screens dismisses
+    the actions sheet and presents the next one in the dismissal's
+    completion, so they never stack: the native form of the PWA's
+    `onExited`.
   - **Perfil** opens from the header avatar (`ProfileButton`: Google's
     picture, else initials; on iOS 26 the header seats it on its own glass
     circle) inside the current tab (S11, below).
@@ -629,8 +635,9 @@ The migration's order, scope and tickets are in
   `reading_required`. Closing with a number typed asks «¿Descartar los
   cambios?» (`usePreventRemove` + `repeat()`, the `FormLayout` rule).
 - **Perfil** (S11, SEI-66): the PWA's Perfil (as of `6e3b818`, the
-  port's reference; `docs/PLAN.md` → Decisions) without its «Planes» card
-  (the paywall replaces it after launch), in `src/profile/`
+  port's reference; `docs/PLAN.md` → Decisions, with PR #54's garage
+  palette since SEI-81: `garage` in light, night in night, as Inicio)
+  without its «Planes» card (the paywall replaces it after launch), in `src/profile/`
   (`profile-screen.tsx`, `profile-sheets.tsx`; the decisions as plain
   functions in `profile-logic.ts`, with unit tests). The route
   (`(home,fleet,reminders,estimates)/profile.tsx`) renders `ProfileScreen`.
@@ -700,7 +707,7 @@ The migration's order, scope and tickets are in
 
     | Route | Opens | Who opens it |
     | --- | --- | --- |
-    | `/reminder?vehicleId=&task=` | The Reminder's detail: status in words and the share of the interval used, the task's description (when the Knowledge level explains, or nothing is known), «Frecuencia», «Última vez», «Toca a los», «Fuente» with up to three links (`expo-web-browser`); «Ya lo hice: registrar Servicio» (replaces it with `record-service?tasks=`), «Decir cuándo fue la última vez» (unknown), «Agendar» (replaces it with `schedule-appointment?tasks=`), «Posponer 7/30 días» (overdue or soon) or «Reactivar aviso» (snoozed). Sized to its content | Any Reminder row, Inicio's «Estado» cards |
+    | `/reminder?vehicleId=&task=` | The Reminder's detail: status in words and the share of the interval used, the task's description (when the Knowledge level explains, or nothing is known), «Frecuencia», «Última vez», «Toca a los», «Fuente» with up to three links (`expo-web-browser`); «Ya lo hice: registrar Servicio» (replaces it with `record-service?tasks=`), «Decir cuándo fue la última vez» (unknown), «Agendar» (replaces it with `schedule-appointment?tasks=`), «Posponer 7/30 días» (overdue or soon) or «Reactivar aviso» (snoozed). Sized to its content; PR #54's garage sheet (SEI-81): a white panel on the `garage` palette in light (night in night), `SheetTitle`, the bar in the status's colour (`unknown` grey while snoozed) | Any Reminder row, Inicio's «Estado» cards |
     | `/last-done?vehicleId=&task=` | «¿Cuándo fue “…”?»: five rough ranges (months back from today, `addMonths`), the exact day with the odometer then, «Tengo la factura» (`record-service`) or «No sé». It writes `reminder_states` (`rememberedPatch`, `DONT_KNOW_PATCH`), not a Service. Sized to its content | «Completa tu historial»'s chips, the detail |
     | `/new-reminder?vehicleId=` | «Nuevo Recordatorio»: a Vehicle picker with two or more, what to remember, the day (today to start: a native picker has no empty value), notes. The rules are `manualReminderRow` (`src/data/reminder/rules.ts`). Sized to its content | Avisos' «Nuevo», the Vehicle detail's «Recordatorio» |
 

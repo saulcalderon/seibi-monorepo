@@ -19,6 +19,7 @@ import { Button } from '@/ui/button';
 import { Card, IconTile, ListRow, RowDivider, SectionHeader } from '@/ui/card';
 import { Toggle } from '@/ui/controls';
 import { Segmented } from '@/ui/fields';
+import { GarageScope } from '@/ui/garage-scope';
 import { Text } from '@/ui/text';
 import { notify } from '@/ui/toast';
 
@@ -36,15 +37,17 @@ const DEV = process.env.EXPO_PUBLIC_APP_VARIANT === 'development';
  */
 export function ProfileScreen() {
   return (
-    <TabScroll testID="profile-screen">
-      <Who />
-      <You />
-      <Preferences />
-      <LegalAndHelp />
-      <Account />
-      {DEV ? <DevSection /> : null}
-      {SENTRY_TESTS_AVAILABLE ? <SentryTest /> : null}
-    </TabScroll>
+    <GarageScope>
+      <TabScroll testID="profile-screen">
+        <Who />
+        <You />
+        <Preferences />
+        <LegalAndHelp />
+        <Account />
+        {DEV ? <DevSection /> : null}
+        {SENTRY_TESTS_AVAILABLE ? <SentryTest /> : null}
+      </TabScroll>
+    </GarageScope>
   );
 }
 

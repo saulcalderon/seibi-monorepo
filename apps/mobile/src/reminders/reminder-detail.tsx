@@ -18,6 +18,7 @@ import { taskIcon } from '@/lib/task-icon';
 import { Button } from '@/ui/button';
 import { Card, IconTile } from '@/ui/card';
 import { ProgressBar, StatusBadge } from '@/ui/feedback';
+import { GarageScope } from '@/ui/garage-scope';
 import { Icon } from '@/ui/icon';
 import { Text } from '@/ui/text';
 import { notify } from '@/ui/toast';
@@ -39,6 +40,15 @@ const SOURCE_TITLE_MAX = 48;
  * «Agendar» with its screen, side by side as in the PWA.
  */
 export function ReminderDetailSheet({ vehicleId, taskCode }: { vehicleId?: string; taskCode?: string }) {
+  // The garage sheet (the PWA's `look="v3"`): Garage's palette on a white panel.
+  return (
+    <GarageScope>
+      <ReminderDetailContent vehicleId={vehicleId} taskCode={taskCode} />
+    </GarageScope>
+  );
+}
+
+function ReminderDetailContent({ vehicleId, taskCode }: { vehicleId?: string; taskCode?: string }) {
   const { t } = useTranslation();
   return (
     <WithGarage testID="reminder-detail">
@@ -86,8 +96,8 @@ function Detail({ vehicle, reminder, task }: { vehicle: VehicleView; reminder: R
   };
 
   return (
-    <ScrollView testID="reminder-detail" contentContainerStyle={styles.sheet}>
-      <SheetHeader testID="reminder-detail" title={title} body={vehicleName(vehicle)} />
+    <ScrollView testID="reminder-detail" style={styles.panel} contentContainerStyle={styles.sheet}>
+      <SheetHeader testID="reminder-detail" garage title={title} body={vehicleName(vehicle)} />
 
       <Card style={styles.block}>
         <View style={styles.statusRow}>
@@ -253,6 +263,10 @@ function Fact({ label, value, children, testID }: { label: string; value: string
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // The garage sheet's white panel over the stack's background.
+  panel: {
+    backgroundColor: theme.colors.surface,
+  },
   sheet: {
     gap: theme.space[3],
     paddingHorizontal: theme.space[5],

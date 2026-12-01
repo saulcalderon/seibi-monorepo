@@ -16,10 +16,8 @@
 export interface Palette {
   /** Brand accent for non-text: focus rings, active indicators, icons. */
   radiant: string;
-  /** Primary button fill (white text). */
+  /** The Android [+]'s fill (white glyph). */
   radiantStrong: string;
-  /** Pressed primary button. */
-  radiantPressed: string;
   /** Radiant-coloured text and links. */
   radiantText: string;
   /** Brand-tinted backgrounds. */
@@ -44,7 +42,11 @@ export interface Palette {
   inverse: string;
   /** Text on `inverse`. */
   onInverse: string;
-  /** Text on `radiantStrong` and `radiantPressed`: the primary button's label. */
+  /** Secondary text on `inverse` (`text-on-inverse/70`): the [+] sheet's first action. */
+  onInverseMuted: string;
+  /** A translucent circle on `inverse` (`bg-on-inverse/15`): the [+] sheet's first action's icon. */
+  onInverseSoft: string;
+  /** The glyph on `radiantStrong`: the Android [+]. */
   onRadiant: string;
   /** Reminder status «Al día»: dots, bars, icons. */
   ok: string;
@@ -74,8 +76,6 @@ export interface Shadows {
   card: string;
   /** Floating controls and sheets. */
   float: string;
-  /** The primary button's radiant glow (`shadow-[0_8px_20px_rgb(232_83_34/28%)]`). */
-  primary: string;
 }
 
 /**
@@ -150,7 +150,6 @@ export type PaintSwatch =
 export const light: Palette = {
   radiant: '#e85322',
   radiantStrong: '#c9431a',
-  radiantPressed: '#b83d18',
   radiantText: '#c14019',
   radiantSoft: '#fdeee8',
   bg: '#f2f4f7',
@@ -163,6 +162,8 @@ export const light: Palette = {
   line: 'rgba(20, 21, 23, 0.08)',
   inverse: '#141517',
   onInverse: '#f2f4f7',
+  onInverseMuted: 'rgba(242, 244, 247, 0.7)',
+  onInverseSoft: 'rgba(242, 244, 247, 0.15)',
   onRadiant: '#ffffff',
   ok: '#178a55',
   okSoft: '#e3f5ec',
@@ -188,7 +189,6 @@ export const light: Palette = {
 export const night: Palette = {
   radiant: '#e85322',
   radiantStrong: '#c9431a',
-  radiantPressed: '#b83d18',
   radiantText: '#ec7148',
   radiantSoft: 'rgba(232, 83, 34, 0.16)',
   bg: '#0e0f11',
@@ -201,6 +201,8 @@ export const night: Palette = {
   line: 'rgba(242, 244, 247, 0.09)',
   inverse: '#f2f4f7',
   onInverse: '#141517',
+  onInverseMuted: 'rgba(20, 21, 23, 0.7)',
+  onInverseSoft: 'rgba(20, 21, 23, 0.15)',
   onRadiant: '#ffffff',
   ok: '#3ccf8a',
   okSoft: 'rgba(60, 207, 138, 0.14)',
@@ -235,6 +237,8 @@ export const garage: Palette = {
   line: 'rgba(14, 15, 17, 0.08)',
   inverse: '#0e0f11',
   onInverse: '#ffffff',
+  onInverseMuted: 'rgba(255, 255, 255, 0.7)',
+  onInverseSoft: 'rgba(255, 255, 255, 0.15)',
   overdue: '#ad2831',
   overdueSoft: '#f8e6e7',
   overdueText: '#ad2831',
@@ -244,24 +248,18 @@ export const palettes = { light, night, garage } as const;
 
 export type PaletteName = keyof typeof palettes;
 
-/** The PWA draws the primary button's glow the same in every theme. */
-const PRIMARY_GLOW = '0 8px 20px rgba(232, 83, 34, 0.28)';
-
 export const shadows: Record<PaletteName, Shadows> = {
   light: {
     card: '0 1px 2px rgba(20, 21, 23, 0.04), 0 10px 28px rgba(20, 21, 23, 0.06)',
     float: '0 12px 40px rgba(20, 21, 23, 0.16), 0 2px 6px rgba(20, 21, 23, 0.08)',
-    primary: PRIMARY_GLOW,
   },
   night: {
     card: 'inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 28px rgba(0, 0, 0, 0.35)',
     float: '0 16px 44px rgba(0, 0, 0, 0.55)',
-    primary: PRIMARY_GLOW,
   },
   garage: {
     card: '0 1px 2px rgba(14, 15, 17, 0.04), 0 10px 28px rgba(14, 15, 17, 0.06)',
     float: '0 12px 40px rgba(14, 15, 17, 0.16), 0 2px 6px rgba(14, 15, 17, 0.08)',
-    primary: PRIMARY_GLOW,
   },
 };
 

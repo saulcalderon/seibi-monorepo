@@ -17,7 +17,10 @@ export type TextTone =
   | 'overdue'
   | 'unknown'
   | 'onInverse'
-  | 'onRadiant';
+  | 'onInverseMuted'
+  | 'onRadiant'
+  /** The screen's background colour, as text on an `ink` fill: the primary button's label. */
+  | 'bg';
 
 export interface TextProps extends RNTextProps {
   /** A step of the type scale (docs/DESIGN.md → Type). */
@@ -176,7 +179,9 @@ const styles = StyleSheet.create((theme) => ({
         overdue: { color: theme.colors.overdueText },
         unknown: { color: theme.colors.unknownText },
         onInverse: { color: theme.colors.onInverse },
+        onInverseMuted: { color: theme.colors.onInverseMuted },
         onRadiant: { color: theme.colors.onRadiant },
+        bg: { color: theme.colors.bg },
       },
       align: {
         left: { textAlign: 'left' },
