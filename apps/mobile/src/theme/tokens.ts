@@ -123,11 +123,15 @@ export const size = {
   tile: { sm: 36, md: 44, lg: 64 },
   /**
    * Icon sides: `size-3.5` (badges), `size-4`, `size-5`, `size-6`, `size-7`
-   * (empty states), and `size-[18px]` on an option of Estimados' mode switch.
+   * (empty states); `quick` is the [+] sheet's icons, `stat` the Vehicle
+   * detail's tiles and `option` an option of Estimados' mode switch (all
+   * `size-[18px]`).
    */
-  icon: { xs: 14, sm: 16, option: 18, md: 20, lg: 24, xl: 28 },
-  /** A progress bar's track: `h-2`. */
-  track: 8,
+  icon: { xs: 14, sm: 16, quick: 18, stat: 18, option: 18, md: 20, lg: 24, xl: 28 },
+  /** A progress bar's track: `h-1`. */
+  track: 4,
+  /** A card in the [+] sheet's grid, under the first action (`min-h-28`). */
+  quickAction: 112,
   /** A status dot beside a label: `size-1.5` (a pending task on a Service's task chip). */
   dot: 6,
   /** The longest comfortable line for centred body text: `max-w-[18rem]`. */
@@ -184,13 +188,16 @@ export const size = {
 } as const;
 
 /**
- * Inicio's type (Garage v3), which sits outside the scale: the Vehicle's name
- * and «Sin lectura» at 32/34, Archivo 300, `tracking-[-0.025em]`; the
+ * Garage v3's type, which sits outside the scale: the Vehicle's name, «Sin
+ * lectura» and every in-app screen's large title at 32/34, Archivo 300,
+ * `tracking-[-0.025em]`; a garage sheet's title at 26/28; the
  * odometer at 52/54, Archivo 300, `tracking-[-0.03em]`, tabular figures.
  * Multiply `tracking` by the font size.
  */
 export const garageType = {
   display: { fontSize: 32, lineHeight: 34, tracking: -0.025 },
+  /** A garage sheet's title (the PWA's Sheet `look="v3"`): 26/28, Archivo 300, `tracking-[-0.025em]`. */
+  sheetTitle: { fontSize: 26, lineHeight: 28, tracking: -0.025 },
   odometer: { fontSize: 52, lineHeight: 54, tracking: -0.03 },
 } as const;
 

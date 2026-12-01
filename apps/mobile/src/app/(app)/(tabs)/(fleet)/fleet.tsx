@@ -10,7 +10,7 @@ import { byUrgency } from '@/data/garage/derive';
 import type { VehicleView } from '@/data/garage/types';
 import { useGarage } from '@/data/garage/use-garage';
 import { useActiveVehicle } from '@/data/preferences/store';
-import { GarageLook } from '@/shell/garage-look';
+import { GarageScope } from '@/ui/garage-scope';
 import { TabScroll } from '@/shell/tab-scroll';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
@@ -34,15 +34,15 @@ const needsAttention = (v: VehicleView) => v.health === 'overdue' || v.health ==
  */
 export default function FleetScreen() {
   return (
-    <GarageLook>
+    <GarageScope>
       <Fleet />
-    </GarageLook>
+    </GarageScope>
   );
 }
 
 function Fleet() {
   const { t } = useTranslation();
-  // FlashList's own scroll view is not a Unistyles view, so it never sees GarageLook's scope: hand it the scoped background.
+  // FlashList's own scroll view is not a Unistyles view, so it never sees GarageScope's scope: hand it the scoped background.
   const { theme } = useUnistyles();
   const router = useRouter();
   const garage = useGarage();

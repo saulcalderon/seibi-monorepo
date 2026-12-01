@@ -49,7 +49,7 @@ export function ChatPanel({ vehicle, header }: { vehicle: VehicleView; header: R
   const { t } = useTranslation();
   const { rt, theme } = useUnistyles();
   const reduced = useReducedMotion();
-  // The keyboard library's scroll view is not a Unistyles view, so it never sees GarageLook's scope: hand both the scoped background.
+  // The keyboard library's scroll view is not a Unistyles view, so it never sees GarageScope's scope: hand both the scoped background.
   const bg = { backgroundColor: theme.colors.bg };
   const chat = useChat();
   const send = useSendChat();

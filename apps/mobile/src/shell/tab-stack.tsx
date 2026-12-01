@@ -26,7 +26,8 @@ export function TabStack({ root, title }: { root: TabRoot; title: string }) {
         headerStyle: ios ? undefined : { backgroundColor: theme.colors.bg },
         headerTintColor: theme.colors.ink,
         headerTitleStyle: { fontFamily: theme.fonts.display, color: theme.colors.ink },
-        headerLargeTitleStyle: { fontFamily: theme.fonts.display, color: theme.colors.ink },
+        // Garage's screen title: 32 pt in Archivo 300. The native large title takes no tracking or line height.
+        headerLargeTitleStyle: { fontFamily: theme.fonts.sans[300], fontSize: theme.garageType.display.fontSize, color: theme.colors.ink },
         headerBackButtonDisplayMode: 'minimal',
         headerBackButtonMenuEnabled: false,
         contentStyle: { backgroundColor: theme.colors.bg },
@@ -34,7 +35,8 @@ export function TabStack({ root, title }: { root: TabRoot; title: string }) {
     >
       <Stack.Screen name={root} options={{ title, headerLargeTitleEnabled: true, headerRight: () => <ProfileButton /> }} />
       <Stack.Screen name="vehicle/[id]" options={{ title: '' }} />
-      <Stack.Screen name="profile" options={{ title: t('profile.title') }} />
+      {/* Perfil has the garage screen title too, under the back button (the PWA's Perfil header). */}
+      <Stack.Screen name="profile" options={{ title: t('profile.title'), headerLargeTitleEnabled: true }} />
     </Stack>
   );
 }

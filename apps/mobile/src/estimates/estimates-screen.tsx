@@ -9,7 +9,7 @@ import type { VehicleView } from '@/data/garage/types';
 import { useGarage } from '@/data/garage/use-garage';
 import { useActiveVehicle } from '@/data/preferences/store';
 import { formatDistance, vehicleChoiceLabel } from '@/lib/format';
-import { GarageLook } from '@/shell/garage-look';
+import { GarageScope } from '@/ui/garage-scope';
 import { TabScroll } from '@/shell/tab-scroll';
 import { Button } from '@/ui/button';
 import { Card, ListRow, RowDivider } from '@/ui/card';
@@ -38,9 +38,9 @@ export function EstimatesScreen() {
   const { vehicle, task } = useLocalSearchParams<{ vehicle?: string; task?: string }>();
   // A new link starts over, as the PWA's route did by keying the screen on its search.
   return (
-    <GarageLook>
+    <GarageScope>
       <Estimados key={`${vehicle ?? ''}:${task ?? ''}`} vehicleParam={vehicle} taskParam={task} />
-    </GarageLook>
+    </GarageScope>
   );
 }
 

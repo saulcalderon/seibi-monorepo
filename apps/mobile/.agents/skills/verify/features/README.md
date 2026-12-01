@@ -93,9 +93,11 @@ handles, required state, commands and observable proof.
 - [Inicio: the Garage](./home.md): the greeting, the stage with the
   active Vehicle (poster or silhouette), paging by swipe, arrows and an
   adjustable pager, the choice kept across a cold start, Mileage with
-  «Actualizar», «Estado» and «Todo al día», «Sin Vehículos todavía», night.
+  «Actualizar», «Estado» and «Todo al día» or «N por atender» into the
+  Vehicle detail, «Próximos», «Sin Vehículos todavía», night.
   Flows: `home` (the real account), `home-fixture` (Seibi Dev's sample
-  Vehicles), `home-night`; subflow `home-fixture-open.yaml`.
+  Vehicles), `home-shortcuts` («Próximos» and the shortcuts into the
+  detail, SEI-80), `home-night`; subflow `home-fixture-open.yaml`.
 - [Mi flota and the Vehicle form](./fleet.md): the card list ordered by
   urgency, header search and the status chips, add and edit in the modal
   form, withdraw with the 30-day restore. Flows: `fleet`, `fleet-cleanup`;
@@ -104,12 +106,13 @@ handles, required state, commands and observable proof.
   Kilometraje/Salud/Uso tiles, Mantenimiento's banner and Reminder groups,
   Historial's stats and expandable Service cards with «Corregir lectura»,
   Uso's routines and Datos' sources and withdraw; the `?tab=` deep link and
-  the missing state. Flows: `vehicle-detail`, `vehicle-detail-cleanup`.
+  the missing state. Flows: `vehicle-detail`, `vehicle-detail-cleanup`;
+  the tiles' scrolls and `?focus=` in `home-shortcuts`.
 - [Avisos](./reminders.md): the active Vehicle's Reminders by status, the
   other Vehicles' line, the push card, a Reminder's detail with
   snooze and restore, «Completa tu historial» and «¿Cuándo fue…?»,
   hand-written Reminders created, completed and deleted. Flows:
-  `reminders`, `reminders-cleanup`.
+  `reminders`, `reminders-cleanup`, `reminder-detail` (read only).
 - [Agendar una Cita](./appointments.md): «Agendar Cita» from the [+], the
   Vehicle detail and a Reminder's «Agendar»; the Appointment in Avisos with
   «Hecho» and in the Vehicle detail with «Marcar hecho» and «Cancelar»

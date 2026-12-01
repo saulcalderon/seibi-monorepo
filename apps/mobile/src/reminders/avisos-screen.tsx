@@ -13,7 +13,7 @@ import { useProfile } from '@/data/profile/queries';
 import { taskMap, type MaintenanceTask } from '@/data/task/catalog';
 import { formatDistance, vehicleChoiceLabel, vehicleName } from '@/lib/format';
 import { knowledgeProfile, type KnowledgeLevel } from '@/lib/knowledge';
-import { GarageLook } from '@/shell/garage-look';
+import { GarageScope } from '@/ui/garage-scope';
 import { TabScroll } from '@/shell/tab-scroll';
 import { Button } from '@/ui/button';
 import { Card, IconTile, ListRow, RowDivider } from '@/ui/card';
@@ -41,9 +41,9 @@ import { ReminderRow } from './reminder-row';
  */
 export function AvisosScreen() {
   return (
-    <GarageLook>
+    <GarageScope>
       <Avisos />
-    </GarageLook>
+    </GarageScope>
   );
 }
 
