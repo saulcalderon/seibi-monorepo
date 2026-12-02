@@ -1,249 +1,210 @@
-# Migration plan: PWA → native app
+# Launch plan: redesign and new features in the native app
 
-> **Temporary.** This file plans the move from the PWA (`apps/app`) to the
-> native app (`apps/mobile`). Delete it in the PR that closes SEI-49.
-> What is already true lives in [`ARCHITECTURE.md`](../ARCHITECTURE.md);
-> design rules live in [`DESIGN.md`](./DESIGN.md); the reasons also go to
-> the Linear document «Historial de decisiones». Agreed on 2026-11-11.
+> **Temporary.** This file plans the launch of the native app
+> (`apps/mobile`) and the move off the PWA (`apps/app`). Delete it in the
+> PR that closes SEI-49. What is already true lives in
+> [`ARCHITECTURE.md`](../ARCHITECTURE.md); design rules live in
+> [`DESIGN.md`](./DESIGN.md); the reasons also go to the Linear document
+> «Historial de decisiones». Replanned on 2026-12-01 (SEI-85); the first
+> plan (port first, redesign later, launch by 2026-12-15) was agreed on
+> 2026-11-11.
 
 ## Goal
 
-Ship Seibi as a native iOS and Android app on the backend that exists
-today, then shut the PWA down.
+Launch Seibi on the App Store **by 2027-02-15 at the latest**, with the
+new identity and the launch features, then on Google Play, then shut the
+PWA down.
 
-**Port first, redesign later.** Everything ported does what the PWA does,
-with the PWA's look, and nothing new. The Paper redesign starts after the
-port.
+**Redesign and new features ship in the launch.** The port is done
+(milestone «2 · Migración»): every PWA screen has a native version. Those
+screens are the working base; each launch ticket rebuilds its screen with
+the «Seibi» design system and the features decided on 2026-12-01.
 
 Done when:
 
-1. The MVP, which is every PWA feature but «Planes» (2026-11-17), is live
-   on the App Store (by 2026-12-15 at the latest) and on Google Play.
+1. Every screen in the Paper designs (SEI-89) is built, proven and live on
+   the App Store (by 2027-02-15) and, after its closed test, on Google
+   Play.
 2. SEI-49 has shut down the PWA and removed Web Push.
 
 ## Decisions
 
 | Decision | Why |
 | --- | --- |
-| Port first, then redesign on the native app. The Paper redesign is paused until the port is done | Each screen gets built once, and the port has one simple contract |
-| The port changes no behaviour: same features, same look, nothing new | Every ticket and review checks against the PWA |
-| Scope is set per ticket: each lists what is in and out, and can be edited or cancelled before it starts | Granular control, without leaving scope to the agent that picks it up |
-| 3 shared tickets (A, B, C), then one ticket per section (S1–S13) | Sections run in parallel once the shared base exists |
+| The redesign and the new features ship in the launch, not after it. App Store by 2027-02-15; every screen designed and approved by 2026-12-19. The date moves before the scope does | The redesign changes every screen: launching the port and redesigning weeks later would build each screen twice and show early users two different apps (2026-12-01) |
+| New identity, «Seibi»: a car's service manual, set clean, clean JDM era. Midnight Purple for drawing only, IBM Plex Sans and Mono, 6 px corners, gray ground with white cards, system icons, colour only for the four statuses. Two signature motions: Plot (the blueprint draws itself) and Roll (the odometer rolls) | The PWA felt too gray; a manual with clear numbers keeps the professional feel. Red clashed with «Vencido»; purple competes with no status |
+| Source of truth for design: the «Seibi» design system in Claude Design (tokens, brand book, components, SEI-86) and the screens in Paper (SEI-89). `docs/DESIGN.md` describes the app as built and is rewritten by SEI-90 and SEI-92 | One place to design, one place that says what the code does |
+| Agents build from the Paper screen named in the ticket. Behaviour the design doesn't change (Mileage write rules, the maintenance engine, data layer) stays as ported | Reuse what is proven; only what the design changes is new |
+| Scope is set per ticket: each lists what is in and out (in Spanish, in Linear) and can be edited or cancelled before it starts | Granular control, without leaving scope to the agent that picks it up |
+| Sign-in: Apple and Google only. No email at launch. Test sign-in: email + password in the `development` and `preview` EAS builds only, never in `production` | Fewer screens and support; Apple and Google sign-in can't be automated, and a hidden production login breaks App Review guideline 2.3.1 |
+| Tabs: Inicio · Mi flota · Avisos · Asistente, plus the floating [+]. Perfil opens from the avatar on Inicio | Asistente joins Chat and Estimados; Perfil is visited rarely |
+| Car image at launch: a side-view blueprint of the exact model (profile, facing right) from OpenAI: `gpt-image-2.6-flare` makes the side view, `gpt-image-2.6-sunburst` turns it into line art, converted to SVG and cached per make + model + year; the app paints it. A drawing per body type (8 + generic) is the fallback. Proven on 5 cars first (SEI-87). The interactive render (camera, animation) stays the long-term goal, after launch | fal isn't available and Saúl has OpenAI credits; a line drawing fits the identity and costs less than a studio photo |
+| Seibi One ships in the launch (RevenueCat + Superwall). Free: 1 car, every safety feature unlimited, 15 Asistente questions a month. Seibi One: unlimited cars, unlimited Asistente, the history report PDF. $2.99 a month, $24.99 a year, a 7-day trial on the yearly plan only. The paywall shows only on the 2nd car, the question limit or «Generar reporte» | Charges the heaviest users without taking reminders from anyone |
+| Routines are dropped; «Uso estimado» (km per week, from the first run and readings) replaces them | Same purpose, one number instead of a weekly schedule |
 | Copy `apps/app/src/lib/` into `apps/mobile`; no shared data package. `packages/maintenance-engine` stays shared | The PWA is frozen and will be shut down; sharing would only couple the two |
-| Icons: `expo-symbols`, one `{ ios, android }` name map (Paradero's `icon.tsx`) | Native on both platforms and proven in a live app; 30 icons mapped once instead of twice |
-| Navigation: 4 `NativeTabs` plus a floating [+] (bottom right; glass on iOS, Material on Android) that opens the actions sheet | `NativeTabs` can't host a centre action; the floating button stays in thumb reach |
-| Estimados has its tab at launch (4 tabs + [+]), with S10. Intro (S2), Estimados (S10), the invoice photo (S12), Appointments (S13) and Chat (SEI-69) joined the launch on 2026-11-17; before, the app launched with 3 tabs and these came after | Saul wants the whole PWA at launch except «Planes», which the paywall replaces (2026-11-17). An empty «pronto» tab would still risk rejection under App Review guideline 2.1, so a tab ships only with its screen |
-| Test sign-in: email + password in the `development` and `preview` EAS builds only, never in `production` | Apple and Google sign-in can't be automated; a hidden production login breaks App Review guideline 2.3.1 |
-| Accessibility: Paradero's rules and check scripts, aiming at WCAG 2.2 AA. High-contrast palettes come after the redesign | Cheap from the first screen, expensive to retrofit; high contrast is a new feature |
-| Light palette: change only the text roles that fail AA (primary button on `radiantStrong`, since SEI-81 (PR #54) an `ink` button with a `bg` label, new `radiantText`, `okText`, `soonText`, `overdueText`, darker `subtle`); fills, dots and icons keep their colors. Values in `docs/DESIGN.md` → Accessibility | Keeps both "the PWA's look" and AA with the smallest visible change; the redesign starts from passing tokens |
-| Pace: at most 3 tickets in progress, and a new one starts only after one merges. Every PR merges into `main` without a human review, backend included, once CI is green and the proof is in; never a direct push. Saul is told after any merge that deploys migrations or Edge Functions, and approves destructive production changes (dropping a column, deleting data) first. The loop is in `AGENTS.md` → Ticket loop | Saul doesn't want to be the review bottleneck, for backend PRs either (2026-11-11, 2026-11-16); merging to `main` deploys to production, so production-affecting merges stay visible; three draft PRs sat for days with all 3 slots taken (2026-11-16) |
-| 3D is out of the port. SEI-48 removes the 3D step and keeps the `glb_path` column; whether 3D returns is a Backlog idea (SEI-11) | The frozen PWA still selects `glb_path` (`apps/app/src/lib/garage.ts`); 3D's future is undecided |
-| Launch: App Store by 2026-12-15 at the latest, with the full MVP. The date moves before the scope does | Ship the MVP whole, then the rest |
-| Styling: Unistyles 3. SEI-42 starts with a spike on SDK 58; on failure, fall back to plain `StyleSheet` + tokens | Same `StyleSheet.create` API plus themes and variants for the UI kit; neither reference app uses it |
-| Zod at three boundaries: Edge Function responses, NHTSA vPIC, forms. Table reads use the generated Supabase types | Validate only the data whose shape Seibi doesn't control |
-| Two app variants: Seibi Dev (`com.seibiapp.app.dev`) and Seibi (`com.seibiapp.app`). The `preview` EAS profile builds the production app | TestFlight and Play's closed test use the production app; one Apple app record fewer |
-| Verification: every PR is proven at its tier (`AGENTS.md` → Prove it works) with pstack's `verify` skill, locally before merge, on a simulator slimmed by simslim. A ticket runs only its own flow, on its main path, on iOS (Android only for platform-specific code); every flow on both platforms runs only when Saul asks for it (`verify.sh batch`). CI runs everything that needs no simulator; Maestro never runs in CI (SEI-52 canceled) | No human reviews PRs (2026-11-11), so proof from the running app is the merge gate; tiers keep small changes fast and full proof where a screen can show success over a wrong row (2026-11-16); Saul keeps simulator runs on his Mac (2026-11-16); a slim simulator passed every flow a stock one did, with 1.38 GB instead of 3.19 GB (2026-11-16); 59% of 161 simulator runs failed on 2026-11-17, mostly on traps in the flows themselves, and re-running other screens' flows and Android for every ticket cost 1½–3 h of simulator time per ticket against ~30–45 min for its own flow on iOS (2026-11-17, SEI-77) |
-| Expo SDK 58 | The latest SDK; Paradero ships on it |
-| The port follows the PWA as of `6e3b818` (2026-11-17) plus PR #54 (`aecb315`, the garage look carried through the in-app screens, Inicio's «Próximos» and the shortcuts into the Vehicle detail), which Saúl decided on 2026-11-30 to port before launch (SEI-80, SEI-81, SEI-82). Later PWA changes, look or behaviour, still aren't ported: compare against `git show 6e3b818:apps/app/src/…` and `git show aecb315 -- apps/app/src/…`, not the current `apps/app`. Account deletion keeps SEI-44's native alert, not the PWA's «ELIMINAR» typed confirmation | A moving reference would keep reopening merged screens before launch; the Paper redesign comes after it. An audit on 2026-11-30 found every PWA screen ported and #54 the only gap, and Saúl prefers launching with the look and shortcuts the live PWA has. SEI-44's alert is already proven (Saul, 2026-11-17) |
-| References: Paradero (`~/Desktop/Personal/paradero`, MIT) for the native UI layer, check scripts and release script; Zagged for auth, variants and OTA (patterns only, previous-employer code) | Two apps that shipped |
+| Icons: `expo-symbols`, one `{ ios, android }` name map (`src/ui/icon.tsx`). Drawn glyphs only where no system symbol exists (body types, parts) | Native on both platforms |
+| Accessibility: WCAG 2.2 AA in Light and Night; every text pair in the design system is checked. High contrast comes after launch (SEI-70) | Cheap from the first screen, expensive to retrofit |
+| Pace: at most 3 tickets in progress, and a new one starts only after one merges. Every PR merges into `main` without a human review once CI is green and the proof is in; never a direct push. Saúl is told after any merge that deploys migrations or Edge Functions, and approves destructive production changes first. The loop is in `AGENTS.md` → Ticket loop | Saúl doesn't want to be the review bottleneck (2026-11-11, 2026-11-16) |
+| New native modules (fonts in the binary, RevenueCat, Superwall, PDF) go in one binary, built before TestFlight | EAS Update can fix JavaScript but can't add native code |
+| Verification: every PR is proven at its tier (`AGENTS.md` → Prove it works) with the `verify` skill, locally before merge. A ticket runs only its own flow, on its main path, on iOS (Android only for platform-specific code); every flow on both platforms runs only when Saúl asks for it (`verify.sh batch`) | Proof from the running app is the merge gate; tiers keep small changes fast (2026-11-16, 2026-11-17) |
+| Stack: Expo SDK 58, Unistyles 3, Zod at the Edge Function, vPIC and form boundaries, two app variants (Seibi Dev `com.seibiapp.app.dev`, Seibi `com.seibiapp.app`; `preview` builds the production app) | Proven in milestones 1 and 2 |
+| References: Paradero (`~/Desktop/Personal/paradero`, MIT) for the native UI layer and check scripts; Zagged for auth, variants and OTA (patterns only) | Two apps that shipped |
 
 ## Scope
 
-Every feature the PWA has today, with its call. **Port** = same behaviour;
-**Simplify** = same purpose, simpler form; **Drop** = no ticket. Nothing is
-postponed since 2026-11-17: everything but «Planes» ships at launch.
+Every launch feature, by area. **New** = not in the app yet; **Redo** =
+the ported screen is rebuilt with the new design and changes; **Keep** =
+unchanged behaviour, new look only.
 
-| # | Area | Feature | Call | MVP | Ticket |
-| --- | --- | --- | --- | --- | --- |
-| 1 | First run | Splash: the logo animation that flies into Login | Simplify: native splash | yes | S1 |
-| 2 | First run | Login with Apple and Google, plus the rotating Vehicle carousel | Port sign-in; Simplify the carousel to one still image | yes | S1 |
-| 3 | First run | Intro: 3 slides playing inside a phone | Simplify: still slides | yes | S2 |
-| 4 | First run | Questions: name, knowledge level, country/city, how the Vehicle is used, last maintenance, push permission, optional first Vehicle | Port | yes | S3 |
-| 5 | Inicio | Garage: Vehicle carousel, Mileage, status, greeting | Port | yes | S4 |
-| 6 | Mi flota | Vehicle list and search by brand, model, year or plate | Port | yes | S5 |
-| 7 | Mi flota | Add or edit a Vehicle: NHTSA vPIC makes and models, engine, trim, paint, plate, km/mi | Port | yes | S5 |
-| 8 | Mi flota | Remove a Vehicle, with a window to restore it | Port | yes | S5 |
-| 9 | Vehicle | Service history, «Gastado este año», estimated usage, Mileage readings and corrections | Port | yes | S6 |
-| 10 | Vehicle | Maintenance plan with sources, or the «Recomendación general» label | Port | yes | S6 |
-| 11 | Vehicle | Weekly Routines | Port | yes | S6 |
-| 12 | Vehicle | Model render image, with the silhouette until it exists | Port | yes | S6 |
-| 13 | [+] | Record a Service: type, line items (part, brand, part number, cost), shop, date, Mileage, notes | Port | yes | S7 |
-| 14 | [+] | Invoice or receipt photo on a Service | Port, with the native camera and photo library | yes | S12 |
-| 15 | [+] | Update Mileage | Port | yes | S8 |
-| 16 | [+] | Schedule an Appointment (Cita) | Port | yes | S13 |
-| 17 | Avisos | Reminders by status (Por vencer / Al día / Pospuestos), detail with source, snooze | Port | yes | S9 |
-| 18 | Avisos | «Completa tu historial» | Port | yes | S9 |
-| 19 | Avisos | Hand-written Reminders: create, complete, delete | Port | yes | S9 |
-| 20 | Estimados | Estimate by city, dealer vs independent shop, what drives the price, sources, past queries | Port | yes | S10 |
-| 21 | Estimados | Chat with Seibi | Port (postponed until 2026-11-17) | yes | SEI-69 |
-| 22 | Perfil | Name, knowledge level, location, theme, notifications | Port | yes | S11 |
-| 23 | Perfil | «Planes» card («Seibi Común, todo incluido durante el lanzamiento») | Drop: the paywall replaces it | — | — |
-| 24 | Perfil | Contact email, privacy policy and terms, in the app | Port | yes | S11 |
-| 25 | Perfil | Delete account | Port (Apple requires it) | yes | S11 |
+| # | Area | Feature | Call | Ticket |
+| --- | --- | --- | --- | --- |
+| 1 | First run | Splash and Login: Apple and Google | Keep | SEI-94 |
+| 2 | First run | Intro: 3 animated slides with «Saltar» («Tu auto, en una ficha», «Sabes qué toca y cuándo», «Cuánto cuesta, antes de ir al taller») | Redo | SEI-94 |
+| 3 | First run | Build the car's record: name, goals, make/model/year (Plot), paint, km (optional), km per week («No sé»), last 6 months of maintenance, knowledge level, city, the record revealed, «Avísame a tiempo» and push permission. Car required; no nickname; tips only with a cited source | Redo | SEI-95 |
+| 4 | Inicio | Avatar and greeting, the car's name, the blueprint with numbered callouts, odometer with «Actualizar», «Cambiar auto» under the car panel (2+ cars), «Próximos» top 3 with a count capsule, «Último servicio» | Redo | SEI-96 |
+| 5 | Inicio | Savings: «Ahorraste $X este año» against dealership Estimates, with «Invertido en tu {car}: $Y»; never negative | New | SEI-97 |
+| 6 | Mi flota | Rows with the painted blueprint thumbnail, name, year, plate, odometer, worst status; active car first; search with 5+ cars; «Agregar auto» in the header [+] and the empty state | Redo | SEI-98 |
+| 7 | Vehicle | Car panel; Historial (default, with savings) · Plan (intervals and sources) · Ficha (data, «Uso estimado», readings and corrections, «Retirar auto») | Redo | SEI-98 |
+| 8 | Vehicle | Weekly Routines | Drop: «Uso estimado» replaces them | — |
+| 9 | Avisos | All cars by urgency, chips with 2+ cars; «Posponer» 1 week / 1 month / 500 km with «Pospuestos» and «Lo has pospuesto N veces»; «Tu ficha está al N %»; hand-written Reminders with «Repetir cada año» and «Personal»; a push opens its Reminder | Redo | SEI-99 |
+| 10 | Avisos | Appointments: «Agendar» from a Reminder → a notification the day before → «¿Ya fuiste?» → a prefilled Service | Redo | SEI-101 |
+| 11 | [+] | Menu for the active car: Registrar servicio, Actualizar kilometraje, Agendar cita, Nuevo aviso; under «General», Agregar auto | Redo | SEI-100 |
+| 12 | [+] | Record a Service: quick form plus «Más detalles» (shop, notes, invoice photo) | Redo | SEI-100 |
+| 13 | [+] | Update Mileage: the number only | Redo | SEI-100 |
+| 14 | Asistente | «Pregúntale a Seibi»: one assistant (Chat + Estimados) answering with Estimate cards, ranges and where to look, no store names; 15 questions a month free | Redo | SEI-102 |
+| 15 | Perfil | From the avatar: Tú, Notificaciones (lead 300 / 500 / 1,000 km or 1 week; Appointments the day before), Apariencia, Ayuda, Legal, Cuenta (Seibi One, sign out, delete account) | Redo | SEI-103 |
+| 16 | Seibi One | Subscription and paywall | New | SEI-104 |
+| 17 | Seibi One | The car's history report as a PDF | New | SEI-105 |
+| 18 | Backend | The model's blueprint from OpenAI in `vehicle-render` | New | SEI-91 |
 
-Web-only pieces get replaced inside existing tickets: OAuth redirect →
-native sign-in (SEI-44); Web Push → Expo Push (SEI-47); the service
-worker's update prompt → EAS Update (SEI-41); Safari standalone fixes →
-not needed; Paraglide → i18next (SEI-43); the 3D viewer → removed (SEI-48).
+After launch (SEI-107): fuel, family sharing, CSV export, English,
+widgets, reading the dashboard from a photo, naming stores, the
+interactive 3D car.
 
 ## Tickets
 
-Each ticket's Linear description repeats its "in" and "out" in Spanish
-and links back here. Agents build from the PWA screen named in the
-ticket and keep its behaviour.
+Each ticket's Linear description holds its "in", "out", dependencies and
+proof tier in Spanish. Milestone 1 is done but for SEI-79; milestone 2
+(the port, SEI-53 to SEI-69 and SEI-80 to SEI-84) is done.
 
-### 1 · Base nativa
+### 3 · Diseño del lanzamiento (by 2026-12-19)
 
-| Id | Title | In | Out | Depends on | MVP | Linear |
-| --- | --- | --- | --- | --- | --- | --- |
-| SEI-40 | Turborepo | `turbo.json`, root scripts and CI through `turbo` | Remote cache | — | yes | SEI-40 |
-| SEI-41 | `apps/mobile` with Expo SDK 58, Expo Router, EAS | `app.config.ts` with `EXPO_PUBLIC_APP_VARIANT` (2 variants), one slug, `eas.json` with `development` / `preview` / `production`, Metro + pnpm config, `expo-updates` with `fingerprint` and the OTA hook, splash + font gate, `ITSAppUsesNonExemptEncryption`, `react-native-svg`, the native modules after-launch tickets need (`expo-image-picker`); the `verify` skill in `apps/mobile/.agents/skills/verify/` generated with `create-verification-skill` (Maestro on the iOS Simulator and Android emulator, test sign-in, video evidence), proven on one feature | Screens | SEI-40 | yes | SEI-41 |
-| SEI-42 | Unistyles 3 theme | Spike on SDK 58 first; `light` / `night` themes from `docs/DESIGN.md`; fonts | High contrast | SEI-41 | yes | SEI-42 |
-| SEI-43 | i18n | i18next + expo-localization, typed keys, `es.json` | `en.json` | SEI-41 | yes | SEI-43 |
-| SEI-44 | Native auth | Apple + Google via `signInWithIdToken`; encrypted session store; `startAutoRefresh` / `stopAutoRefresh` on app state; full name on first Apple sign-in; `Stack.Protected`; email + password test sign-in in `development` / `preview` only; account-deleted screen | — | SEI-41 | yes | SEI-44 |
-| SEI-45 | Sentry | `@sentry/react-native`, source maps from EAS builds | — | SEI-41 | yes | SEI-45 |
-| SEI-46 | CI for the native app | Typecheck, lint, Paradero's 3 check scripts (tokens, contrast, strings) on every PR | Maestro (runs locally only) | SEI-41, SEI-42 | yes | SEI-46 |
-| SEI-47 | Native push | `push_tokens` table + RLS; register the token after sign-in, delete it on sign-out; `reminders-daily` also sends through Expo and deletes dead tokens (tickets and receipts); a tap opens the notification's Vehicle | Web Push removal (SEI-49) | SEI-44 | yes | SEI-47 |
-| SEI-52 | Maestro in CI: canceled 2026-11-16 | — | Simulator proof stays local (`AGENTS.md` → Prove it works) | — | — | SEI-52 |
+| Id | Title | Depends on |
+| --- | --- | --- |
+| SEI-86 | Components in the «Seibi» design system (Claude Design) | — |
+| SEI-87 | Spike: the blueprint with GPT Image 2.6 on 5 cars | — |
+| SEI-88 | Blueprint drawings per body type | SEI-86 |
+| SEI-89 | Every launch screen in Paper, approved by Saúl | SEI-86 |
 
-### 2 · Migración
+### 4 · Rediseño y funciones (by 2027-01-31)
 
-| Id | Title | In | Out | Depends on | MVP | Linear |
-| --- | --- | --- | --- | --- | --- | --- |
-| A | Data layer | Copy queries, mutations and types from `apps/app/src/lib/`; one folder per domain; query key factories; error code → i18n message map (no router import); Zod at the Edge Function and vPIC boundaries; generated Supabase types; kv-store for theme, active Vehicle and intro-done | Screens | SEI-43, SEI-44 | yes | SEI-53 |
-| B | UI kit | The components in `docs/DESIGN.md` on Unistyles variants; `Icon` with the `expo-symbols` map; `sonner-native` toasts; `@expo/ui` pickers, toggles, menus and date picker, each tested on both platforms | Screens | SEI-42 | yes | SEI-54 |
-| C | App shell | `NativeTabs` Inicio · Mi flota · Avisos (Estimados is added by S10), a stack per tab; floating [+] opening the actions `formSheet`; header avatar → Perfil | Screen contents; the Appointment action until S13 | SEI-41, B | yes | SEI-55 |
-| S1 | Splash and Login | Native splash; Apple and Google buttons; one still Vehicle image; legal line | Lockup fly animation; Vehicle carousel | SEI-44, B | yes | SEI-56 |
-| S2 | Intro | Still slides | The phone animation | B, C | yes | SEI-57 |
-| S3 | First-run questions | Every question, the push permission ask, the optional first Vehicle (S5's form) | — | A, B, S5 | yes | SEI-58 |
-| S4 | Inicio | Garage: Vehicle carousel, Mileage, status, greeting, paint accent | Changes to car art or paint presets; «Deshacer» | A, B, C | yes | SEI-59 |
-| S5 | Mi flota and the Vehicle form | List, search, add and edit with vPIC, paint presets, km/mi, withdraw and restore | — | A, B, C | yes | SEI-60 |
-| S6 | Vehicle detail | Service history, «Gastado este año», usage, readings and corrections, plan sources or the general label, Routines, render image with silhouette | 3D | A, B, C | yes | SEI-61 |
-| S7 | Record a Service | Form with line items, shop, date, Mileage, notes; the Mileage write rules | Invoice photo (S12) | A, B, C | yes | SEI-62 |
-| S8 | Update Mileage | A standalone reading dated today, strictly above the current odometer | — | A, B, C | yes | SEI-63 |
-| S9 | Avisos | Statuses, detail with source, snooze, «Completa tu historial», hand-written Reminders, push opt-in | — | A, B, C, SEI-47 | yes | SEI-64 |
-| S10 | Estimados | The Estimados tab, estimate form, results, what drives the price, sources, past queries | Chat (SEI-69) | A, B, C | yes | SEI-65 |
-| S11 | Perfil | Name, knowledge level, location, theme, notifications, contact email, privacy policy and terms, delete account | «Planes» card | A, B, C | yes | SEI-66 |
-| S12 | Invoice photo | `expo-image-picker` camera + library → Supabase Storage, on the Service form | — | S7 | yes | SEI-67 |
-| S13 | Schedule an Appointment | The form, the [+] action, Appointments in Avisos and Vehicle detail | — | A, B, C | yes | SEI-68 |
-| SEI-48 | Remove the 3D step from `vehicle-render` | Remove the image-to-3D step and its code | Dropping the `glb_path` column | — | no | SEI-48 |
+| Id | Title | Depends on |
+| --- | --- | --- |
+| SEI-90 | New theme: «Seibi» colours and IBM Plex | SEI-86 |
+| SEI-91 | Backend: the model's blueprint with OpenAI in `vehicle-render` | SEI-87, SEI-88 |
+| SEI-92 | New UI kit | SEI-90, SEI-89 |
+| SEI-93 | Blueprint component: drawing, numbered callouts, Plot | SEI-90, SEI-88 |
+| SEI-94 | Login and the animated Intro | SEI-92 |
+| SEI-95 | First run: build the car's record (migration) | SEI-92, SEI-93 |
+| SEI-96 | Inicio | SEI-92, SEI-93 |
+| SEI-97 | Savings against the dealership | SEI-96 |
+| SEI-98 | Mi flota and the Vehicle detail | SEI-92, SEI-93 |
+| SEI-99 | Avisos: snooze, record %, yearly repeat (migration) | SEI-92 |
+| SEI-100 | Record a Service, Update Mileage, the [+] menu | SEI-92 |
+| SEI-101 | Appointments loop | SEI-99 |
+| SEI-102 | Asistente | SEI-92 |
+| SEI-103 | Perfil from the avatar | SEI-92 |
+| SEI-104 | Seibi One: RevenueCat and Superwall | SEI-92 |
+| SEI-105 | History report PDF | SEI-98, SEI-104 |
 
-### Outside the port
+### 5 · Prueba y lanzamiento (by 2027-02-15)
 
-| Id | Title | Milestone | Linear |
-| --- | --- | --- | --- |
-| SEI-71 | Recruit 12 testers for Play's closed test | 3 · Prueba en dispositivos (no blockers) | SEI-71 |
-| SEI-69 | Chat with Seibi, inside Estimados (in the launch since 2026-11-17) | 2 · Migración | SEI-69 |
-| SEI-70 | High-contrast palettes | 4 · Después | SEI-70 |
-| SEI-11 | Bring 3D back? (idea) | Backlog | SEI-11 |
-| SEI-49 | Shut down the PWA and remove Web Push | 4 · Después, after both stores | SEI-49 |
+| Id | Title |
+| --- | --- |
+| SEI-71 | Recruit 12 testers for Play's closed test |
+| SEI-106 | App Store launch: full run, edge-case pass, TestFlight, listing, App Review |
+| SEI-79 | Set up «Continuar con Google» (client ids, Supabase provider) |
+
+### 6 · Después del lanzamiento
+
+SEI-107 (ideas), SEI-70 (high contrast), SEI-75 (own make and model
+catalogue), SEI-49 (shut down the PWA), SEI-11 (3D, idea).
 
 ## Order and pace
 
-1. Merge PR #31 and #32.
-2. SEI-40, then SEI-41. Strictly one after the other.
-3. SEI-42 to SEI-46 in parallel.
-4. A, B and C.
-5. The MVP sections and SEI-47.
-6. Milestone 3: devices, TestFlight, Play's closed test.
+1. Design: SEI-86 and SEI-87 now; SEI-88 and SEI-89 once the components
+   exist. Saúl approves every screen by 2026-12-19.
+2. SEI-90 can start once the components are approved; SEI-91 once the
+   spike has a verdict.
+3. SEI-92 and SEI-93, then the screens in parallel (at most 3 at a time),
+   foundations of data first: SEI-95, SEI-96, SEI-98, SEI-99, SEI-100,
+   SEI-102, SEI-104, then SEI-94, SEI-97, SEI-101, SEI-103, SEI-105.
+4. One `preview` build with every native module as soon as SEI-90 and
+   SEI-104 are in, to start Play's closed test.
+5. Milestone 5: the full run, edge cases, TestFlight, App Review.
 
 Rules:
 
 - **At most 3 tickets in progress**, and a new one starts only after one
   merges.
-- **Every ticket follows the Ticket loop** (`AGENTS.md`): one PR from its
-  own branch, merged without a human review once its gates pass.
-- A ticket that changes what is true updates `ARCHITECTURE.md` in the same
-  PR.
-- **Every PR carries proof at its tier** (`AGENTS.md` → Prove it works).
-  No proof, no merge.
-- Work nobody has tried in Seibi or the reference apps starts with a short
-  spike before anything is built on it (see Gotchas).
+- **Every ticket follows the Ticket loop** (`AGENTS.md`).
+- A ticket that changes what is true updates `ARCHITECTURE.md` (and, from
+  SEI-90 on, `docs/DESIGN.md`) in the same PR.
+- **Every PR carries proof at its tier.** No proof, no merge.
+- Work nobody has tried in Seibi starts with a short spike (see Gotchas).
 
 ## Launch
 
-The MVP ships whole. If it isn't ready, the date moves; the scope doesn't.
-
 | By | What |
 | --- | --- |
-| Nov 12–30 | Base nativa and the MVP tickets |
-| Dec 1–7 | Device testing (simulators, physical phones, TestFlight) |
-| ~Dec 8 | Submitted to App Review, with a week of slack for a rejection |
-| **Dec 15** | **Live on the App Store, at the latest** |
+| Dec 19 | Every screen designed and approved; the blueprint spike decided |
+| Dec 20 – Jan 31 | Milestone 4: theme, kit, every screen, Seibi One |
+| Early Feb | Full run on iOS and Android, edge-case pass, TestFlight |
+| Feb 5 | Submitted to App Review, with ten days of slack for a rejection |
+| **Feb 15** | **Live on the App Store, at the latest** |
 
 - **Android:** Play's closed test needs 12 testers enrolled for 14
-  consecutive days, then a production-access review of about 7 days
-  (checked in Play Console help, 2026-11-11). It starts with the first
-  store build, not with the finished MVP, so Android can launch close to
-  iOS. Recruiting the testers is SEI-71.
-- **After launch:** no port ticket is left for after launch since
-  2026-11-17 (Intro, Estimados, the invoice photo, Appointments and Chat
-  joined the MVP); «4 · Después» keeps SEI-70 and SEI-49. EAS Update can still fix JavaScript screens without a
-  new review, but not add native modules: anything native ships in the
-  first binary (`expo-image-picker` is already in it for S12).
+  consecutive days, then a production-access review of about 7 days. It
+  starts with the first `preview` build, not with the finished app.
+  Recruiting the testers is SEI-71.
+- **Native code** (fonts, RevenueCat, Superwall, PDF) must be in the
+  binary sent to review; EAS Update fixes JavaScript after launch.
 
 ## Gotchas
 
-From the Paradero and Zagged reviews and the planning session:
-
+- **Store products before code.** RevenueCat and Superwall need the
+  subscriptions created in App Store Connect and Play Console, and the
+  paid-apps agreements signed. Saúl does that (a `wizard`) before SEI-104
+  can be proven in sandbox.
+- **Subscriptions in review.** App Review checks the paywall's price,
+  trial and terms text, and a working «Restaurar compras».
+- **Image generation is new.** GPT Image to SVG is untried; SEI-87 decides
+  whether the per-model blueprint ships or the body-type drawings carry
+  the launch.
+- **Migrations go to seibi-dev first** (SEI-95, SEI-99, maybe SEI-97,
+  SEI-104's webhook); merging to `main` deploys to production.
 - **Session size.** A Supabase session can exceed `expo-secure-store`'s
-  ~2 KB value limit (Zagged moved its session out of SecureStore). SEI-44
-  uses an encrypted store: a key in SecureStore, the data elsewhere.
-- **Session expiry on device.** Zagged found expired-token bugs late, on
-  real phones. Test background → foreground after the access token
-  expires.
-- **Metro + pnpm.** Zagged's SDK upgrade pain was Metro config in a
-  monorepo. Settle `metro.config.js` and the pnpm workspace in SEI-41.
-- **Currency on Hermes.** Hermes ignores some `Intl.NumberFormat` options
-  (Paradero: `currencyDisplay: 'narrowSymbol'`). Checked in SEI-53: the
-  native `formatUsd` (`style: 'currency'`, no `currencyDisplay`) prints the
-  same as the PWA in a browser on the iOS simulator and the Android
-  emulator. Keep `currencyDisplay` out of the formatters.
-- **Android icons.** Material Symbols has no filled variants; filled
-  icons on Android are SVG.
-- **App Store.** Set `ITSAppUsesNonExemptEncryption` in `app.config.ts`
-  from day one.
-- **One EAS slug.** Per-variant slugs broke EAS for Zagged: one slug, one
-  project id.
-- **Runtime version.** Use the `fingerprint` policy. Zagged's `appVersion`
-  policy stranded OTA updates after a version bump.
-- **OTA before the first release.** Zagged added EAS Update late and
-  couldn't update its early builds.
-- **Detail screens inside each tab.** In Paradero the tab bar vanished on
-  detail screens that were top-level routes. SEI-55 puts them in each
-  tab's own stack (`ARCHITECTURE.md` → Navigation); keep new detail
-  screens there.
-- **SEI-48 keeps `glb_path`.** The frozen PWA selects it; dropping it
-  breaks production on the next merge.
-- **Untried anywhere:** native Google sign-in with Supabase (Zagged used
-  browser OAuth), `expo-notifications`, Sentry, Expo in a pnpm monorepo.
-  Each starts with a spike. (Unistyles 3 passed its spike in SEI-42.)
+  ~2 KB limit; SEI-44's encrypted store handles it.
+- **Session expiry on device.** Test background → foreground after the
+  access token expires.
+- **Currency on Hermes.** Keep `currencyDisplay` out of the formatters
+  (SEI-53).
+- **Android text.** RN 0.88 draws text about 1 px narrower than measured
+  and flattens views; the kit's hanging thin space and the sample screen's
+  `fit: ok` check exist for this (SEI-54). Look at Android screenshots by
+  eye.
+- **Detail screens inside each tab,** in the tab's own stack, or the tab
+  bar vanishes (`ARCHITECTURE.md` → Navigation).
+- **Keep `glb_path`** until the PWA is shut down (SEI-49); the frozen PWA
+  selects it.
+- **Runtime version:** the `fingerprint` policy; one EAS slug;
+  `ITSAppUsesNonExemptEncryption` stays set.
 
 ## Open questions
 
-- **Clash Display: how to ship it.** Read in SEI-42 (ITF Free Font
-  License 2.0, 17 Aug 2026, the `License/FFL.txt` in Fontshare's zip):
-  §01 allows embedding the font in mobile apps, commercial use included,
-  with no credit required. §02 forbids modifying the files (no subsetting
-  or format conversion) and making them available to anyone else,
-  "through another … repository … publicly accessible servers". This repo
-  is public, so committing the font file would break §02. Options:
-  make the repo private, or download the official file from Fontshare
-  during the EAS build (and for local builds) so it never sits in git.
-  Until one is chosen, headings use Archivo 600, the PWA's own fallback.
-  Archivo and Geist Mono are under the SIL Open Font License.
-- **Google sign-in setup.** Confirmed in SEI-44: one web client (the ID
-  token's audience on Android), one iOS client per bundle id, one Android
-  client per package and signing key's SHA-1; Supabase's Google provider
-  lists the web and iOS client ids (and the Android ones), with «Skip nonce
-  check» on for iOS. Saul creates them; the app reads them from
-  `EXPO_PUBLIC_GOOGLE_*` (`ARCHITECTURE.md` → Auth). Proven end to end once
-  they exist, on a physical phone.
+- **Blueprint quality.** Does the per-model drawing look like the real
+  car at Inicio's size? SEI-87 answers it.
+- **Dealership prices for savings.** Whether the dealership Estimate is
+  stored per Service or computed when shown; SEI-97 decides.
 - **Play's "App access" credentials.** A dedicated test Google account
-  for reviewers. Confirm the current form in the store ticket.
-- **Night for Garage.** The PWA's v3 Garage is art-directed for day only;
-  night uses the base night palette. The port keeps that.
-- **[+] position.** Bottom right by default; centred, as in the PWA, if
-  Saul prefers.
-- Whether 3D comes back (SEI-11) and the freemium model (SEI-13): after
-  launch.
+  for reviewers; confirm the form in SEI-106.

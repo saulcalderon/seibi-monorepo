@@ -640,9 +640,9 @@ The migration's order, scope and tickets are in
   `reading_required`. Closing with a number typed asks «¿Descartar los
   cambios?» (`usePreventRemove` + `repeat()`, the `FormLayout` rule).
 - **Perfil** (S11, SEI-66): the PWA's Perfil (as of `6e3b818`, the
-  port's reference; `docs/PLAN.md` → Decisions, with PR #54's garage
+  port's reference; Historial de decisiones in Linear, with PR #54's garage
   palette since SEI-81: `garage` in light, night in night, as Inicio)
-  without its «Planes» card (the paywall replaces it after launch), in `src/profile/`
+  without its «Planes» card (Seibi One replaces it in the launch redesign, SEI-104), in `src/profile/`
   (`profile-screen.tsx`, `profile-sheets.tsx`; the decisions as plain
   functions in `profile-logic.ts`, with unit tests). The route
   (`(home,fleet,reminders,estimates)/profile.tsx`) renders `ProfileScreen`.
@@ -684,7 +684,7 @@ The migration's order, scope and tickets are in
   - **Account.** «Cerrar sesión» and «Eliminar mi cuenta» are SEI-44's
     `signOut()` and `deleteAccount()` (Auth below), the deletion behind
     the native alert, where the PWA asked to type «ELIMINAR» (decided
-    2026-11-17, `docs/PLAN.md` → Decisions). «Eliminar mi cuenta» is the
+    2026-11-17, Historial de decisiones in Linear). «Eliminar mi cuenta» is the
     kit's `ghostDanger` button, the PWA's ghost button with red text. Under them,
     «Seibi · <version>» (`expoConfig.version`), and in Seibi Dev the
     «Desarrollo» links to the data check and the UI kit.
@@ -1354,7 +1354,8 @@ The migration's order, scope and tickets are in
   skill's Slim simulator section). Flows that need a session sign in with the
   seibi-dev test account through the test sign-in (`flows/sign-in.yaml`);
   its password lives outside git (the skill's Sign-in section).
-- **Paid features** (RevenueCat, Superwall) start after the launch.
+- **Paid features** (Seibi One, on RevenueCat and Superwall) ship with the
+  launch (SEI-104); none are built yet (`docs/PLAN.md`).
 
 ### Libraries
 

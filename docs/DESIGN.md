@@ -5,10 +5,14 @@ font comes from the theme in `apps/mobile` (built in SEI-42), and the check
 scripts (see Checks) fail a PR that writes a raw number, color or string in
 a screen or component. Read this before any UI work.
 
-**The port keeps the PWA's look.** Values below are taken from
-`apps/app/src/index.css` and the PWA's components. The Paper redesign comes
-after the port (see [`PLAN.md`](./PLAN.md)); until then, change a value here
-only to fix a bug or an accessibility failure.
+**This file describes the app as built today: the PWA's look.** Values
+below are taken from `apps/app/src/index.css` and the PWA's components.
+The launch redesign replaces them before the App Store launch (see
+[`PLAN.md`](./PLAN.md)): the «Seibi» design system in Claude Design
+(Midnight Purple, IBM Plex, the blueprint) and the screens in Paper are its
+source until SEI-90 and SEI-92 bring the new theme and components into the
+app and rewrite this file. Until then, change a value here only to fix a
+bug or an accessibility failure, and add nothing new to the garage look.
 
 ## Tokens
 
@@ -128,7 +132,8 @@ Put a shadow on the rounded surface itself, not on a square container
 Fonts ship in the binary through `expo-font`. Archivo and Geist Mono come
 from `@expo-google-fonts`. Clash Display is not bundled yet: its licence
 allows embedding it in an app but not sharing the file through a public
-repository (see `PLAN.md` → Open questions), so headings use Archivo 600,
+repository, so headings use Archivo 600 (the launch redesign replaces
+both with IBM Plex, which is open source: SEI-90),
 the PWA's own fallback (`--font-display: 'Clash Display', 'Archivo'`). The
 theme's `fonts.display` names the heading font, so switching is one line.
 
