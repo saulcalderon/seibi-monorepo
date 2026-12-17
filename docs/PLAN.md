@@ -38,7 +38,7 @@ Done when:
 | Scope is set per ticket: each lists what is in and out (in Spanish, in Linear) and can be edited or cancelled before it starts | Granular control, without leaving scope to the agent that picks it up |
 | Sign-in: Apple and Google only. No email at launch. Test sign-in: email + password in the `development` and `preview` EAS builds only, never in `production` | Fewer screens and support; Apple and Google sign-in can't be automated, and a hidden production login breaks App Review guideline 2.3.1 |
 | Tabs: Inicio · Mi flota · Avisos · Asistente, plus the floating [+]. Perfil opens from the avatar on Inicio | Asistente joins Chat and Estimados; Perfil is visited rarely |
-| Car image at launch: a side-view blueprint of the exact model (profile, facing right) from OpenAI: `gpt-image-2.6-flare` makes the side view, `gpt-image-2.6-sunburst` turns it into line art, converted to SVG and cached per make + model + year; the app paints it. A drawing per body type (8 + generic) is the fallback. Proven on 5 cars first (SEI-87). The interactive render (camera, animation) stays the long-term goal, after launch | fal isn't available and Saúl has OpenAI credits; a line drawing fits the identity and costs less than a studio photo |
+| Car image at launch: a realistic image of the exact model in a fixed three-quarter view, front to the right, on a transparent background. `gpt-image-2.6-sunburst` makes it from a reference car that sets the angle and light; `gpt-image-2.6-flare` repaints it in the other colours. Cached per make + model + year + paint; the app draws the platform and the shadow. An image per body type (8 + generic) in the same look is the fallback. In the UI it is «imagen», never «foto». The interactive render (camera, animation) stays the long-term goal, after launch | Saúl chose the realistic car as the base of the app; it replaces the side-view blueprint of 2026-12-01 (2026-12-16). On 5 cars Sunburst got 5 right on the first try and Flare 4, at about $0.03 an image. fal isn't available and Saúl has OpenAI credits |
 | Seibi One ships in the launch (RevenueCat + Superwall). Free: 1 car, every safety feature unlimited, 15 Asistente questions a month. Seibi One: unlimited cars, unlimited Asistente, the history report PDF. $2.99 a month, $24.99 a year, a 7-day trial on the yearly plan only. The paywall shows only on the 2nd car, the question limit or «Generar reporte» | Charges the heaviest users without taking reminders from anyone |
 | Routines are dropped; «Uso estimado» (km per week, from the first run and readings) replaces them | Same purpose, one number instead of a weekly schedule |
 | Copy `apps/app/src/lib/` into `apps/mobile`; no shared data package. `packages/maintenance-engine` stays shared | The PWA is frozen and will be shut down; sharing would only couple the two |
@@ -61,9 +61,9 @@ unchanged behaviour, new look only.
 | 1 | First run | Splash and Login: Apple and Google | Keep | SEI-94 |
 | 2 | First run | Intro: 3 animated slides with «Saltar» («Tu auto, en una ficha», «Sabes qué toca y cuándo», «Cuánto cuesta, antes de ir al taller») | Redo | SEI-94 |
 | 3 | First run | Build the car's record: name, goals, make/model/year (Plot), paint, km (optional), km per week («No sé»), last 6 months of maintenance, knowledge level, city, the record revealed, «Avísame a tiempo» and push permission. Car required; no nickname; tips only with a cited source | Redo | SEI-95 |
-| 4 | Inicio | Avatar and greeting, the car's name, the blueprint with numbered callouts, odometer with «Actualizar», «Cambiar auto» under the car panel (2+ cars), «Próximos» top 3 with a count capsule, «Último servicio» | Redo | SEI-96 |
+| 4 | Inicio | Avatar and greeting, the car's name, the car's image on its platform with the status ring, odometer with «Actualizar», «Cambiar auto» under the car panel (2+ cars), «Próximos» top 3 with a count capsule, «Último servicio» | Redo | SEI-96 |
 | 5 | Inicio | Savings: «Ahorraste $X este año» against dealership Estimates, with «Invertido en tu {car}: $Y»; never negative | New | SEI-97 |
-| 6 | Mi flota | Rows with the painted blueprint thumbnail, name, year, plate, odometer, worst status; active car first; search with 5+ cars; «Agregar auto» in the header [+] and the empty state | Redo | SEI-98 |
+| 6 | Mi flota | Rows with the car's image, name, year, plate, odometer, worst status; active car first; search with 5+ cars; «Agregar auto» in the header [+] and the empty state | Redo | SEI-98 |
 | 7 | Vehicle | Car panel; Historial (default, with savings) · Plan (intervals and sources) · Ficha (data, «Uso estimado», readings and corrections, «Retirar auto») | Redo | SEI-98 |
 | 8 | Vehicle | Weekly Routines | Drop: «Uso estimado» replaces them | — |
 | 9 | Avisos | All cars by urgency, chips with 2+ cars; «Posponer» 1 week / 1 month / 500 km with «Pospuestos» and «Lo has pospuesto N veces»; «Tu ficha está al N %»; hand-written Reminders with «Repetir cada año» and «Personal»; a push opens its Reminder | Redo | SEI-99 |
@@ -75,7 +75,7 @@ unchanged behaviour, new look only.
 | 15 | Perfil | From the avatar: Tú, Notificaciones (lead 300 / 500 / 1,000 km or 1 week; Appointments the day before), Apariencia, Ayuda, Legal, Cuenta (Seibi One, sign out, delete account) | Redo | SEI-103 |
 | 16 | Seibi One | Subscription and paywall | New | SEI-104 |
 | 17 | Seibi One | The car's history report as a PDF | New | SEI-105 |
-| 18 | Backend | The model's blueprint from OpenAI in `vehicle-render` | New | SEI-91 |
+| 18 | Backend | The car's image from OpenAI in `vehicle-render` | New | SEI-91 |
 
 After launch (SEI-107): fuel, family sharing, CSV export, English,
 widgets, reading the dashboard from a photo, naming stores, the
@@ -92,8 +92,8 @@ proof tier in Spanish. Milestone 1 is done but for SEI-79; milestone 2
 | Id | Title | Depends on |
 | --- | --- | --- |
 | SEI-86 | Components in the «Seibi» design system (Claude Design) | — |
-| SEI-87 | Spike: the blueprint with GPT Image 2.6 on 5 cars | — |
-| SEI-88 | Blueprint drawings per body type | SEI-86 |
+| SEI-87 | Spike: the car's image with GPT Image 2.6 on 5 cars (done) | — |
+| SEI-88 | Fallback images per body type | SEI-86 |
 | SEI-89 | Every launch screen in Paper, approved by Saúl | SEI-86 |
 
 ### 4 · Rediseño y funciones (by 2027-01-31)
@@ -101,9 +101,9 @@ proof tier in Spanish. Milestone 1 is done but for SEI-79; milestone 2
 | Id | Title | Depends on |
 | --- | --- | --- |
 | SEI-90 | New theme: «Seibi» colours and IBM Plex | SEI-86 |
-| SEI-91 | Backend: the model's blueprint with OpenAI in `vehicle-render` | SEI-87, SEI-88 |
+| SEI-91 | Backend: the car's image with OpenAI in `vehicle-render` | SEI-87, SEI-88 |
 | SEI-92 | New UI kit | SEI-90, SEI-89 |
-| SEI-93 | Blueprint component: drawing, numbered callouts, Plot | SEI-90, SEI-88 |
+| SEI-93 | Car component: image, platform, status ring | SEI-90, SEI-88 |
 | SEI-94 | Login and the animated Intro | SEI-92 |
 | SEI-95 | First run: build the car's record (migration) | SEI-92, SEI-93 |
 | SEI-96 | Inicio | SEI-92, SEI-93 |
@@ -134,8 +134,8 @@ catalogue), SEI-49 (shut down the PWA), SEI-11 (3D, idea).
 
 1. Design: SEI-86 and SEI-87 now; SEI-88 and SEI-89 once the components
    exist. Saúl approves every screen by 2026-12-19.
-2. SEI-90 can start once the components are approved; SEI-91 once the
-   spike has a verdict.
+2. SEI-90 can start once the components are approved; SEI-91 once
+   SEI-88 has the fallback images.
 3. SEI-92 and SEI-93, then the screens in parallel (at most 3 at a time),
    foundations of data first: SEI-95, SEI-96, SEI-98, SEI-99, SEI-100,
    SEI-102, SEI-104, then SEI-94, SEI-97, SEI-101, SEI-103, SEI-105.
@@ -157,7 +157,7 @@ Rules:
 
 | By | What |
 | --- | --- |
-| Dec 19 | Every screen designed and approved; the blueprint spike decided |
+| Dec 19 | Every screen designed and approved |
 | Dec 20 – Jan 31 | Milestone 4: theme, kit, every screen, Seibi One |
 | Early Feb | Full run on iOS and Android, edge-case pass, TestFlight |
 | Feb 5 | Submitted to App Review, with ten days of slack for a rejection |
@@ -178,9 +178,15 @@ Rules:
   can be proven in sandbox.
 - **Subscriptions in review.** App Review checks the paywall's price,
   trial and terms text, and a working «Restaurar compras».
-- **Image generation is new.** GPT Image to SVG is untried; SEI-87 decides
-  whether the per-model blueprint ships or the body-type drawings carry
-  the launch.
+- **The car's image can show the wrong version.** Flare gave a 2019 Yaris
+  hatchback another version's front and a sedan's tail. SEI-91 needs a
+  check of body type and front with a retry, then the body-type fallback.
+  One model year can also have two bodies by market: the prompt names the
+  market.
+- **Clean the image before saving it.** Transparent images come with faint
+  stray pixels around the car, and the car's size in the frame varies:
+  SEI-91 clears the pixels, trims, and places every car at the same scale
+  and ground line.
 - **Migrations go to seibi-dev first** (SEI-95, SEI-99, maybe SEI-97,
   SEI-104's webhook); merging to `main` deploys to production.
 - **Session size.** A Supabase session can exceed `expo-secure-store`'s
@@ -202,8 +208,8 @@ Rules:
 
 ## Open questions
 
-- **Blueprint quality.** Does the per-model drawing look like the real
-  car at Inicio's size? SEI-87 answers it.
+- **Older and rarer cars.** The 5 test cars are common models from 2019 to
+  2022. SEI-91 tries older ones before launch.
 - **Dealership prices for savings.** Whether the dealership Estimate is
   stored per Service or computed when shown; SEI-97 decides.
 - **Play's "App access" credentials.** A dedicated test Google account
