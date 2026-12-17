@@ -39,6 +39,7 @@ Done when:
 | Sign-in: Apple and Google only. No email at launch. Test sign-in: email + password in the `development` and `preview` EAS builds only, never in `production` | Fewer screens and support; Apple and Google sign-in can't be automated, and a hidden production login breaks App Review guideline 2.3.1 |
 | Tabs: Inicio · Mi flota · Avisos · Asistente, plus the floating [+]. Perfil opens from the avatar on Inicio | Asistente joins Chat and Estimados; Perfil is visited rarely |
 | Car image at launch: a realistic image of the exact model in a fixed three-quarter view, front to the right, on a transparent background. `gpt-image-2.6-sunburst` makes it from a reference car that sets the angle and light; `gpt-image-2.6-flare` repaints it in the other colours. Cached per make + model + year + paint; the app draws the platform and the shadow. An image per body type (8 + generic) in the same look is the fallback. In the UI it is «imagen», never «foto». The interactive render (camera, animation) stays the long-term goal, after launch | Saúl chose the realistic car as the base of the app; it replaces the side-view blueprint of 2026-12-01 (2026-12-16). On 5 cars Sunburst got 5 right on the first try and Flare 4, at about $0.03 an image. fal isn't available and Saúl has OpenAI credits |
+| The exact front comes from a guide photo: a real photo of that version sent to OpenAI as a second reference. Two sources, both at launch. (1) The most common cars in El Salvador: one licensed photo per version, chosen by us, and their images made before launch. (2) Any other car: the image is made without a guide, and «No se parece a mi auto» lets the person take a photo of their own car, which becomes the guide for their image only | On 5 cars from 1998 to 2008 the body was always right but no front matched without a guide. With a photo 5 of 5 matched; with a written description 3 came close and 2 were invented (2026-12-16) |
 | Seibi One ships in the launch (RevenueCat + Superwall). Free: 1 car, every safety feature unlimited, 15 Asistente questions a month. Seibi One: unlimited cars, unlimited Asistente, the history report PDF. $2.99 a month, $24.99 a year, a 7-day trial on the yearly plan only. The paywall shows only on the 2nd car, the question limit or «Generar reporte» | Charges the heaviest users without taking reminders from anyone |
 | Routines are dropped; «Uso estimado» (km per week, from the first run and readings) replaces them | Same purpose, one number instead of a weekly schedule |
 | Copy `apps/app/src/lib/` into `apps/mobile`; no shared data package. `packages/maintenance-engine` stays shared | The PWA is frozen and will be shut down; sharing would only couple the two |
@@ -76,6 +77,8 @@ unchanged behaviour, new look only.
 | 16 | Seibi One | Subscription and paywall | New | SEI-104 |
 | 17 | Seibi One | The car's history report as a PDF | New | SEI-105 |
 | 18 | Backend | The car's image from OpenAI in `vehicle-render` | New | SEI-91 |
+| 19 | Backend | Guide photos and ready-made images for the most common cars | New | to file (A) |
+| 20 | Vehicle | «No se parece a mi auto»: a photo of the person's car guides a new image | New | to file (B) |
 
 After launch (SEI-107): fuel, family sharing, CSV export, English,
 widgets, reading the dashboard from a photo, naming stores, the
@@ -93,7 +96,7 @@ proof tier in Spanish. Milestone 1 is done but for SEI-79; milestone 2
 | --- | --- | --- |
 | SEI-86 | Components in the «Seibi» design system (Claude Design) | — |
 | SEI-87 | Spike: the car's image with GPT Image 2.6 on 5 cars (done) | — |
-| SEI-88 | Fallback images per body type | SEI-86 |
+| SEI-88 | Fallback images per body type | SEI-87 |
 | SEI-89 | Every launch screen in Paper, approved by Saúl | SEI-86 |
 
 ### 4 · Rediseño y funciones (by 2027-01-31)
@@ -101,7 +104,9 @@ proof tier in Spanish. Milestone 1 is done but for SEI-79; milestone 2
 | Id | Title | Depends on |
 | --- | --- | --- |
 | SEI-90 | New theme: «Seibi» colours and IBM Plex | SEI-86 |
-| SEI-91 | Backend: the car's image with OpenAI in `vehicle-render` | SEI-87, SEI-88 |
+| SEI-91 | Backend: the car's image with OpenAI in `vehicle-render`, with an optional guide photo | SEI-87 |
+| to file (A) | Guide photos and images for the most common cars | SEI-91 |
+| to file (B) | «No se parece a mi auto»: the person's photo as the guide (migration) | SEI-91, SEI-93, SEI-98 |
 | SEI-92 | New UI kit | SEI-90, SEI-89 |
 | SEI-93 | Car component: image, platform, status ring | SEI-90, SEI-88 |
 | SEI-94 | Login and the animated Intro | SEI-92 |
@@ -134,11 +139,14 @@ catalogue), SEI-49 (shut down the PWA), SEI-11 (3D, idea).
 
 1. Design: SEI-86 and SEI-87 now; SEI-88 and SEI-89 once the components
    exist. Saúl approves every screen by 2026-12-19.
-2. SEI-90 can start once the components are approved; SEI-91 once
-   SEI-88 has the fallback images.
+2. As much as possible lands before 2027-01-01 (Saúl, 2026-12-16). SEI-88
+   and SEI-91 wait for no screen, so they start now; SEI-90 starts when
+   Saúl approves the Claro look in Paper. Then SEI-92, SEI-93 and the
+   common cars' images (A).
 3. SEI-92 and SEI-93, then the screens in parallel (at most 3 at a time),
    foundations of data first: SEI-95, SEI-96, SEI-98, SEI-99, SEI-100,
-   SEI-102, SEI-104, then SEI-94, SEI-97, SEI-101, SEI-103, SEI-105.
+   SEI-102, SEI-104, then «No se parece a mi auto» (B), SEI-94, SEI-97,
+   SEI-101, SEI-103, SEI-105.
 4. One `preview` build with every native module as soon as SEI-90 and
    SEI-104 are in, to start Play's closed test.
 5. Milestone 5: the full run, edge cases, TestFlight, App Review.
@@ -158,7 +166,8 @@ Rules:
 | By | What |
 | --- | --- |
 | Dec 19 | Every screen designed and approved |
-| Dec 20 – Jan 31 | Milestone 4: theme, kit, every screen, Seibi One |
+| Dec 31 | Target: the car's image end to end, the theme, the kit, and the first screens |
+| Jan 1 – Jan 31 | The rest of milestone 4: every screen, Seibi One |
 | Early Feb | Full run on iOS and Android, edge-case pass, TestFlight |
 | Feb 5 | Submitted to App Review, with ten days of slack for a rejection |
 | **Feb 15** | **Live on the App Store, at the latest** |
@@ -178,11 +187,18 @@ Rules:
   can be proven in sandbox.
 - **Subscriptions in review.** App Review checks the paywall's price,
   trial and terms text, and a working «Restaurar compras».
-- **The car's image can show the wrong version.** Flare gave a 2019 Yaris
-  hatchback another version's front and a sedan's tail. SEI-91 needs a
-  check of body type and front with a retry, then the body-type fallback.
-  One model year can also have two bodies by market: the prompt names the
-  market.
+- **The car's image can show the wrong version.** Without a guide photo the
+  front often belongs to another year or market. One model year can also
+  have two bodies by market, so a guide photo is per version, not only per
+  make + model + year. SEI-91 also checks the body type and retries, then
+  falls back to the body-type image.
+- **Guide photos need a licence.** Most Wikimedia photos used in the test
+  are CC BY-SA (credit, and share alike): check what that means for the
+  images made from them, or use photos we own, before choosing any.
+- **The person's photo is personal data.** It goes to OpenAI: the app says
+  so before sending, hides the plate, keeps the photo and its image private
+  to that Vehicle, and deletes the photo once the image is accepted. The
+  privacy policy and both stores' data forms need it (SEI-106).
 - **Clean the image before saving it.** Transparent images come with faint
   stray pixels around the car, and the car's size in the frame varies:
   SEI-91 clears the pixels, trims, and places every car at the same scale
@@ -208,8 +224,10 @@ Rules:
 
 ## Open questions
 
-- **Older and rarer cars.** The 5 test cars are common models from 2019 to
-  2022. SEI-91 tries older ones before launch.
+- **Which cars are «common».** The list and how many versions it covers;
+  (A) decides, from what is sold and registered in El Salvador.
+- **How many new images per car.** «No se parece a mi auto» costs about
+  $0.04 each time, so it needs a limit; (B) decides.
 - **Dealership prices for savings.** Whether the dealership Estimate is
   stored per Service or computed when shown; SEI-97 decides.
 - **Play's "App access" credentials.** A dedicated test Google account
