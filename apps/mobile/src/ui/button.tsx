@@ -5,7 +5,7 @@ import { Icon, type IconName } from './icon';
 import { PressScale, usePressed } from './press';
 import { Text } from './text';
 
-type Variant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'ghostDanger' | 'danger' | 'inverse';
+type Variant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'ghostDanger' | 'danger' | 'inverse' | 'onInverse';
 type Size = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends Pick<PressableProps, 'onPress' | 'testID' | 'accessibilityHint'> {
@@ -24,16 +24,16 @@ export interface ButtonProps extends Pick<PressableProps, 'onPress' | 'testID' |
   block?: boolean;
 }
 
-/** Each variant's text and icon colour. The primary button writes the screen's background colour on `ink`. */
-const TONE = { primary: 'bg', secondary: 'ink', tonal: 'ink', ghost: 'ink', ghostDanger: 'overdue', danger: 'overdue', inverse: 'onInverse' } as const;
-/** The label's step for each size: 0.82, 0.92 and 1 rem in the PWA. */
-const STEP = { sm: 'footnote', md: 'subhead', lg: 'callout' } as const;
+/** Each variant's text and icon colour. */
+const TONE = { primary: 'onInverse', secondary: 'ink', tonal: 'ink', ghost: 'ink', ghostDanger: 'overdue', danger: 'overdue', inverse: 'onInverse', onInverse: 'onInverse' } as const;
+const STEP = { sm: 'subhead', md: 'subhead', lg: 'headline' } as const;
 const ICON = { sm: 'sm', md: 'sm', lg: 'md' } as const;
 
 /**
- * The PWA's Button (`apps/app/src/ui/Button.tsx`). `sm` is 36 pt tall and
- * reaches the 44 pt target with `hitSlop`. Heights are minimums, so the
- * button grows with its text.
+ * A pill. `primary` is black with white words, one per screen; `secondary` is
+ * white with a hairline; `tonal` sits on a white sheet or card. `sm` is 36 pt
+ * tall and reaches the 44 pt target with `hitSlop`. Heights are minimums, so
+ * the button grows with its text.
  */
 export function Button({
   label,
@@ -90,7 +90,8 @@ export interface IconButtonProps extends Pick<PressableProps, 'onPress' | 'testI
   icon: IconName;
   /** Required: the button has no visible words, so this is all VoiceOver and TalkBack say. */
   label: string;
-  variant?: 'ghost' | 'secondary' | 'inverse';
+  /** `tonal` sits on a white sheet (its close button). */
+  variant?: 'ghost' | 'secondary' | 'tonal' | 'inverse';
   /** A circle instead of a rounded square. `secondary` is always a circle. */
   round?: boolean;
   disabled?: boolean;
@@ -133,15 +134,14 @@ const styles = StyleSheet.create((theme) => ({
     borderCurve: 'continuous',
     variants: {
       size: {
-        sm: { minHeight: theme.size.control.sm, paddingHorizontal: theme.space[3.5], gap: theme.space[1.5], borderRadius: theme.radius.lg },
-        md: { minHeight: theme.size.control.md, paddingHorizontal: theme.space[4.5], gap: theme.space[2], borderRadius: theme.radius.xl },
-        lg: { minHeight: theme.size.control.lg, paddingHorizontal: theme.space[6], gap: theme.space[2.5], borderRadius: theme.radius.xl },
+        sm: { minHeight: theme.size.control.sm, paddingHorizontal: theme.space[3.5], gap: theme.space[1.5], borderRadius: theme.radius.pill },
+        md: { minHeight: theme.size.control.md, paddingHorizontal: theme.space[4.5], gap: theme.space[2], borderRadius: theme.radius.pill },
+        lg: { minHeight: theme.size.control.lg, paddingHorizontal: theme.space[6], gap: theme.space[2], borderRadius: theme.radius.pill },
       },
       variant: {
-        // Ink with the screen's background as its text, no glow: black on light, light on night.
-        primary: { backgroundColor: theme.colors.ink },
+        primary: { backgroundColor: theme.colors.inverse },
         secondary: { backgroundColor: theme.colors.surface, borderWidth: theme.size.border.thin, borderColor: theme.colors.line },
-        // A filled control with no border: Inicio's «Actualizar» (`--g-control`, which is `surface3` on Garage and night).
+        // A quiet fill with no border, on a white sheet or card.
         tonal: { backgroundColor: theme.colors.surface3 },
         // No fill until pressed. On Android a rounded view with no fill is flattened away and its pressed
         // fill drawn square; `overflow: 'hidden'` keeps it a real view (docs/DESIGN.md → Corners on Android).
@@ -150,6 +150,8 @@ const styles = StyleSheet.create((theme) => ({
         ghostDanger: { overflow: 'hidden' },
         danger: { backgroundColor: theme.colors.overdueSoft },
         inverse: { backgroundColor: theme.colors.inverse },
+        // The quiet one on a black card.
+        onInverse: { backgroundColor: theme.colors.onInverseSoft },
       },
       pressed: { true: {}, false: {} },
       disabled: { true: { opacity: theme.opacity.disabled }, false: {} },
@@ -157,12 +159,13 @@ const styles = StyleSheet.create((theme) => ({
     compoundVariants: [
       { variant: 'primary', pressed: true, styles: { opacity: theme.opacity.pressed } },
       { variant: 'secondary', pressed: true, styles: { backgroundColor: theme.colors.surface2 } },
-      { variant: 'tonal', pressed: true, styles: { backgroundColor: theme.garage.controlPressed } },
+      { variant: 'tonal', pressed: true, styles: { backgroundColor: theme.scene.controlPressed } },
       { variant: 'ghost', pressed: true, styles: { backgroundColor: theme.colors.surface3 } },
       // Pressed on its soft fill, where `overdueText` is measured (`check-contrast`); `surface3` isn't.
       { variant: 'ghostDanger', pressed: true, styles: { backgroundColor: theme.colors.overdueSoft } },
       { variant: 'danger', pressed: true, styles: { opacity: theme.opacity.pressed } },
       { variant: 'inverse', pressed: true, styles: { opacity: theme.opacity.pressed } },
+      { variant: 'onInverse', pressed: true, styles: { opacity: theme.opacity.pressed } },
     ],
   },
   label: {
@@ -176,7 +179,7 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: theme.size.target,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: theme.radius.xl,
+    borderRadius: theme.radius.pill,
     borderCurve: 'continuous',
     variants: {
       iconVariant: {
@@ -188,6 +191,7 @@ const styles = StyleSheet.create((theme) => ({
           borderRadius: theme.radius.pill,
           boxShadow: theme.shadow.card,
         },
+        tonal: { backgroundColor: theme.colors.surface3 },
         inverse: { backgroundColor: theme.colors.inverse },
       },
       round: { true: { borderRadius: theme.radius.pill }, false: {} },
@@ -197,6 +201,7 @@ const styles = StyleSheet.create((theme) => ({
     compoundVariants: [
       { iconVariant: 'ghost', pressed: true, styles: { backgroundColor: theme.colors.surface3 } },
       { iconVariant: 'secondary', pressed: true, styles: { backgroundColor: theme.colors.surface2 } },
+      { iconVariant: 'tonal', pressed: true, styles: { backgroundColor: theme.scene.controlPressed } },
       { iconVariant: 'inverse', pressed: true, styles: { opacity: theme.opacity.pressed } },
     ],
   },

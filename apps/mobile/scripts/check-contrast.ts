@@ -1,6 +1,6 @@
 /**
  * check-contrast: fails when a text colour in one of Seibi's palettes
- * (src/theme/palettes.ts: light, night, garage) is below WCAG 2.2 AA on a
+ * (src/theme/palettes.ts: light and night) is below WCAG 2.2 AA on a
  * background it sits on: 4.5:1 for text, 3:1 for the non-text status and
  * brand colours (dots, bars, icons, focus rings). The pairs are
  * docs/DESIGN.md → Accessibility; add a pair here when a role starts sitting
@@ -37,7 +37,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import { garageStage, palettes, type Palette, type PaletteName } from '../src/theme/palettes.ts';
+import { palettes, type Palette } from '../src/theme/palettes.ts';
 
 type Role = keyof Palette;
 type Rgba = [number, number, number, number];
@@ -80,27 +80,26 @@ const TEXT: { fg: Role; on: readonly Role[]; soft?: Role; why: string }[] = [
   { fg: 'ink', on: [...SURFACES, 'surface3'], why: 'primary text, also on controls' },
   { fg: 'muted', on: [...SURFACES, 'surface3'], why: 'secondary text, also on controls' },
   { fg: 'subtle', on: SURFACES, why: 'tertiary text' },
-  { fg: 'radiantText', on: SURFACES, soft: 'radiantSoft', why: 'radiant text and links' },
+  { fg: 'accentText', on: SURFACES, soft: 'accentSoft', why: 'accent text and links' },
   { fg: 'okText', on: SURFACES, soft: 'okSoft', why: '«Al día» text' },
   { fg: 'soonText', on: SURFACES, soft: 'soonSoft', why: '«Por vencer» text' },
   { fg: 'overdueText', on: SURFACES, soft: 'overdueSoft', why: '«Vencido» text; the ghost danger button, pressed on its soft fill' },
   { fg: 'unknownText', on: SURFACES, soft: 'unknownSoft', why: 'unknown-status text' },
-  { fg: 'ink', on: [], soft: 'radiantSoft', why: 'a chosen option card (Perfil\'s Knowledge level)' },
-  { fg: 'muted', on: [], soft: 'radiantSoft', why: 'a chosen option card\'s description' },
+  { fg: 'ink', on: [], soft: 'accentSoft', why: 'a chosen option card (Perfil\'s Knowledge level)' },
+  { fg: 'muted', on: [], soft: 'accentSoft', why: 'a chosen option card\'s description' },
   { fg: 'onInverse', on: ['inverse', 'overdue'], why: 'text on inverse surfaces and the error toast' },
   { fg: 'onInverseMuted', on: ['inverse'], why: 'the [+] sheet\'s first action\'s description' },
   { fg: 'bg', on: ['ink'], why: 'the primary button label (the screen\'s background on an ink fill)' },
-  { fg: 'onRadiant', on: ['radiantStrong'], why: 'the Android [+]\'s glyph' },
+  { fg: 'onAccent', on: ['accentStrong'], why: 'the Android [+]\'s glyph' },
 ];
 
 /**
- * Text on Garage's control fill (`garageStage` → `control`, `--g-control`):
- * an unselected chip's label, in every palette (chips use it outside Garage too).
+ * Non-text colours (WCAG 1.4.11): dots, bars and focus rings on SURFACES.
+ * `soon` and `unknown` are left out: they only colour rings and bars whose
+ * status is written beside them, so nothing depends on seeing them. Icons
+ * with a status tone take its text colour.
  */
-const ON_CONTROL: Role[] = ['ink'];
-
-/** Non-text colours (WCAG 1.4.11): dots, bars, icons and focus rings on SURFACES. */
-const NON_TEXT: Role[] = ['radiant', 'ok', 'soon', 'overdue', 'unknown'];
+const NON_TEXT: Role[] = ['accent', 'ok', 'overdue'];
 
 interface Pair {
   palette: string;
@@ -127,9 +126,6 @@ const pairs: Pair[] = Object.entries(palettes).flatMap(([name, palette]) => {
       ...(soft ? SURFACES.map((base) => measure(fg, `${soft} over ${base}`, over(color(soft), color(base)), 4.5, why)) : []),
     ]),
     ...NON_TEXT.flatMap((fg) => SURFACES.map((bg) => measure(fg, bg, color(bg), 3, 'non-text: dots, bars, icons'))),
-    ...ON_CONTROL.map((fg) =>
-      measure(fg, 'garage control', parse(garageStage[name as PaletteName].control), 4.5, 'an unselected chip\'s label'),
-    ),
   ];
 });
 

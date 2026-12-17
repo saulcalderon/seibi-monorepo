@@ -20,7 +20,7 @@ interface ProviderButtonProps {
  * as Apple's Human Interface Guidelines ask: Apple draws the logo and the
  * words and gives VoiceOver its label, all in the phone's language (an
  * English iPhone reads «Continue with Apple»), so it takes no label of
- * ours. Black, for the light sign-in screen, and a pill like the PWA's. It
+ * ours. Black, for the light sign-in screen, and a pill like every button. It
  * can't grow with its text, so it takes the height the screen gives it (as
  * tall as Google's button beside it).
  */
@@ -125,7 +125,7 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: theme.size.control.md,
+    minHeight: theme.size.control.lg,
     borderRadius: theme.radius.pill,
     borderCurve: 'continuous',
     borderWidth: theme.size.border.thin,

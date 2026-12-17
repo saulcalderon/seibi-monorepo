@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
 
 import { Icon, type IconName } from './icon';
 import { PressScale, usePressed } from './press';
@@ -24,19 +24,19 @@ export interface ChipProps {
   accessibilityLabel?: string;
   /** Fades the chip and ignores presses (Estimados' task chips while a request runs). */
   disabled?: boolean;
+  /** On a white sheet or card the chip takes the soft fill; on the screen it is white and lifted. */
+  onCard?: boolean;
   testID?: string;
 }
 
 /**
- * A pill for filters and choices (the PWA's Chip): no ring, the garage
- * control's fill, selected chips turn inverse; the state is also
- * spoken, so colour is never the only signal.
- * Chips are 40 pt tall to sit in a row; `hitSlop` takes the touch area to 44.
+ * A pill for filters and choices: white on the screen, soft on a card.
+ * Selected, it turns black with a check (in place of its icon); the state is
+ * also spoken, so colour is never the only signal.
  */
-export function Chip({ label, selected = false, onPress, icon, count, radio = false, dot, accessibilityLabel, disabled = false, testID }: ChipProps) {
-  const { theme } = useUnistyles();
+export function Chip({ label, selected = false, onPress, icon, count, radio = false, dot, accessibilityLabel, disabled = false, onCard = false, testID }: ChipProps) {
   const { pressed, pressHandlers } = usePressed();
-  styles.useVariants({ selected, disabled });
+  styles.useVariants({ selected, disabled, onCard });
   const tone = selected ? 'onInverse' : 'ink';
   return (
     <Pressable
@@ -46,13 +46,12 @@ export function Chip({ label, selected = false, onPress, icon, count, radio = fa
       accessibilityState={radio ? { checked: selected, disabled } : { selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      hitSlop={(theme.size.target - theme.size.chip) / 2}
       {...pressHandlers}
     >
       <PressScale pressed={pressed && !disabled}>
         <View style={styles.chip}>
-          {icon ? <Icon name={icon} size="sm" tone={tone} /> : null}
-          <Text step="subhead" weight={500} tone={tone}>
+          {icon ? <Icon name={selected && !radio ? 'check' : icon} size="quick" tone={tone} /> : null}
+          <Text step="subhead" weight={600} tone={tone}>
             {label}
           </Text>
           {dot && !selected ? <View style={[styles.dot, dot === 'overdue' ? styles.dotOverdue : styles.dotSoon]} /> : null}
@@ -61,7 +60,7 @@ export function Chip({ label, selected = false, onPress, icon, count, radio = fa
             // and hide the Android bug a flow checks for (docs/DESIGN.md → Corners on Android).
             <View style={styles.countSlot} testID={testID ? `${testID}-count` : undefined}>
               <View style={styles.count}>
-                <Text step="caption" family="mono" tone={tone}>
+                <Text step="caption" numeric tone={tone}>
                   {count}
                 </Text>
               </View>
@@ -77,19 +76,20 @@ const styles = StyleSheet.create((theme) => ({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.space[1.5],
+    gap: theme.space[2],
     minHeight: theme.size.chip,
-    paddingHorizontal: theme.space[3.5],
+    paddingHorizontal: theme.space[4],
     paddingVertical: theme.space[1],
     borderRadius: theme.radius.pill,
     variants: {
       disabled: { true: { opacity: theme.opacity.disabled }, false: {} },
       selected: {
         true: { backgroundColor: theme.colors.inverse },
-        // `--g-control`: Garage's control fill, also outside Garage.
-        false: { backgroundColor: theme.garage.control },
+        false: { backgroundColor: theme.colors.surface, boxShadow: theme.shadow.card },
       },
+      onCard: { true: {}, false: {} },
     },
+    compoundVariants: [{ onCard: true, selected: false, styles: { backgroundColor: theme.colors.surface3, boxShadow: undefined } }],
   },
   dot: {
     width: theme.size.dot,
@@ -109,11 +109,9 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.space[1.5],
     borderRadius: theme.radius.pill,
     variants: {
-      // The PWA tints the count on a selected chip with 15 % of `onInverse`; the port keeps the inverse fill.
-      // On the control-filled chip the count sits on `surface`, so it still reads as a badge.
       // A fill in both states: on Android a rounded view with no fill at mount is flattened away, and
       // when a fill appears later it is drawn square (docs/DESIGN.md → Corners on Android).
-      selected: { true: { backgroundColor: theme.colors.inverse }, false: { backgroundColor: theme.colors.surface } },
+      selected: { true: { backgroundColor: theme.colors.inverse }, false: { backgroundColor: theme.colors.surface3 } },
     },
   },
 }));

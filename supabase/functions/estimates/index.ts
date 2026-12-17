@@ -27,6 +27,8 @@ export type EstimateResult = {
   includes: string[]
   factors: string[]
   confidence: 'low' | 'medium' | 'high'
+  /** The part to ask for by its number, when a source names one for this vehicle. */
+  part: { name: string; number: string } | null
   sources: Source[]
 }
 
@@ -52,6 +54,7 @@ const SCHEMA = {
     'includes',
     'factors',
     'confidence',
+    'part',
     'sources',
   ],
   properties: {
@@ -66,6 +69,12 @@ const SCHEMA = {
     includes: { type: 'array', items: { type: 'string' } },
     factors: { type: 'array', items: { type: 'string' } },
     confidence: { type: 'string', enum: ['low', 'medium', 'high'] },
+    part: {
+      type: ['object', 'null'],
+      additionalProperties: false,
+      required: ['name', 'number'],
+      properties: { name: { type: 'string' }, number: { type: 'string' } },
+    },
     sources: { type: 'array', items: SOURCE_SCHEMA },
   },
 }
@@ -84,6 +93,7 @@ Rules — follow all of them:
 - parts_economy: aftermarket or economy parts. parts_oem: original (OEM) parts. labor: labor only. total_independent: parts plus labor at an independent shop. total_dealership: parts plus labor at a dealership.
 - includes: short list of what the job usually includes (for example "Aceite sintético 5W-30, 4.4 L" or "Filtro de aceite").
 - factors: what moves the price for this vehicle and place (engine, part origin, shop type, labor hours, local availability).
+- part: the one part the owner would ask for at the counter, with its original part number, only when a source gives that number for this exact vehicle and engine. name in Spanish with its brand (for example "filtro Toyota"). Otherwise null. Never guess a part number.
 - confidence: high only with several consistent, recent, local sources; low when sources are scarce, old, or foreign.
 - If you cannot find enough information, set found=false, leave the ranges null, and explain in summary what is missing.
 - title: short Spanish name of the job. summary: two sentences, plain Spanish, no jargon, no URLs or Markdown.
@@ -171,6 +181,7 @@ Deno.serve(handler(async (req) => {
       result.labor = null
       result.total_independent = null
       result.total_dealership = null
+      result.part = null
       result.confidence = 'low'
     }
 

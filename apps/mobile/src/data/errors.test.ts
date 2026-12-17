@@ -24,7 +24,7 @@ describe('errorMessage', () => {
 
   it('reads the code of a recorded not-found answer', () => {
     const error = functionError(lookupNotFound.status, lookupNotFound.body);
-    expect(errorMessage(error, t)).toBe('No encontramos ese Vehículo.');
+    expect(errorMessage(error, t)).toBe('No encontramos ese carro.');
   });
 
   it('shows the daily AI limit without the server-side number', () => {

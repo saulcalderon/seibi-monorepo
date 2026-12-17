@@ -5,46 +5,14 @@ import { View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { useGarage } from '@/data/garage/use-garage';
-import { Button, IconButton } from '@/ui/button';
+import { Button } from '@/ui/button';
 import { ErrorState, Skeleton, SkeletonGroup, TextSkeleton } from '@/ui/feedback';
-import { SheetTitle } from '@/ui/sheet';
 import { Text } from '@/ui/text';
 
 /*
- * The pieces Avisos' sheets share (`reminder`, `last-done`, `new-reminder`):
- * the title with «Cerrar», a message in place of the content, and an error
- * line. Perfil's sheets draw the same.
+ * What the sheets share besides their header (`src/ui/sheet.tsx`): waiting for
+ * the garage, a message in place of the content, and an error line.
  */
-
-/**
- * The sheet's title, an optional line under it, and «Cerrar». `garage` draws
- * the title in the garage sheet's type (a Reminder's detail).
- */
-export function SheetHeader({ title, body, garage = false, testID }: { title: string; body?: string; garage?: boolean; testID: string }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  return (
-    <View style={styles.header}>
-      <View style={styles.headerRow}>
-        {garage ? (
-          <View style={styles.garageTitle}>
-            <SheetTitle testID={`${testID}-title`}>{title}</SheetTitle>
-          </View>
-        ) : (
-          <Text testID={`${testID}-title`} step="title3" family="display" heading style={styles.title}>
-            {title}
-          </Text>
-        )}
-        <IconButton testID={`${testID}-close`} icon="close" label={t('reminders.close')} onPress={() => router.back()} />
-      </View>
-      {body ? (
-        <Text step="subhead" tone="muted">
-          {body}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
 
 /** A sheet with a message instead of its content (loading, a load error, a stale link), and «Cerrar». */
 export function SheetMessage({ children, testID }: { children: ReactNode; testID: string }) {
@@ -53,7 +21,7 @@ export function SheetMessage({ children, testID }: { children: ReactNode; testID
   return (
     <View testID={testID} style={styles.message}>
       {children}
-      <Button variant="secondary" block label={t('reminders.close')} onPress={() => router.back()} />
+      <Button variant="secondary" block label={t('common.close')} onPress={() => router.back()} />
     </View>
   );
 }
@@ -98,23 +66,6 @@ export function SheetError({ message, testID }: { message: string; testID: strin
 }
 
 const styles = StyleSheet.create((theme) => ({
-  header: {
-    gap: theme.space[1],
-    paddingTop: theme.space[4],
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.space[3],
-  },
-  title: {
-    flex: 1,
-  },
-  // The PWA's v3 title sits 8 pt lower (`pt-2`), level with «Cerrar»'s icon.
-  garageTitle: {
-    flex: 1,
-    paddingTop: theme.space[2],
-  },
   message: {
     gap: theme.space[4],
     padding: theme.space[5],

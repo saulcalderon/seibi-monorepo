@@ -1,367 +1,179 @@
 import { Stack, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useReducedMotion } from 'react-native-reanimated';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { Pressable, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
+import type { VehicleView } from '@/data/garage/types';
 import { useGarage } from '@/data/garage/use-garage';
-import { formatNumber, measureLabel, vehicleName } from '@/lib/format';
+import { useActiveVehicle } from '@/data/preferences/store';
+import { vehicleName } from '@/lib/format';
+import { paintLabel } from '@/lib/paint';
+import { dueItems, ringItems } from '@/reminders/due';
 import { TabScroll } from '@/shell/tab-scroll';
-import { paintHex } from '@/theme/garage';
-import { Button, IconButton } from '@/ui/button';
-import { Card, RowDivider } from '@/ui/card';
-import { EmptyState, ErrorState, ListRowSkeleton, SkeletonGroup } from '@/ui/feedback';
+import { EmptyCard } from '@/ui/empty-card';
+import { Skeleton, SkeletonGroup, TextSkeleton } from '@/ui/feedback';
 import { Segmented } from '@/ui/fields';
-import { Icon, type IconName } from '@/ui/icon';
-import { PressScale, usePressed } from '@/ui/press';
-import { Text, type TextTone } from '@/ui/text';
-import { VehicleArt } from '@/vehicle/vehicle-art';
+import { Text } from '@/ui/text';
+import { CarStage } from '@/vehicle/car-stage';
+import { EMPTY_SEGMENTS } from '@/vehicle/platform';
 
-import { DataTab } from './data-tab';
-import { anchorTab, healthTone, type AnchorRef, type DetailAnchor, type DetailFocus } from './detail-logic';
+import { DETAIL_TABS, recordProgress, type DetailTab } from './detail-logic';
+import { FichaTab } from './ficha-tab';
 import { HistoryTab } from './history-tab';
-import { MaintenanceTab } from './maintenance-tab';
-import { UsageTab } from './usage-tab';
-
-export type DetailTab = 'mantenimiento' | 'historial' | 'uso' | 'datos';
-const TABS: DetailTab[] = ['mantenimiento', 'historial', 'uso', 'datos'];
-const VALID = new Set<string>(TABS);
-
-export function detailTab(raw: string | undefined): DetailTab {
-  return raw && VALID.has(raw) ? (raw as DetailTab) : 'mantenimiento';
-}
-
-const HERO_HEIGHT = 224;
-/** Approximate page width for the hero's silhouette cap (the floor's own ratio). */
-const HERO_WIDTH = 390;
+import { PlanTab } from './plan-tab';
+import { RecordProgress } from './record-progress';
 
 /**
- * Detalle del Vehículo (S6, SEI-61), ported from the PWA's VehicleDetail.tsx
- * as of PR #54: the hero, the three tiles and the Mantenimiento · Historial ·
- * Uso · Datos tabs, on the garage palette as Inicio. The tab is the `tab`
- * route param so `vehicle/<id>?tab=historial` opens it directly; `focus`
- * (`overdue` or `soon`, from Inicio's «N por atender») scrolls Mantenimiento
- * to that group once the data is in. The Estado tile does the same with the
- * Vehicle's health, and the Uso tile scrolls to «Rutinas semanales».
+ * A car's page: the car on its platform, its name and Plate, how complete
+ * its record is, and Historial · Plan · Ficha. Opening it makes the car the
+ * active one, so the [+] over it acts on the car on screen.
  */
-export function VehicleDetail({ vehicleId, tab, focus }: { vehicleId: string; tab: DetailTab; focus?: DetailFocus }) {
+export function VehicleDetail({ vehicleId, tab }: { vehicleId: string; tab: DetailTab }) {
   const { t } = useTranslation();
-  const { rt } = useUnistyles();
+  const { theme } = useUnistyles();
   const router = useRouter();
   const garage = useGarage();
   const vehicle = garage.vehicles.find((v) => v.id === vehicleId);
-  const { scroll, anchorRef, focusAnchor, setInsetTop } = useScrollAnchors(focus ?? null, tab, vehicle != null);
-
-  const setTab = (next: DetailTab) => router.setParams({ tab: next });
-  // The Estado and Uso tiles: their tab, scrolled to their section.
-  const openSection = (anchor: DetailAnchor) => {
-    focusAnchor(anchor);
-    if (tab !== anchorTab(anchor)) setTab(anchorTab(anchor));
-  };
-  const odometer = vehicle?.odometer != null ? formatNumber(vehicle.odometer) : null;
-  const perWeek = vehicle?.usage ? formatNumber(vehicle.usage.perDay * 7) : null;
+  const { active, select } = useActiveVehicle(garage.vehicles);
+  const found = vehicle !== undefined;
+  const isActive = active?.id === vehicleId;
+  useEffect(() => {
+    if (found && !isActive) select(vehicleId);
+    // Only when it opens: switching cars in another tab must not switch back.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [found, vehicleId]);
 
   return (
     <>
       <Stack.Screen
         options={{
-          title: vehicle ? vehicleName(vehicle) : '',
-          // The header is transparent on iOS and its two-line title sits over the scrolling hero and tabs: a hard edge
-          // keeps the content from showing through the title (iOS 26+; earlier versions ignore it).
-          scrollEdgeEffects: { top: 'hard' },
-          headerTitle: vehicle
-            ? () => (
-                <View style={styles.headerTitle} accessible accessibilityRole="header">
-                  <Text step="headline" weight={600} testID="vehicle-name">
-                    {vehicleName(vehicle)}
-                  </Text>
-                  <Text step="caption" tone="muted" testID="vehicle-subtitle">
-                    {[vehicle.year, vehicle.trimLevel, vehicle.plate].filter(Boolean).join(' · ')}
-                  </Text>
-                </View>
-              )
-            : undefined,
           headerRight: vehicle
             ? () => (
-                <IconButton
-                  testID="vehicle-edit"
-                  icon="edit"
-                  label={t('vehicleDetail.edit')}
-                  onPress={() => router.push(`/vehicle/${vehicle.id}/edit`)}
-                />
+                <Pressable testID="vehicle-edit" accessibilityRole="button" accessibilityLabel={t('vehicleDetail.edit')} onPress={() => router.push(`/vehicle/${vehicle.id}/edit`)} hitSlop={theme.space[2]} style={styles.edit}>
+                  <Text weight={600}>{t('common.edit')}</Text>
+                </Pressable>
               )
             : undefined,
         }}
       />
-      <ScopedTheme name={rt.themeName === 'dark' ? 'dark' : 'garage'}>
-        <TabScroll testID="vehicle-screen" flush ref={scroll}>
-          {garage.isLoading ? (
-            <View style={styles.section}>
-              <SkeletonGroup>
-                <Card>
-                  <ListRowSkeleton tile={false} />
-                  <RowDivider />
-                  <ListRowSkeleton tile={false} />
-                </Card>
-              </SkeletonGroup>
-            </View>
-          ) : garage.isError ? (
-            <View style={styles.section}>
-              <ErrorState onRetry={garage.refetch} />
-            </View>
-          ) : vehicle ? (
-            <View style={styles.body}>
-              <View style={styles.hero} testID="vehicle-hero">
-                <VehicleArt vehicle={vehicle} paint={paintHex(vehicle.color)} silhouetteWidth={HERO_WIDTH * 0.9} testID="vehicle-hero-art" />
-              </View>
-              <View style={styles.tiles}>
-                <Tile
-                  testID="tile-odometer"
-                  icon="mileage"
-                  value={odometer ?? '—'}
-                  caption={measureLabel(vehicle.measure)}
-                  label={
-                    odometer
-                      ? t('vehicleDetail.tiles.mileageSpoken', { value: odometer, measure: measureLabel(vehicle.measure) })
-                      : t('vehicleDetail.tiles.mileageNone')
-                  }
-                  hint={t('vehicleDetail.tiles.mileageHint')}
-                  onPress={() => router.push({ pathname: '/update-mileage', params: { vehicleId: vehicle.id } })}
-                />
-                <Tile
-                  testID="tile-health"
-                  icon="privacy"
-                  value={t(`status.${vehicle.health}`)}
-                  kind="status"
-                  tone={healthTone(vehicle.health)}
-                  caption={vehicle.pending > 0 ? t('vehicleDetail.tiles.attention', { count: vehicle.pending }) : t('vehicleDetail.tiles.clear')}
-                  hint={t('vehicleDetail.tiles.healthHint')}
-                  onPress={() => openSection(vehicle.health)}
-                />
-                <Tile
-                  testID="tile-usage"
-                  icon="route"
-                  value={perWeek ?? '—'}
-                  caption={t('vehicleDetail.tiles.perWeek')}
-                  label={
-                    perWeek
-                      ? t('vehicleDetail.tiles.usageSpoken', { value: perWeek, measure: measureLabel(vehicle.measure) })
-                      : t('vehicleDetail.tiles.usageNone')
-                  }
-                  hint={t('vehicleDetail.tiles.usageHint')}
-                  onPress={() => openSection('routines')}
-                />
-              </View>
-              <Segmented
-                testID="detail-tabs"
-                label={t('vehicleDetail.tabs.label')}
-                value={tab}
-                onChange={setTab}
-                options={TABS.map((id) => ({ value: id, label: t(`vehicleDetail.tabs.${id}`) }))}
-              />
-              {tab === 'mantenimiento' ? <MaintenanceTab vehicle={vehicle} anchor={anchorRef} /> : null}
-              {tab === 'historial' ? <HistoryTab vehicle={vehicle} /> : null}
-              {tab === 'uso' ? <UsageTab vehicle={vehicle} anchor={anchorRef} /> : null}
-              {tab === 'datos' ? <DataTab vehicle={vehicle} /> : null}
-            </View>
-          ) : (
-            <View style={styles.section}>
-              <EmptyState
+      <TabScroll testID="vehicle-screen" headed paint={vehicle?.color} onRefresh={garage.refetch} refreshing={garage.isFetching && !garage.isLoading}>
+        {vehicle ? (
+          <Detail vehicle={vehicle} tab={tab} onTab={(next) => router.setParams({ tab: next })} />
+        ) : garage.isLoading ? (
+          <DetailSkeleton />
+        ) : (
+          <View style={styles.state}>
+            {garage.isError ? (
+              <EmptyCard alert testID="vehicle-error" icon="info" title={t('vehicleDetail.error')} body={t('feedback.checkConnection')} action={{ label: t('feedback.retry'), onPress: garage.refetch }} />
+            ) : (
+              <EmptyCard
                 testID="vehicle-missing"
                 icon="vehicle"
                 title={t('vehicleDetail.missing.title')}
                 body={t('vehicleDetail.missing.body')}
-                action={<Button variant="secondary" label={t('vehicleDetail.missing.goFleet')} onPress={() => router.replace('/fleet')} />}
+                action={{ label: t('vehicleDetail.missing.goFleet'), onPress: () => router.navigate('/fleet') }}
               />
-            </View>
-          )}
-        </TabScroll>
-      </ScopedTheme>
-      <TopInsetProbe onChange={setInsetTop} />
+            )}
+          </View>
+        )}
+      </TabScroll>
     </>
   );
 }
 
-/**
- * Scrolling to a section (PR #54's `scrollIntoView` with `scroll-mt-4`): a
- * pending anchor scrolls the screen once its tab is showing and the Vehicle
- * has loaded, so the section's top sits 16 pt under the header. The route's
- * `focus` is the first pending anchor; the Estado and Uso tiles set others.
- * An anchor its tab doesn't draw (no «Por vencer» group) is dropped.
- */
-function useScrollAnchors(initial: DetailAnchor | null, tab: DetailTab, loaded: boolean) {
-  const { theme } = useUnistyles();
-  const reduced = useReducedMotion();
-  const scroll = useRef<ScrollViewInstance>(null);
-  const nodes = useRef(new Map<DetailAnchor, ViewInstance>());
-  const refs = useRef(new Map<DetailAnchor, (node: ViewInstance | null) => void>());
-  const pending = useRef<DetailAnchor | null>(initial);
-  // Bumped by a tile, so the effect below runs even when the tab and data haven't changed.
-  const [focusRequest, setFocusRequest] = useState(0);
-  const [insetTop, setInsetTop] = useState<number | null>(null);
-
-  const anchorRef = useCallback<AnchorRef<ViewInstance>>((anchor) => {
-    let callback = refs.current.get(anchor);
-    if (!callback) {
-      callback = (node) => {
-        if (node) nodes.current.set(anchor, node);
-        else nodes.current.delete(anchor);
-      };
-      refs.current.set(anchor, callback);
-    }
-    return callback;
-  }, []);
-
-  const focusAnchor = useCallback((anchor: DetailAnchor) => {
-    pending.current = anchor;
-    setFocusRequest((n) => n + 1);
-  }, []);
-
-  useEffect(() => {
-    const anchor = pending.current;
-    if (!anchor || !loaded || insetTop === null) return;
-    if (tab !== anchorTab(anchor)) return;
-    pending.current = null;
-    const node = nodes.current.get(anchor);
-    const content = scroll.current?.getInnerViewRef();
-    if (!node || !content) return;
-    node.measureLayout(content, (_x, y) => {
-      scroll.current?.scrollTo({ y: Math.max(0, y - insetTop - theme.space[4]), animated: !reduced });
-    });
-  }, [focusRequest, tab, loaded, insetTop, reduced, theme]);
-
-  return { scroll, anchorRef, focusAnchor, setInsetTop };
-}
-
-/**
- * The height the header covers at the top of the screen. On iOS the header
- * is see-through and the content scrolls under it: a safe-area provider of
- * the screen's own reads the status bar and the navigation bar together. On
- * Android the header sits above the screen, so it is 0.
- */
-function TopInsetProbe({ onChange }: { onChange: (top: number) => void }) {
+function Detail({ vehicle, tab, onTab }: { vehicle: VehicleView; tab: DetailTab; onTab: (tab: DetailTab) => void }) {
+  const { t } = useTranslation();
+  const { width } = useWindowDimensions();
+  const router = useRouter();
+  const ring = ringItems(dueItems(vehicle));
+  const details = [vehicle.year, vehicle.trimLevel, paintLabel(vehicle.color, t)].filter(Boolean).join(' · ');
+  const progress = recordProgress(vehicle);
   return (
-    <SafeAreaProvider style={styles.probe}>
-      <ReportTop onChange={onChange} />
-    </SafeAreaProvider>
+    <>
+      <CarStage testID="vehicle-stage" vehicle={vehicle} segments={ring.length > 0 ? ring.map((i) => i.status) : EMPTY_SEGMENTS} width={width} share={STAGE_SHARE} />
+      <View style={styles.head}>
+        <Text testID="vehicle-name" step="largeTitle" family="display" heading>
+          {vehicleName(vehicle)}
+        </Text>
+        <View style={styles.details}>
+          <Text testID="vehicle-subtitle" step="body" tone="muted">
+            {details}
+          </Text>
+          {vehicle.plate ? (
+            <View style={styles.plate} accessible accessibilityLabel={t('vehicleDetail.plate', { plate: vehicle.plate })}>
+              <Text step="subhead" weight={600} numeric>
+                {vehicle.plate}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        {progress < 100 ? (
+          <RecordProgress testID="vehicle-progress" progress={progress} onPress={() => router.push({ pathname: '/complete-record', params: { vehicleId: vehicle.id } })} />
+        ) : null}
+      </View>
+      <View style={styles.body}>
+        <Segmented testID="detail-tabs" label={t('vehicleDetail.tabs.label')} value={tab} onChange={onTab} options={DETAIL_TABS.map((id) => ({ value: id, label: t(`vehicleDetail.tabs.${id}`) }))} />
+        {tab === 'historial' ? <HistoryTab vehicle={vehicle} /> : tab === 'plan' ? <PlanTab vehicle={vehicle} /> : <FichaTab vehicle={vehicle} />}
+      </View>
+    </>
   );
 }
 
-function ReportTop({ onChange }: { onChange: (top: number) => void }) {
-  const { top } = useSafeAreaInsets();
-  useEffect(() => onChange(top), [top, onChange]);
-  return null;
-}
+const STAGE_SHARE = 0.8;
 
-/**
- * One of the three tiles under the hero (PR #54): an icon, a big light
- * number (or, for Estado, the status word in red when something is due) and
- * a caption. Each one taps: Kilometraje opens update-mileage, Estado and Uso
- * scroll to their section.
- */
-function Tile({
-  icon,
-  value,
-  caption,
-  kind = 'number',
-  tone = 'ink',
-  label,
-  hint,
-  onPress,
-  testID,
-}: {
-  icon: IconName;
-  value: string;
-  caption: string;
-  /** `status`: Estado's word in the body size; `number`: a big light number. */
-  kind?: 'number' | 'status';
-  tone?: Extract<TextTone, 'ink' | 'overdue'>;
-  label?: string;
-  hint: string;
-  onPress: () => void;
-  testID: string;
-}) {
-  const { pressed, pressHandlers } = usePressed();
+function DetailSkeleton() {
+  const { theme } = useUnistyles();
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={label ?? `${value}, ${caption}`}
-      accessibilityHint={hint}
-      onPress={onPress}
-      style={styles.tileSlot}
-      {...pressHandlers}
-    >
-      <PressScale pressed={pressed} style={styles.tileSlot}>
-        <View style={styles.tile}>
-          <Icon name={icon} size="stat" tone="ink" fixed />
-          {kind === 'status' ? (
-            <Text step="body" weight={500} tone={tone} numberOfLines={1} adjustsFontSizeToFit style={styles.tileValue}>
-              {value}
-            </Text>
-          ) : (
-            <Text step="title2" weight={300} numberOfLines={1} adjustsFontSizeToFit style={[styles.tileValue, styles.tileNumber]}>
-              {value}
-            </Text>
-          )}
-          <Text step="caption" weight={500} tone="muted" numberOfLines={1} style={styles.tileCaption}>
-            {caption}
-          </Text>
-        </View>
-      </PressScale>
-    </Pressable>
+    <SkeletonGroup testID="vehicle-loading">
+      <View style={styles.loading}>
+        <Skeleton width="72%" height={theme.size.hero} round="3xl" />
+      </View>
+      <View style={styles.head}>
+        <TextSkeleton step="largeTitle" width="65%" />
+        <TextSkeleton width="40%" />
+      </View>
+    </SkeletonGroup>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  section: {
+  edit: {
+    minHeight: theme.size.target,
+    justifyContent: 'center',
+    paddingHorizontal: theme.space[2],
+  },
+  state: {
+    paddingTop: theme.space[10],
     paddingHorizontal: theme.space[4],
   },
-  body: {
-    gap: theme.space[5],
-    paddingHorizontal: theme.space[4],
-    paddingBottom: theme.space[6],
-  },
-  headerTitle: {
+  loading: {
     alignItems: 'center',
+    paddingVertical: theme.space[6],
   },
-  hero: {
-    height: HERO_HEIGHT,
-    marginTop: -theme.space[2],
-    overflow: 'hidden',
+  head: {
+    gap: theme.space[1],
+    paddingTop: theme.space[4],
+    paddingHorizontal: theme.space[5],
   },
-  tiles: {
+  details: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     gap: theme.space[2.5],
   },
-  tileSlot: {
-    flex: 1,
-  },
-  tile: {
-    flexGrow: 1,
-    padding: theme.space[3.5],
-    borderRadius: theme.radius['3xl'],
+  plate: {
+    paddingHorizontal: theme.space[2],
+    paddingVertical: theme.space[0.5],
+    borderRadius: theme.radius.sm,
     borderCurve: 'continuous',
+    borderWidth: theme.size.border.thin,
+    borderColor: theme.colors.line,
     backgroundColor: theme.colors.surface,
-    boxShadow: theme.shadow.card,
   },
-  tileValue: {
-    marginTop: theme.space[2],
-  },
-  tileNumber: {
-    fontVariant: ['tabular-nums'],
-  },
-  tileCaption: {
-    marginTop: theme.space[1.5],
-  },
-  probe: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    pointerEvents: 'none',
+  body: {
+    gap: theme.space[4],
+    paddingTop: theme.space[4],
+    paddingHorizontal: theme.space[4],
   },
 }));

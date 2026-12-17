@@ -20,6 +20,7 @@ export type Database = {
           day: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           day: string
@@ -45,6 +46,7 @@ export type Database = {
           updated_at: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           canceled_at?: string | null
           created_at?: string
@@ -92,16 +94,17 @@ export type Database = {
           created_at: string
           id: string
           role: Database["public"]["Enums"]["chat_role"]
-          sources: Json
+          sources: NonNullable<Json>
           user_id: string
           vehicle_id: string | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
           id?: string
           role: Database["public"]["Enums"]["chat_role"]
-          sources?: Json
+          sources?: NonNullable<Json>
           user_id: string
           vehicle_id?: string | null
         }
@@ -110,7 +113,7 @@ export type Database = {
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["chat_role"]
-          sources?: Json
+          sources?: NonNullable<Json>
           user_id?: string
           vehicle_id?: string | null
         }
@@ -132,6 +135,7 @@ export type Database = {
           user_id: string
           vehicle_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estimate_id: string
@@ -174,11 +178,12 @@ export type Database = {
           id: string
           model: string
           query: string
-          result: Json
-          sources: Json
+          result: NonNullable<Json>
+          sources: NonNullable<Json>
           task_code: string | null
           year: number
         }
+        ComputedFields: never
         Insert: {
           brand: string
           cache_key: string
@@ -189,8 +194,8 @@ export type Database = {
           id?: string
           model: string
           query: string
-          result: Json
-          sources?: Json
+          result: NonNullable<Json>
+          sources?: NonNullable<Json>
           task_code?: string | null
           year: number
         }
@@ -204,8 +209,8 @@ export type Database = {
           id?: string
           model?: string
           query?: string
-          result?: Json
-          sources?: Json
+          result?: NonNullable<Json>
+          sources?: NonNullable<Json>
           task_code?: string | null
           year?: number
         }
@@ -230,6 +235,7 @@ export type Database = {
           source_url: string | null
           task_code: string
         }
+        ComputedFields: never
         Insert: {
           distance_km?: number | null
           months?: number | null
@@ -279,12 +285,13 @@ export type Database = {
           looked_up_at: string | null
           market: string
           model_key: string
-          sources: Json
+          sources: NonNullable<Json>
           status: Database["public"]["Enums"]["schedule_status"]
           summary: string | null
           updated_at: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           body_type?: Database["public"]["Enums"]["body_type"] | null
           brand_key: string
@@ -296,7 +303,7 @@ export type Database = {
           looked_up_at?: string | null
           market?: string
           model_key: string
-          sources?: Json
+          sources?: NonNullable<Json>
           status?: Database["public"]["Enums"]["schedule_status"]
           summary?: string | null
           updated_at?: string
@@ -313,7 +320,7 @@ export type Database = {
           looked_up_at?: string | null
           market?: string
           model_key?: string
-          sources?: Json
+          sources?: NonNullable<Json>
           status?: Database["public"]["Enums"]["schedule_status"]
           summary?: string | null
           updated_at?: string
@@ -331,6 +338,7 @@ export type Database = {
           plain_name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           description: string
@@ -360,6 +368,7 @@ export type Database = {
           updated_at: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -404,6 +413,7 @@ export type Database = {
           updated_at: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           body_type?: Database["public"]["Enums"]["body_type"] | null
@@ -446,21 +456,28 @@ export type Database = {
           country: Database["public"]["Enums"]["country_code"] | null
           created_at: string
           display_name: string | null
+          goals: string[]
           knowledge_level: Database["public"]["Enums"]["knowledge_level"] | null
+          notice_distance_km: number
           notifications_enabled: boolean
+          notify_appointments: boolean
           onboarded_at: string | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: Database["public"]["Enums"]["country_code"] | null
           created_at?: string
           display_name?: string | null
+          goals?: string[]
           knowledge_level?:
             | Database["public"]["Enums"]["knowledge_level"]
             | null
+          notice_distance_km?: number
           notifications_enabled?: boolean
+          notify_appointments?: boolean
           onboarded_at?: string | null
           updated_at?: string
           user_id: string
@@ -470,10 +487,13 @@ export type Database = {
           country?: Database["public"]["Enums"]["country_code"] | null
           created_at?: string
           display_name?: string | null
+          goals?: string[]
           knowledge_level?:
             | Database["public"]["Enums"]["knowledge_level"]
             | null
+          notice_distance_km?: number
           notifications_enabled?: boolean
+          notify_appointments?: boolean
           onboarded_at?: string | null
           updated_at?: string
           user_id?: string
@@ -489,6 +509,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -518,6 +539,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_name?: string | null
@@ -545,16 +567,21 @@ export type Database = {
           last_unknown: boolean
           remembered_on: string | null
           remembered_reading: number | null
+          snooze_count: number
           snoozed_until: string | null
+          snoozed_until_reading: number | null
           task_code: string
           updated_at: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           last_unknown?: boolean
           remembered_on?: string | null
           remembered_reading?: number | null
+          snooze_count?: number
           snoozed_until?: string | null
+          snoozed_until_reading?: number | null
           task_code: string
           updated_at?: string
           vehicle_id: string
@@ -563,7 +590,9 @@ export type Database = {
           last_unknown?: boolean
           remembered_on?: string | null
           remembered_reading?: number | null
+          snooze_count?: number
           snoozed_until?: string | null
+          snoozed_until_reading?: number | null
           task_code?: string
           updated_at?: string
           vehicle_id?: string
@@ -593,10 +622,12 @@ export type Database = {
           due_on: string
           id: string
           notes: string | null
+          repeats_yearly: boolean
           title: string
           updated_at: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -604,6 +635,7 @@ export type Database = {
           due_on: string
           id?: string
           notes?: string | null
+          repeats_yearly?: boolean
           title: string
           updated_at?: string
           vehicle_id: string
@@ -615,6 +647,7 @@ export type Database = {
           due_on?: string
           id?: string
           notes?: string | null
+          repeats_yearly?: boolean
           title?: string
           updated_at?: string
           vehicle_id?: string
@@ -639,6 +672,7 @@ export type Database = {
           updated_at: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           days_per_week: number
@@ -679,6 +713,7 @@ export type Database = {
           task_code: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cost?: number | null
           created_at?: string
@@ -733,6 +768,7 @@ export type Database = {
           updated_at: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -795,8 +831,11 @@ export type Database = {
           trim_level: string | null
           updated_at: string
           user_id: string
+          weekly_distance: number | null
+          weekly_distance_fixed: boolean
           year: number
         }
+        ComputedFields: never
         Insert: {
           body_type?: Database["public"]["Enums"]["body_type"] | null
           brand: string
@@ -813,6 +852,8 @@ export type Database = {
           trim_level?: string | null
           updated_at?: string
           user_id: string
+          weekly_distance?: number | null
+          weekly_distance_fixed?: boolean
           year: number
         }
         Update: {
@@ -831,6 +872,8 @@ export type Database = {
           trim_level?: string | null
           updated_at?: string
           user_id?: string
+          weekly_distance?: number | null
+          weekly_distance_fixed?: boolean
           year?: number
         }
         Relationships: [
@@ -855,8 +898,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      invoke_push_receipts: { Args: never; Returns: undefined }
-      invoke_reminders_daily: { Args: never; Returns: undefined }
+      invoke_push_receipts: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      invoke_reminders_daily: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       owns_vehicle: { Args: { p_vehicle_id: string }; Returns: boolean }
       register_push_token: {
         Args: { p_device_name?: string; p_platform: string; p_token: string }

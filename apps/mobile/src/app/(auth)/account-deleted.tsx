@@ -5,9 +5,10 @@ import { StyleSheet } from 'react-native-unistyles';
 import { acknowledgeAccountDeleted } from '@/auth/session';
 import { Button } from '@/ui/button';
 import { EmptyState } from '@/ui/feedback';
+import { Sky } from '@/ui/sky';
 
 // Shown when this device's session belongs to an account that no longer
-// exists: deleted here, in the PWA, or on another phone. Nothing of the
+// exists: deleted here or on another phone. Nothing of the
 // person is left on the device by the time it shows. «Entendido» opens the
 // sign-in screen.
 export default function AccountDeletedScreen() {
@@ -15,6 +16,7 @@ export default function AccountDeletedScreen() {
 
   return (
     <View testID="account-deleted-screen" style={styles.screen}>
+      <Sky strength={0.6} />
       <EmptyState
         testID="account-deleted"
         icon="check"

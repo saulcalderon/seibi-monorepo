@@ -16,7 +16,14 @@ export type Routine = {
 export type UsageRate = {
   /** Distance per day in the Vehicle's Odometer measure. */
   perDay: number
-  source: 'readings' | 'routines'
+  source: 'readings' | 'stated' | 'routines'
+}
+
+/** How far the person says they drive in a week, in the Vehicle's Odometer measure. */
+export type StatedUsage = {
+  perWeek: number
+  /** The person corrected the estimate, so it also wins over the readings. */
+  fixed: boolean
 }
 
 export const KM_PER_MILE = 1.609344
@@ -54,13 +61,20 @@ export const MIN_USAGE_SPAN_DAYS = 7
 
 /**
  * Usage rate from recent Mileage readings (at least two, a week apart);
- * otherwise from Routines; otherwise null and Seibi asks.
+ * otherwise from what the person said they drive a week; otherwise from
+ * Routines (the PWA's); otherwise null and Seibi asks. A corrected estimate
+ * (`fixed`) comes before the readings.
  */
 export function usageRate(
   readings: readonly MileageReading[],
   routines: readonly Routine[],
   today: string,
+  stated: StatedUsage | null = null,
 ): UsageRate | null {
+  const said: UsageRate | null =
+    stated && stated.perWeek > 0 ? { perDay: stated.perWeek / 7, source: 'stated' } : null
+  if (said && stated?.fixed) return said
+
   const perDate = new Map<string, number>()
   for (const r of readings) {
     const age = daysBetween(r.recordedOn, today)
@@ -77,6 +91,8 @@ export function usageRate(
       return { perDay: distance / span, source: 'readings' }
     }
   }
+
+  if (said) return said
 
   const weekly = routines.reduce(
     (sum, r) => sum + Math.max(0, r.roundTripDistance) * clampDays(r.daysPerWeek),

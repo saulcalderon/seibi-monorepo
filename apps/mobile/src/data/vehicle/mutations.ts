@@ -70,6 +70,17 @@ export function useUpdateVehicle() {
   });
 }
 
+/** «Uso estimado»: what the person drives a week. `fixed` once they correct it, so it wins over the readings; null clears it. */
+export function useSaveWeeklyDistance() {
+  return useGarageMutation(async ({ vehicleId, perWeek, fixed }: { vehicleId: string; perWeek: number | null; fixed: boolean }) => {
+    const { error } = await supabase
+      .from('vehicles')
+      .update({ weekly_distance: perWeek === null ? null : Math.round(perWeek), weekly_distance_fixed: fixed && perWeek !== null })
+      .eq('id', vehicleId);
+    if (error) throw error;
+  });
+}
+
 /** Withdrawn, not destroyed: its Services and readings stay (CONTEXT.md). */
 export function useWithdrawVehicle() {
   return useGarageMutation(async (vehicleId: string) => {

@@ -106,7 +106,7 @@ export function useSaveService() {
     if (codes.length > 0) {
       const { error } = await supabase
         .from('reminder_states')
-        .update({ last_unknown: false, snoozed_until: null })
+        .update({ last_unknown: false, snoozed_until: null, snoozed_until_reading: null, snooze_count: 0 })
         .eq('vehicle_id', input.vehicleId)
         .in('task_code', codes);
       if (error) throw error;

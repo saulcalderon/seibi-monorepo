@@ -50,6 +50,8 @@ export type ManualReminder = {
   notes: string | null;
   dueOn: string;
   doneAt: string | null;
+  /** «Repetir cada año»: done, it moves to next year instead of closing. */
+  repeatsYearly: boolean;
 };
 
 export type RoutineRecord = {
@@ -63,6 +65,10 @@ export type ReminderStateRecord = {
   taskCode: string;
   lastUnknown: boolean;
   snoozedUntil: string | null;
+  /** «Posponer 500 km»: snoozed until the odometer reaches this. */
+  snoozedUntilReading: number | null;
+  /** How many times it has been snoozed since it was last done. */
+  snoozeCount: number;
   rememberedOn: string | null;
   rememberedReading: number | null;
 };
@@ -81,7 +87,7 @@ export type ScheduleInfo = {
 export type RenderInfo = {
   status: Database['public']['Enums']['render_status'];
   posterUrl: string | null;
-  /** fal is still drawing the poster: the Vehicle shows its body-type silhouette. */
+  /** Its image is being made: a stand-in of its body type shows meanwhile. */
   generating: boolean;
 };
 
@@ -96,6 +102,10 @@ export type VehicleRecord = {
   color: string | null;
   bodyType: BodyType | null;
   measure: OdometerMeasure;
+  /** What the person says they drive a week, in the Vehicle's measure. */
+  weeklyDistance: number | null;
+  /** They corrected it by hand, so it wins over the readings. */
+  weeklyDistanceFixed: boolean;
   withdrawnAt: string | null;
   createdAt: string;
   readings: MileageRecord[];
@@ -125,6 +135,8 @@ export type VehicleView = VehicleRecord & {
   openManualReminders: ManualReminder[];
   /** Appointments from today on, not canceled or completed. */
   upcomingAppointments: Appointment[];
+  /** Appointments whose day went by with nothing recorded, latest first: «¿Ya fuiste al taller?». */
+  pastAppointments: Appointment[];
   /** Whether Reminders run on a cited schedule for this model. */
   scheduleSource: 'model' | 'general' | 'pending';
 };

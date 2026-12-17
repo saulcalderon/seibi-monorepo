@@ -31,7 +31,7 @@ export function SelectControl<T extends string | number>({ label, value, onChang
       }}
     >
       <View accessible accessibilityRole="button" accessibilityLabel={chosen ? `${label}, ${chosen.label}` : label} style={styles.select}>
-        <Text step="callout" style={styles.value}>
+        <Text step="headline" style={styles.value}>
           {chosen?.label}
         </Text>
         <Icon name="expand" size="sm" tone="muted" />
@@ -64,7 +64,7 @@ export function DateControl({ label, value, onChange, minimumDate, maximumDate, 
         modifiers={[
           datePickerStyle('compact'),
           labelsHidden(),
-          tint(theme.colors.radiant),
+          tint(theme.colors.accent),
           environment('locale', i18n.language),
         ]}
       />

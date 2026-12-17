@@ -1,11 +1,13 @@
 // Hand-written Reminders (stored) and the per-task state of derived ones
 // (`reminder_states`: «No sé», snoozes, a remembered last time). Derived
 // Reminders themselves are computed by the engine, never stored.
+import { isoDate } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 
+import type { ManualReminder } from '../garage/types';
 import { useGarageMutation } from '../garage/use-garage';
 
-import { manualReminderRow, type ManualReminderInput } from './rules';
+import { manualReminderRow, nextYearly, type ManualReminderInput } from './rules';
 
 export type { ManualReminderInput } from './rules';
 
@@ -19,13 +21,16 @@ export function useSaveManualReminder() {
   });
 }
 
+/** Done. One that repeats every year moves to its next day and resolves to it; any other closes. */
 export function useCompleteManualReminder() {
-  return useGarageMutation(async ({ id, done }: { id: string; done: boolean }) => {
+  return useGarageMutation(async (reminder: Pick<ManualReminder, 'id' | 'dueOn' | 'repeatsYearly'>) => {
+    const next = reminder.repeatsYearly ? nextYearly(reminder.dueOn, isoDate()) : null;
     const { error } = await supabase
       .from('reminders')
-      .update({ done_at: done ? new Date().toISOString() : null })
-      .eq('id', id);
+      .update(next ? { due_on: next } : { done_at: new Date().toISOString() })
+      .eq('id', reminder.id);
     if (error) throw error;
+    return next;
   });
 }
 
@@ -39,6 +44,8 @@ export function useDeleteManualReminder() {
 export type ReminderStatePatch = {
   last_unknown?: boolean;
   snoozed_until?: string | null;
+  snoozed_until_reading?: number | null;
+  snooze_count?: number;
   remembered_on?: string | null;
   remembered_reading?: number | null;
 };

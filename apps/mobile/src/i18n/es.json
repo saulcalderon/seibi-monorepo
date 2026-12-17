@@ -3,7 +3,8 @@
     "home": "Inicio",
     "fleet": "Mi flota",
     "reminders": "Avisos",
-    "estimates": "Estimados"
+    "estimates": "Asistente",
+    "remindersOverdue": "Avisos, hay algo vencido"
   },
   "shell": {
     "actions": "Acciones rápidas",
@@ -12,121 +13,124 @@
   "actions": {
     "title": "¿Qué quieres hacer?",
     "service": {
-      "title": "Registrar un Servicio",
+      "title": "Registrar servicio",
       "body": "Mantenimiento, reparación o piezas"
     },
     "mileage": {
-      "title": "Actualizar Kilometraje",
-      "body": "El número del odómetro hoy"
+      "title": "Actualizar kilometraje",
+      "none": "Aún no hay lecturas",
+      "now": "Ahora: {{reading}}"
     },
     "appointment": {
-      "title": "Agendar Cita",
-      "body": "Un mantenimiento que harás"
+      "title": "Agendar cita"
+    },
+    "general": "En tu flota",
+    "reminder": {
+      "title": "Nuevo aviso"
+    },
+    "vehicle": {
+      "title": "Agregar carro"
     }
   },
-  "placeholder": {
-    "mileage": "Aquí anotarás el número que marca hoy el odómetro de tu Vehículo.",
-    "close": "Cerrar"
-  },
   "home": {
-    "stage": {
-      "label": "Tus Vehículos",
-      "vehicle": "{{name}}, {{details}}",
-      "open": "Abre sus detalles",
-      "position": "{{name}}, {{index}} de {{count}}",
-      "previous": "Vehículo anterior",
-      "next": "Vehículo siguiente",
-      "poster": "{{name}} {{year}} (ilustración)"
-    },
     "mileage": {
-      "label": "Kilometraje",
-      "none": "Sin lectura",
       "spoken": "Kilometraje: {{value}} {{measure}}",
       "update": "Actualizar",
-      "updateSpoken": "Actualizar Kilometraje",
+      "updateSpoken": "Actualizar kilometraje",
       "hintNoReadings": "Lo necesitamos para calcular tus próximos mantenimientos.",
       "hintNoUsage": "Con otra lectura sabremos cuánto lo usas.",
       "hintStale": "Tu último registro fue {{when}}."
     },
-    "status": {
-      "title": "Estado",
-      "allClear": "Todo al día",
-      "attention": "{{count}} por atender",
-      "card": "{{task}}, {{status}}",
-      "attentionHint": "Abre el Mantenimiento de tu Vehículo"
-    },
-    "agenda": {
-      "title": "Próximos",
-      "appointment": "Cita en el taller",
-      "row": "{{title}} · {{day}}",
-      "kind": {
-        "appointment": "Cita",
-        "reminder": "Recordatorio"
-      },
-      "spoken": "{{title}}, {{day}}, {{when}}. {{kind}}",
-      "spokenPlain": "{{title}}, {{day}}, {{when}}",
-      "hint": "Abre los detalles de tu Vehículo"
-    },
     "empty": {
-      "title": "Sin Vehículos todavía",
-      "body": "Agrega tu Vehículo y te avisamos cuándo toca cada Servicio.",
-      "add": "Agregar mi Vehículo"
+      "title": "Agrega tu carro",
+      "body": "Y te decimos qué le toca y cuándo.",
+      "action": "Agregar carro"
     },
-    "fixture": {
-      "title": "Inicio de muestra"
+    "say": {
+      "start": "Empecemos con tu {{model}}",
+      "startBody": "Dinos cuánto marca y te decimos qué le toca.",
+      "overdue": "Tu {{model}} necesita {{need}}",
+      "overdueOther": "Se pasó la fecha de «{{title}}»",
+      "overdueMany": "Tu {{model}} necesita atención",
+      "overdueManyBody": "Hay {{count}} cosas vencidas. Empieza por {{first}}.",
+      "alsoSoon": "Pronto toca también: {{tasks}}.",
+      "alsoSoonMany": "Pronto tocan también {{tasks}}.",
+      "two": "{{first}} y {{second}}",
+      "restFine": "Lo demás va bien.",
+      "soon": "Tu {{model}} va bien",
+      "fine": "Tu {{model}} está al día",
+      "next": "Lo próximo: {{task}}, {{when}}.",
+      "unknown": "Cuéntanos de tu {{model}}",
+      "unknownBody": "Dinos qué le has hecho y te avisamos qué le toca.",
+      "drawing": "Estamos haciendo su imagen. Tarda cerca de un minuto."
+    },
+    "hello": "{{greeting}}, {{name}}",
+    "next": "Próximos",
+    "seeAll": "Ver todo",
+    "last": "Lo último",
+    "history": "Historial",
+    "noShop": "Sin taller",
+    "stale": "Sin conexión. Esto es lo último que guardamos.",
+    "error": "No pudimos cargar tu carro",
+    "ask": {
+      "title": "¿Cuánto marca hoy?",
+      "body": "Con ese número sabemos qué le toca.",
+      "action": "Escribir el kilometraje"
+    },
+    "emptyHistory": {
+      "title": "Sin servicios todavía",
+      "body": "Registra el primero y arma el historial de tu carro."
+    },
+    "switch": {
+      "title": "Cambiar de carro",
+      "other": "{{model}} · {{status}}",
+      "sheet": "¿Cuál carro?"
+    },
+    "year": {
+      "title": "Este año",
+      "saved": "Ahorraste {{amount}}",
+      "against": "contra el precio de agencia",
+      "investedIn": "Invertido en tu {{model}}:",
+      "invested": "invertido en tu {{model}}",
+      "spokenSaved": "Este año ahorraste {{saved}} contra el precio de agencia. Invertido en tu {{model}}: {{invested}}",
+      "spokenInvested": "Este año: {{invested}} invertido en tu {{model}}",
+      "january": "ene",
+      "december": "dic"
     }
   },
   "fleet": {
     "empty": {
       "title": "Tu flota está vacía",
-      "body": "Agrega tu primer Vehículo para ver su plan de mantenimiento y sus avisos."
+      "body": "Agrega tu primer carro para ver su plan de mantenimiento y sus avisos."
     },
-    "add": "Agregar Vehículo",
-    "addShort": "Agregar",
-    "search": "Buscar por marca, modelo, año o placa",
-    "countOne": "1 Vehículo",
-    "countMany": "{{count}} Vehículos",
-    "attentionOne": "1 requiere atención",
-    "attentionMany": "{{count}} requieren atención",
-    "summary": "{{vehicles}} · {{attention}}",
-    "filters": {
-      "label": "Filtrar Vehículos",
-      "all": "Todos",
-      "attention": "Requiere atención",
-      "ok": "Al día"
-    },
+    "add": "Agregar carro",
+    "search": "Buscar",
     "noResults": {
       "title": "Sin resultados",
-      "query": "Ningún Vehículo coincide con “{{query}}”.",
-      "filter": "Ningún Vehículo en este filtro.",
+      "query": "Ningún carro coincide con “{{query}}”.",
       "showAll": "Ver todos"
     },
     "card": {
-      "noOdometer": "Sin km",
-      "noData": "Sin datos",
-      "home": "En Inicio",
-      "spoken": "{{name}} {{year}}, {{details}}, {{status}}",
-      "spokenHome": "{{name}} {{year}}, en Inicio, {{details}}, {{status}}",
-      "plateAndOdometer": "{{plate}} · {{odometer}}",
-      "platePrefix": "{{plate}} · ",
-      "more": "Más acciones para {{name}}",
-      "edit": "Editar Vehículo",
+      "noOdometer": "Sin kilometraje",
       "withdraw": "Retirar de mi flota"
     },
     "withdrawn": {
-      "show": "Ver Vehículos retirados ({{count}})",
-      "hide": "Ocultar Vehículos retirados ({{count}})",
-      "rowOne": "{{year}} · Retirado · se elimina en 1 día",
-      "rowMany": "{{year}} · Retirado · se elimina en {{days}} días",
       "restore": "Restaurar",
       "restoreSpoken": "Restaurar {{name}} {{year}}",
-      "restored": "Vehículo restaurado"
-    }
+      "restored": "Carro restaurado",
+      "title_one": "{{count}} carro retirado",
+      "title_other": "{{count}} carros retirados",
+      "left_one": "{{year}} · se elimina en {{count}} día",
+      "left_other": "{{year}} · se elimina en {{count}} días"
+    },
+    "searchPlaceholder": "Marca, modelo, año o placa",
+    "error": "No pudimos cargar tus carros",
+    "second": "Agrega el segundo carro de la casa y sus avisos salen juntos."
   },
   "vehicleForm": {
-    "addTitle": "Agregar Vehículo",
-    "editTitle": "Editar Vehículo",
-    "intro": "Con la marca, el modelo y el año buscamos el plan de mantenimiento de tu Vehículo.",
+    "addTitle": "Agregar carro",
+    "editTitle": "Editar carro",
+    "intro": "Con la marca, el modelo y el año buscamos el plan de mantenimiento de tu carro.",
     "close": "Cancelar",
     "brand": "Marca",
     "brandPlaceholder": "Toyota, Nissan, Hyundai…",
@@ -135,7 +139,7 @@
     "model": "Modelo",
     "modelPlaceholder": "Corolla, Sentra, Tucson…",
     "modelNeedsBrandYear": "Primero elige marca y año",
-    "modelHint": "¿No aparece? Escríbelo como está en tu tarjeta de circulación.",
+    "modelHint": "¿No aparece? Escríbelo arriba, como está en tu tarjeta de circulación.",
     "engine": "Motor",
     "enginePlaceholder": "1.8L, 2.0 turbo",
     "trim": "Versión",
@@ -151,142 +155,78 @@
     "mi": "Millas",
     "odometer": "Kilometraje actual",
     "odometerPlaceholder": "Ej. 45,000",
-    "odometerHint": "Es el número del odómetro hoy. Con él calculamos tus próximos mantenimientos.",
-    "submitAdd": "Agregar Vehículo",
+    "odometerHint": "Es el número del odómetro hoy. Si no lo sabes, déjalo vacío.",
+    "submitAdd": "Agregar carro",
     "submitEdit": "Guardar cambios",
-    "added": "Vehículo agregado",
-    "updated": "Vehículo actualizado",
+    "added": "Tu {{model}} está en tu flota",
+    "updated": "Cambios guardados",
     "pickHint": "Abre la lista para elegir",
     "discard": {
       "title": "¿Descartar los cambios?",
-      "message": "Lo que escribiste en este Vehículo no se guardará.",
+      "message": "Lo que escribiste en este carro no se guardará.",
       "confirm": "Descartar",
       "keep": "Seguir editando"
-    }
+    },
+    "choose": "Elegir",
+    "choosePaint": "Elige el color",
+    "details": "Placa y motor",
+    "modelNext": "Ahora elige el modelo."
   },
   "picker": {
     "searchBrand": "Buscar marca",
-    "searchYear": "Buscar año",
     "searchModel": "Buscar modelo",
     "popular": "Marcas populares",
     "allBrands": "Todas las marcas",
-    "models": "Modelos {{year}}",
-    "use": "Usar “{{value}}”",
+    "models": "Modelos de {{brand}}",
+    "use": "Usar «{{value}}»",
     "useSpoken": "Usar {{value}}, escrito por ti",
     "chosen": "{{value}}, elegido",
     "failed": "No pudimos cargar la lista. Puedes escribirlo tú en la búsqueda.",
     "typeIt": "Escribe el nombre en la búsqueda, como está en tu tarjeta de circulación.",
-    "nothing": "Nada coincide con “{{query}}”.",
     "cancel": "Cancelar"
   },
   "withdraw": {
     "title": "Retirar {{name}}",
-    "body": "Lleva un registro de {{span}}{{services}}. Sale de tu flota y de Inicio. Puedes restaurarlo durante 30 días. Después se elimina el Vehículo y su registro.",
-    "servicesOne": ", con 1 Servicio",
-    "servicesMany": ", con {{count}} Servicios",
+    "body": "Lleva un registro de {{span}}{{services}}. Sale de tu flota y de Inicio. Puedes restaurarlo durante 30 días. Después se elimina el carro y su registro.",
+    "servicesOne": ", con 1 servicio",
+    "servicesMany": ", con {{count}} servicios",
     "spanDayOne": "1 día",
     "spanDays": "{{count}} días",
     "spanYearOne": "1 año",
     "spanYears": "{{count}} años",
     "confirm": "Retirar",
     "cancel": "Cancelar",
-    "done": "Vehículo retirado"
+    "done": "Carro retirado"
   },
   "reminders": {
-    "snoozed": "Pospuesto",
-    "add": "Nuevo Recordatorio",
-    "addShort": "Nuevo",
     "empty": {
       "title": "Aún no hay avisos",
-      "body": "Agrega un Vehículo y te diremos qué mantenimiento le toca y cuándo.",
-      "action": "Agregar Vehículo"
+      "body": "Agrega tu carro y te diremos qué le toca y cuándo.",
+      "action": "Agregar carro"
     },
-    "badge": {
-      "pending": "{{count}} por atender",
-      "noData": "Sin datos",
-      "ok": "Al día"
-    },
-    "others": {
-      "lead": "{{name}} · {{count}} por atender",
-      "leadMore": "{{name}} · {{count}} por atender · y {{more}} más",
-      "show": "Ver tus otros Vehículos",
-      "hide": "Ocultar tus otros Vehículos",
-      "row": "{{name}}, {{detail}}, {{status}}"
-    },
-    "nothingPending": "Nada pendiente. Te avisaremos cuando se acerque el próximo.",
-    "appointment": "Cita",
-    "appointmentShop": "Cita · {{shop}}",
     "done": "Hecho",
-    "doneSpoken": "Hecho: {{title}}",
-    "delete": "Eliminar recordatorio",
-    "deleteSpoken": "Eliminar recordatorio: {{title}}",
-    "deleted": "Recordatorio eliminado",
-    "unknownRow": {
-      "title_one": "{{count}} tarea sin fecha",
-      "title_other": "{{count}} tareas sin fecha",
-      "body": "Dinos cuándo fue la última vez"
-    },
-    "groups": {
-      "soon": "Por vencer",
-      "ok": "Al día",
-      "snoozed": "Pospuestos",
-      "soonEmpty": "Nada por vencer. Te avisaremos cuando se acerque.",
-      "spoken": "{{title}}, {{count}}"
-    },
+    "deleted": "Aviso eliminado",
     "push": {
       "title": "Recibe los avisos en tu teléfono",
       "body": "Una notificación cuando algo se acerque. Nada más.",
       "action": "Activar"
     },
-    "history": {
-      "title": "Completa tu historial",
-      "body_one": "No sabemos cuándo fue la última vez de {{count}} tarea. Con una fecha aproximada basta.",
-      "body_other": "No sabemos cuándo fue la última vez de {{count}} tareas. Con una fecha aproximada basta.",
-      "dontKnow": "En {{count}} dijiste «No sé»: conviene revisarlas en tu próximo Servicio.",
-      "dontKnowChip": "{{task}}, dijiste «No sé»",
-      "more": "Ver {{count}} más",
-      "less": "Ver menos"
-    },
     "detail": {
-      "used": "Intervalo usado",
-      "frequency": "Frecuencia",
-      "severe": "{{interval}} (uso severo)",
-      "lastDone": "Última vez",
-      "approximate": "{{day}} (aproximado)",
-      "dueAt": "Toca a los",
-      "dueOr": "{{reading}} o el {{day}}",
-      "source": "Fuente",
-      "sourceModel": "Plan del fabricante para tu {{brand}} {{model}}",
-      "sourceGeneral": "Recomendación general, no específica de tu modelo",
-      "recordService": "Ya lo hice: registrar Servicio",
-      "askLast": "Decir cuándo fue la última vez",
       "estimate": "¿Cuánto cuesta?",
-      "snooze": "Posponer {{days}} días",
-      "restore": "Reactivar aviso",
-      "snoozedToast": "Pospuesto {{days}} días",
       "restored": "Aviso reactivado",
       "gone": "Este aviso ya no aplica.",
-      "openSpoken": "{{task}}, {{status}}, {{due}}",
-      "schedule": "Agendar"
+      "goneTitle": "Este aviso ya no está",
+      "askTitle": "¿Cuándo fue la última vez?",
+      "askBody": "Con una idea basta para calcular la próxima.",
+      "did": "Ya lo hice"
     },
     "lastDone": {
-      "title": "¿Cuándo fue “{{task}}”?",
-      "body": "Con una fecha aproximada ya podemos calcular el próximo.",
-      "ranges": {
-        "underMonth": "Hace menos de 1 mes",
-        "oneToThree": "Hace 1 a 3 meses",
-        "threeToSix": "Hace 3 a 6 meses",
-        "sixToTwelve": "Hace 6 a 12 meses",
-        "overYear": "Hace más de un año"
-      },
       "exact": "Sé la fecha exacta",
       "date": "Fecha",
       "reading": "Kilometraje ese día",
       "saveDate": "Guardar fecha",
-      "invoice": "Tengo la factura: registrar el Servicio completo",
-      "dontKnow": "No sé",
+      "invoice": "Tengo la factura: registrar el servicio completo",
       "saved": "Listo, ya calculamos el próximo",
-      "dontKnowSaved": "Anotado. Te recomendamos revisarlo pronto.",
       "discard": {
         "title": "¿Descartar los cambios?",
         "body": "Lo que escribiste se pierde.",
@@ -295,72 +235,100 @@
       }
     },
     "form": {
-      "title": "Nuevo Recordatorio",
-      "body": "Para cosas con fecha: marchamo, seguro, revisión técnica, garantía…",
-      "vehicle": "Vehículo",
+      "title": "Nuevo aviso",
       "what": "¿Qué quieres recordar?",
       "placeholder": "Renovar el seguro",
       "date": "Fecha",
-      "notes": "Notas",
       "save": "Guardar",
-      "saved": "Recordatorio guardado",
+      "saved": "Aviso guardado",
       "discard": {
         "title": "¿Descartar los cambios?",
         "body": "Lo que escribiste se pierde.",
         "confirm": "Descartar",
         "cancel": "Seguir editando"
+      },
+      "titleEdit": "Editar aviso",
+      "savedFor": "Para el {{day}}",
+      "yearly": "Repetir cada año",
+      "ideas": {
+        "insurance": "Seguro",
+        "card": "Tarjeta de circulación",
+        "warranty": "Garantía"
       }
     },
-    "noMileage": "Sin Kilometraje",
     "deleteAsk": "¿Eliminar «{{title}}»?",
     "deleteConfirm": "Eliminar",
-    "deleteCancel": "Cancelar",
-    "close": "Cerrar",
-    "appointmentDoneSpoken": "Hecho: registrar el Servicio de la Cita del {{day}}"
+    "error": "No pudimos cargar tus avisos",
+    "later": "Más adelante",
+    "showAll": "Ver los {{count}}",
+    "showLess": "Ver menos",
+    "snoozedCount_one": "{{count}} pospuesto",
+    "snoozedCount_other": "{{count}} pospuestos",
+    "filter": {
+      "all": "Todos"
+    },
+    "unknownAll": {
+      "title": "Cuéntanos qué le has hecho",
+      "body": "Con la última vez de cada cosa sabemos qué le toca. Una fecha aproximada basta."
+    },
+    "clear": {
+      "title": "Todo al día",
+      "body": "No hay nada que hacer. Te avisamos cuando se acerque lo próximo."
+    },
+    "manual": {
+      "next": "El próximo: {{day}}",
+      "yearly": "Se repite cada año",
+      "complete": "Marcar como hecho"
+    }
   },
   "appointments": {
     "form": {
-      "title": "Agendar Cita",
-      "body": "Guarda la fecha de un mantenimiento que harás. Cuando lo hagas, lo marcas como hecho.",
-      "vehicle": "Vehículo",
-      "date": "Fecha",
+      "title": "Agendar cita",
+      "date": "¿Qué día?",
       "what": "¿Para qué es?",
       "shop": "Taller",
-      "notes": "Notas",
-      "save": "Guardar Cita",
+      "save": "Guardar cita",
       "saved": "Cita guardada",
       "discard": {
-        "title": "¿Descartar la Cita?",
+        "title": "¿Descartar la cita?",
         "body": "Lo que escribiste se pierde.",
         "confirm": "Descartar",
         "cancel": "Seguir editando"
-      }
+      },
+      "titleEdit": "Cambiar cita",
+      "saveEdit": "Guardar cambios",
+      "updated": "Cita cambiada",
+      "tomorrow": "Mañana",
+      "other": "Otro día",
+      "told": "Te avisamos el día antes."
+    },
+    "title": "Citas",
+    "one": "Cita en el taller",
+    "told": "Te avisamos el {{day}}",
+    "change": "Cambiar",
+    "plan": "Agendar cita",
+    "see": "Ver la cita",
+    "gone": "Esta cita ya no existe.",
+    "went": {
+      "title": "¿Ya fuiste al taller?",
+      "yes": "Sí, registrarlo",
+      "no": "Aún no"
+    },
+    "cancel": {
+      "ask": "¿Cancelar la cita?",
+      "body": "Sale de tus avisos. Si la hiciste con el taller, avísales también.",
+      "action": "Cancelar cita",
+      "keep": "Mantenerla",
+      "done": "Cita cancelada"
     }
   },
   "estimates": {
-    "subtitle": "Rangos de precio para tu Vehículo, en tu ciudad.",
     "empty": {
-      "title": "Agrega un Vehículo",
-      "body": "Los precios dependen de la marca, el modelo y el año. Agrega tu Vehículo para estimar.",
-      "action": "Agregar Vehículo"
-    },
-    "vehicle": {
-      "pending": "{{count}} por atender",
-      "ok": "Al día",
-      "line": "{{name}} · {{status}}",
-      "statusAfter": " · {{status}}",
-      "show": "Ver tus otros Vehículos",
-      "hide": "Ocultar tus otros Vehículos",
-      "noMileage": "Sin Kilometraje",
-      "row": "{{name}}, {{detail}}, {{status}}"
-    },
-    "mode": {
-      "label": "Modo",
-      "estimate": "Estimar precio",
-      "chat": "Chat de Seibi"
+      "title": "Agrega un carro",
+      "action": "Agregar carro"
     },
     "location": {
-      "title": "¿Dónde está tu Vehículo?",
+      "title": "¿Dónde está tu carro?",
       "body": "Los precios cambian mucho de una ciudad a otra.",
       "country": "País",
       "countryOption": "{{flag}} {{name}}",
@@ -368,18 +336,7 @@
       "cityPlaceholder": "San Salvador",
       "save": "Guardar ubicación"
     },
-    "ask": {
-      "label": "¿Qué quieres cotizar?",
-      "placeholder": "Ej. cambio de alternador, pastillas de freno",
-      "send": "Estimar",
-      "task": {
-        "overdue": "{{task}}, vencido",
-        "soon": "{{task}}, por vencer"
-      },
-      "fallback": "Consulta"
-    },
     "waiting": {
-      "spoken": "Seibi está buscando precios",
       "step0": "Buscando precios en tu zona…",
       "step1": "Comparando fuentes…",
       "step2": "Ordenando los resultados…"
@@ -387,7 +344,7 @@
     "result": {
       "meta": "{{vehicle}} {{year}} · {{place}}",
       "place": "{{city}}, {{country}}",
-      "independent": "Taller independiente",
+      "independent": "Taller",
       "dealership": "Agencia",
       "noData": "Sin datos",
       "totalSpoken": "{{label}}: {{value}}",
@@ -396,36 +353,18 @@
       "labor": "Mano de obra",
       "includes": "Suele incluir",
       "factors": "Qué mueve el precio",
-      "confidence": {
-        "high": "Confianza alta",
-        "medium": "Confianza media",
-        "low": "Confianza baja"
-      },
       "sources": "Fuentes",
       "openSource": "Abrir «{{title}}» en el navegador",
       "disclaimer": "Estimado, no presupuesto. Los precios cambian según la ciudad, el año y el motor, la calidad y el origen de la pieza, el tipo de taller, la mano de obra y la disponibilidad. Pide una cotización antes de hacer el trabajo.",
       "ask": "Preguntar",
-      "askHint": "Abre el Chat de Seibi para preguntar sobre este trabajo"
-    },
-    "past": {
-      "title": "Consultas anteriores",
-      "noRange": "Sin rango",
-      "subtitle": "{{range}} · {{day}}"
+      "askHint": "Abre el Chat de Seibi para preguntar sobre este trabajo",
+      "title": "Estimado",
+      "none": "No encontramos precios suficientes para esto en tu zona. Prueba a decirlo con otras palabras.",
+      "askFor": "Pide: {{name}}",
+      "askForSpoken": "Pide: {{name}}, número {{number}}. Compartir",
+      "askForMessage": "{{name}}, número de parte {{number}}, para {{model}}"
     },
     "chat": {
-      "intro": "Pregunta sobre tu {{vehicle}}: mantenimiento, fallas, piezas o precios. Las respuestas citan sus fuentes y los precios son estimados.",
-      "starters": {
-        "guided": {
-          "q1": "¿Qué pasa si no cambio el aceite a tiempo?",
-          "q2": "Hace un ruido al frenar, ¿es grave?",
-          "q3": "¿Qué le debo pedir al mecánico en mi próximo Servicio?"
-        },
-        "expert": {
-          "q1": "¿Qué aceite y cuántos litros lleva mi motor?",
-          "q2": "¿Cuándo toca la banda de distribución en mi modelo?",
-          "q3": "¿Pastillas cerámicas o semimetálicas para mi uso?"
-        }
-      },
       "starterHint": "Envía esta pregunta a Seibi",
       "label": "Tu pregunta",
       "placeholder": "Escribe tu pregunta",
@@ -434,267 +373,102 @@
       "mine": "Tú: {{text}}",
       "seibi": "Seibi: {{text}}",
       "reply": "Seibi respondió: {{text}}",
-      "openSource": "{{title}}, se abre en el navegador",
       "aiUse": "Cómo usamos la IA"
     }
   },
   "vehicleDetail": {
     "plate": "Placa",
-    "noPlate": "Sin placa",
-    "odometer": "Kilometraje actual",
-    "noOdometer": "Sin lecturas todavía",
-    "edit": "Editar Vehículo",
+    "edit": "Editar",
     "missing": {
-      "title": "No encontramos este Vehículo",
+      "title": "No encontramos este carro",
       "body": "Puede que lo hayas retirado de tu flota o que el enlace no sea tuyo.",
       "goFleet": "Ir a Mi flota"
     },
     "tabs": {
       "label": "Secciones",
-      "mantenimiento": "Mantenimiento",
       "historial": "Historial",
-      "uso": "Uso",
-      "datos": "Datos"
-    },
-    "tiles": {
-      "mileageSpoken": "{{value}} {{measure}} de Kilometraje",
-      "mileageNone": "Sin lectura de Kilometraje",
-      "mileageHint": "Actualiza el Kilometraje",
-      "attention": "{{count}} por atender",
-      "clear": "Al día",
-      "healthHint": "Muestra su Mantenimiento",
-      "perWeek": "por semana",
-      "usageSpoken": "{{value}} {{measure}} por semana de Uso",
-      "usageNone": "Uso por semana sin estimar todavía",
-      "usageHint": "Muestra sus Rutinas semanales"
-    },
-    "schedule": {
-      "pending": "Buscando el plan del fabricante para tu {{model}}. Mientras tanto usamos recomendaciones generales.",
-      "model": "Plan del fabricante para tu {{name}}",
-      "generalTitle": "Recomendación general, no específica de tu modelo",
-      "generalFound": "No encontramos un plan publicado por el fabricante para este modelo.",
-      "generalNone": "Aún no tenemos el plan del fabricante para este modelo.",
-      "manualNote": "Revisa el manual del propietario si lo tienes.",
-      "search": "Buscar plan del fabricante"
-    },
-    "appointments": {
-      "title": "Citas y recordatorios",
-      "workshop": "Cita en el taller",
-      "emptyHint": "Guarda fechas de citas en el taller o cosas como el seguro y la revisión técnica.",
-      "addReminder": "Recordatorio",
-      "addReminderSpoken": "Recordatorio nuevo",
-      "add": "Agendar Cita",
-      "markDone": "Marcar hecho",
-      "markDoneSpoken": "Marcar hecho: registrar el Servicio de la Cita del {{day}}",
-      "cancel": "Cancelar",
-      "cancelSpoken": "Cancelar la Cita del {{day}}",
-      "cancelAsk": "¿Cancelar la Cita del {{day}}?",
-      "cancelBody": "Sale de Avisos y del detalle del Vehículo.",
-      "cancelConfirm": "Cancelar Cita",
-      "cancelKeep": "Mantenerla",
-      "canceled": "Cita cancelada"
+      "plan": "Plan",
+      "ficha": "Ficha"
     },
     "history": {
-      "services": "Servicios",
-      "spent": "Gastado este año",
-      "record": "Registrar Servicio",
-      "emptyTitle": "Sin Servicios todavía",
-      "emptyBody": "Registra mantenimientos y reparaciones, incluso de fechas pasadas, para tener el historial completo.",
-      "readings": "Lecturas de kilometraje",
-      "repair": "Reparación",
-      "edit": "Editar",
-      "remove": "Quitar",
-      "removed": "Servicio quitado del historial",
-      "shop": "Taller: {{shop}}",
-      "cancel": "Cancelar",
-      "invoice": "Factura"
+      "emptyTitle": "Sin servicios todavía",
+      "emptyBody": "Registra lo que le hagas, también lo de antes. Un historial completo vale más al vender.",
+      "complete": "Decir qué le he hecho"
     },
     "correct": {
       "title": "Corregir lectura",
-      "description": "Si anotaste mal un número, corrígelo aquí. No afecta la fecha.",
-      "field": "Kilometraje correcto",
-      "invalid": "Escribe un número válido.",
-      "save": "Guardar corrección",
       "saved": "Lectura corregida",
-      "discard": {
-        "title": "¿Descartar la corrección?",
-        "body": "Lo que escribiste se pierde.",
-        "confirm": "Descartar",
-        "cancel": "Seguir editando"
-      }
+      "was": "{{day}}: {{reading}}",
+      "note": "Cambia solo el número. La fecha se queda igual."
     },
-    "usage": {
-      "estimated": "Uso estimado",
-      "none": "Sin datos",
-      "perWeek": "por semana",
-      "fromReadings": "Calculado con tus lecturas de kilometraje recientes.",
-      "fromRoutines": "Calculado con tus rutinas. Con dos lecturas de kilometraje será más exacto.",
-      "ask": "Agrega tus rutinas o actualiza el kilometraje dos veces con una semana de diferencia.",
-      "severe": "Tu uso cuenta como «severo» (mucho recorrido o viajes cortos). Si el fabricante tiene un plan para uso severo, lo aplicamos.",
-      "update": "Actualizar kilometraje"
-    },
-    "routines": {
-      "title": "Rutinas semanales",
-      "emptyHint": "¿Lo usas para ir al trabajo o a la universidad? Agrega esos recorridos y calcularemos mejor cuándo te toca cada mantenimiento.",
-      "roundTrip": "{{distance}} {{measure}} ida y vuelta",
-      "day_one": "día",
-      "day_other": "días",
-      "perWeek": "por semana",
-      "total": "Total de rutinas:",
-      "add": "Agregar rutina",
-      "formAdd": "Agregar Rutina",
-      "formEdit": "Editar Rutina",
-      "description": "Un recorrido que repites cada semana. Nos ayuda a calcular cuánto usas tu Vehículo.",
-      "name": "Nombre",
-      "namePlaceholder": "Trabajo",
-      "presets": {
-        "work": "Trabajo",
-        "university": "Universidad",
-        "school": "Colegio de los niños",
-        "groceries": "Supermercado",
-        "gym": "Gimnasio"
-      },
-      "missing": "Esta rutina ya no existe. Puede que la hayas eliminado.",
-      "distance": "Distancia de ida y vuelta",
-      "distanceHint": "Si no la sabes, búscala en tu app de mapas y multiplícala por dos.",
-      "days": "Días por semana",
-      "save": "Guardar Rutina",
-      "saved": "Rutina guardada",
-      "delete": "Eliminar Rutina",
-      "deleteAsk": "¿Eliminar «{{name}}»? Deja de contar para el cálculo de uso.",
-      "deleted": "Rutina eliminada",
-      "discard": {
-        "title": "¿Descartar la rutina?",
-        "body": "Lo que escribiste se pierde.",
-        "confirm": "Descartar",
-        "cancel": "Seguir editando"
-      },
-      "cancel": "Cancelar"
-    },
-    "data": {
-      "edit": "Editar datos",
-      "sources": "Fuentes del plan de mantenimiento",
-      "openA11y": "Abrir «{{title}}» en el navegador",
-      "artNote": "La imagen es una ilustración generada a partir de la marca, el modelo, el año y el color. No es una foto de tu Vehículo.",
-      "withdraw": "Retirar de mi flota",
-      "rows": {
-        "brand": "Marca",
-        "model": "Modelo",
-        "year": "Año",
-        "trim": "Versión",
-        "engine": "Motor",
-        "color": "Color",
-        "plate": "Placa",
-        "measure": "Odómetro en",
-        "km": "Kilómetros",
-        "mi": "Millas",
-        "none": "Sin dato"
-      }
-    },
-    "services": {
-      "title": "Servicios",
-      "record": "Registrar un Servicio",
-      "empty": "Todavía no hay Servicios en este Vehículo.",
-      "repair": "Reparación"
-    },
-    "reminders": {
-      "generalBadge": "General"
-    }
+    "error": "No pudimos cargar este carro"
   },
   "mileage": {
-    "title": "Actualizar kilometraje",
-    "close": "Cerrar",
-    "vehicle": "Vehículo",
-    "reading": "Kilometraje de hoy",
-    "contextNone": "{{name}} · sin registros todavía",
-    "contextLast": "{{name}} · último: {{last}}",
-    "contextWhen": "{{name}} · último: {{last}} · {{when}}",
-    "recalc": "Recalculamos tus próximos mantenimientos con este dato.",
-    "save": "Guardar",
-    "saveReading": "Guardar {{reading}}",
+    "title": "¿Cuánto marca hoy?",
     "saved": "Kilometraje actualizado",
-    "discard": {
-      "title": "¿Descartar los cambios?",
-      "body": "El número que escribiste no se guardará.",
-      "confirm": "Descartar",
-      "cancel": "Seguir escribiendo"
+    "first": "El número del odómetro de tu {{model}}",
+    "before": "Antes: {{reading}}",
+    "beforeOf": "{{model}} · antes: {{reading}}",
+    "hint": "Con este número calculamos qué le toca y cuándo.",
+    "corrections": "¿Te equivocaste antes? Corrige la lectura en la Ficha del carro.",
+    "jump": {
+      "title": "¿{{reading}}?",
+      "body": "Son {{more}} más que la última vez. Revisa que esté bien.",
+      "confirm": "Sí, está bien",
+      "cancel": "Corregir"
     }
   },
   "serviceForm": {
-    "titleNew": "Registrar Servicio",
-    "titleEdit": "Editar Servicio",
-    "description": "Puedes registrar trabajos de hoy o de fechas pasadas.",
-    "close": "Cerrar",
-    "vehicle": "Vehículo",
-    "type": {
-      "label": "Tipo de Servicio",
-      "maintenance": "Mantenimiento",
-      "repair": "Reparación"
-    },
+    "titleEdit": "Editar servicio",
+    "vehicle": "Carro",
     "whatWasDone": "¿Qué se hizo?",
-    "whatWasDoneHint": "Toca lo que hicieron. Si no aparece, agrégalo abajo.",
-    "taskPending": "{{task}}, pendiente",
-    "showAllTasks": "Ver todas las tareas",
-    "showFewerTasks": "Ver menos tareas",
-    "items_one": "{{count}} trabajo o pieza",
-    "items_other": "{{count}} trabajos o piezas",
-    "perItemCost": "Costo por pieza",
-    "totalOnly": "Solo costo total",
+    "showAllTasks": "Ver más",
+    "showFewerTasks": "Ver menos",
+    "perItemCost": "Anotar el costo de cada pieza",
     "item": {
-      "custom": "Otro trabajo o pieza",
       "name": "Nombre del trabajo o pieza",
       "namePlaceholder": "Ej. Alternador, bombillo, empaque",
       "cost": "Costo",
       "costSuffix": "USD",
       "partBrand": "Marca de la pieza",
-      "partNumber": "Número de parte",
-      "remove": "Quitar {{name}}",
-      "help": "¿Qué es {{name}}?"
+      "partNumber": "Número de parte"
     },
     "addItem": "Agregar otro trabajo o pieza",
     "date": "Fecha",
     "mileage": "Kilometraje",
     "mileageHintToday": "El que marcaba el odómetro ese día. Hoy: {{current}}.",
-    "mileageHint": "El número que marcaba el odómetro ese día.",
     "totalCost": "Costo total",
-    "totalCostSuffix": "USD",
-    "itemsTotal": "Total: {{total}}",
-    "itemsTotalLabel": "Total:",
     "shop": "Taller",
-    "shopPlaceholder": "Nombre del taller o agencia",
     "notes": "Notas",
     "notesPlaceholder": "Lo que te dijo el mecánico, garantía, etc.",
-    "saveNew": "Guardar Servicio",
+    "saveNew": "Guardar servicio",
     "saveEdit": "Guardar cambios",
     "saved": "Servicio registrado",
     "updated": "Servicio actualizado",
     "withdraw": {
-      "action": "Quitar del historial",
-      "title": "¿Quitar este Servicio del historial?",
+      "title": "¿Quitar este servicio del historial?",
       "body": "El kilometraje registrado se conserva.",
       "confirm": "Quitar",
-      "cancel": "Cancelar",
       "done": "Servicio quitado del historial"
     },
     "discard": {
       "title": "¿Descartar los cambios?",
-      "body": "Lo que escribiste en este Servicio no se guardará.",
+      "body": "Lo que escribiste en este servicio no se guardará.",
       "confirm": "Descartar",
       "cancel": "Seguir editando"
     },
     "missing": {
-      "title": "No encontramos este Servicio",
       "body": "Puede que lo hayas quitado del historial o que el enlace no sea tuyo."
     },
     "invoice": {
-      "label": "Factura o recibo",
-      "attach": "Adjuntar foto",
-      "replace": "Reemplazar factura",
+      "label": "Recibo",
+      "attach": "Agregar foto del recibo",
+      "replace": "Cambiar la foto",
       "camera": "Tomar foto",
       "library": "Elegir de la galería",
-      "new": "Foto lista. Se sube al guardar.",
-      "saved": "Factura guardada",
-      "remove": "Quitar factura",
+      "new": "Foto lista. Se guarda con el servicio.",
+      "saved": "Recibo guardado",
+      "remove": "Quitar el recibo",
       "cameraFailed": "No pudimos abrir la cámara. Puedes elegir la foto de tu galería.",
       "libraryFailed": "No pudimos abrir tu galería. Intenta de nuevo o toma la foto con la cámara.",
       "denied": {
@@ -709,7 +483,15 @@
         "settings": "Abrir Ajustes",
         "cancel": "Ahora no"
       }
-    }
+    },
+    "other": "Otra cosa",
+    "optional": "Opcional",
+    "moreDetails": "Más detalles",
+    "lessDetails": "Menos detalles",
+    "repair": "Fue una reparación",
+    "fromAppointment": "Llenamos lo que ya sabíamos de tu cita. Cambia lo que haga falta.",
+    "savedMoney": "Ahorraste {{amount}} contra el precio de agencia.",
+    "totalCostSpoken": "Costo total en dólares, opcional"
   },
   "invoice": {
     "title": "Factura",
@@ -717,38 +499,35 @@
     "photo": "Foto de la factura",
     "pdf": "Esta factura es un PDF.",
     "openPdf": "Abrir PDF",
-    "missing": "Este Servicio no tiene factura."
+    "missing": "Este servicio no tiene factura."
   },
   "forms": {
     "noVehicles": {
-      "title": "Agrega un Vehículo primero",
-      "body": "Cada Servicio pertenece a un Vehículo. Agrégalo en Mi flota."
+      "body": "Cada servicio pertenece a un carro. Agrégalo en Mi flota."
     }
   },
   "profile": {
-    "title": "Perfil",
     "dev": "Desarrollo",
     "themeCheck": "theme: {{theme}} ({{source}})",
     "fallbackName": "Tu cuenta",
     "you": "Tú",
     "name": {
-      "row": "Cómo te llamamos",
+      "row": "Nombre",
       "unset": "Sin nombre",
-      "title": "¿Cómo te llamamos?",
+      "title": "¿Cómo te llamas?",
       "label": "Nombre"
     },
     "level": {
-      "row": "Nivel de conocimiento",
-      "title": "Nivel de conocimiento",
+      "row": "Lo que sabes de carros",
+      "title": "¿Cuánto sabes de carros?",
       "body": "Cambia cómo te explicamos las cosas. Tus datos y avisos no cambian.",
       "group": "Nivel"
     },
     "location": {
-      "row": "Ubicación",
+      "row": "Ciudad",
       "unset": "Sin definir",
-      "summary": "{{city}}, {{country}}",
-      "title": "Ubicación",
-      "body": "La usamos para estimar precios de tu zona.",
+      "title": "¿Dónde estás?",
+      "body": "Los precios cambian por ciudad.",
       "country": "País",
       "countryOption": "{{flag}} {{name}}",
       "city": "Ciudad"
@@ -761,26 +540,33 @@
       "confirm": "Descartar",
       "cancel": "Seguir editando"
     },
-    "preferences": "Preferencias",
     "notifications": {
-      "label": "Notificaciones de avisos",
-      "description": "Te avisamos cuando se acerque un mantenimiento.",
-      "blocked": "Bloqueadas en la configuración de tu teléfono."
+      "label": "Avisos",
+      "blocked": "Apagadas en Ajustes",
+      "title": "Notificaciones",
+      "appointments": "Citas",
+      "appointmentsNote": "El día antes"
     },
     "legal": {
-      "title": "Legal y ayuda",
-      "terms": "Términos de uso",
-      "privacy": "Política de privacidad",
+      "title": "Legal",
+      "terms": "Términos",
+      "privacy": "Privacidad",
       "contact": "Escríbenos",
       "mailFailed": "No pudimos abrir tu correo. Escríbenos a {{email}}."
     },
-    "version": "Seibi · {{version}}",
+    "version": "Versión",
     "sentryTest": {
       "title": "Pruebas",
       "action": "Enviar un error de prueba",
       "sent": "Error de prueba enviado.",
-      "crash": "Forzar un cierre por error",
-      "crashHint": "La app se cerrará. Ábrela de nuevo para enviar el informe."
+      "crash": "Forzar un cierre por error"
+    },
+    "appearance": "Apariencia",
+    "help": "Ayuda",
+    "notice": {
+      "row": "Avisar antes",
+      "value": "{{distance}} o 1 semana",
+      "body": "Lo que llegue primero."
     }
   },
   "push": {
@@ -805,55 +591,62 @@
     "start": "Empezar",
     "pager": "Diapositivas",
     "pagerValue": "{{index}} de {{count}}",
-    "position": "{{eyebrow}}, diapositiva {{index}} de {{count}}",
     "slides": {
       "what": {
-        "eyebrow": "Qué es Seibi",
-        "title": "Tu Vehículo, siempre en orden",
-        "body": "Seibi guarda todo lo que le haces a tu Vehículo y te dice qué le toca y cuándo. Uno o toda tu flota."
+        "title": "Tu carro, siempre en orden",
+        "body": "Seibi guarda todo lo que le haces a tu carro y te dice qué le toca y cuándo. Uno o toda tu flota."
       },
       "problem": {
-        "eyebrow": "El problema",
         "title": "Se acabó el “¿cuándo fue el último cambio?”",
         "body": "Los mantenimientos se olvidan, las facturas se pierden y los precios cambian de un taller a otro."
       },
       "help": {
-        "eyebrow": "Cómo te ayuda",
         "title": "Avisos según tu modelo y tu uso",
         "body": "Planes del fabricante con fuentes, avisos con tu kilometraje real y precios estimados en tu ciudad."
+      },
+      "record": {
+        "title": "Tu auto, en una ficha",
+        "body": "Todo lo que le has hecho a tu carro, en un solo lugar. Sin papelitos en la guantera."
+      },
+      "due": {
+        "title": "Sabes qué toca y cuándo",
+        "body": "Seibi te avisa antes de que se pase el cambio de aceite, los frenos o el seguro."
+      },
+      "price": {
+        "title": "Cuánto cuesta, antes de ir al taller",
+        "body": "Pregunta y ve el rango de precio en agencia y en taller, con sus fuentes."
       }
     },
     "art": {
-      "lastChange": "Último cambio",
-      "lastChangeTask": "Cambio de aceite",
-      "lastChangeWhen": "Hace 1 año",
-      "invoice": "Factura del taller",
-      "invoiceDate": "12 mar 2024",
-      "price": "Precio",
-      "priceNote": "Cambia en cada taller",
-      "priceValue": "$35",
-      "vehicle": "Tu 370Z",
-      "status": "Estado",
-      "attention": "2 por atender",
       "oil": "Cambio de aceite",
-      "brakes": "Pastillas de freno",
-      "tires": "Rotación de llantas",
-      "battery": "Batería"
+      "brakes": "Pastillas traseras",
+      "tires": "Rotación y balanceo",
+      "oilShort": "Aceite",
+      "oilPaid": "20 ene · $42",
+      "oilDue": "Se pasó por 400 km",
+      "brakesShort": "Frenos",
+      "brakesPaid": "3 may · $185",
+      "brakesDue": "En 1,200 km",
+      "tiresPaid": "30 jun · $35",
+      "range": "$35–80",
+      "shopPrice": "$35–50",
+      "dealerPrice": "$65–80",
+      "where": "2019 · San Salvador"
     }
   },
   "signIn": {
-    "title": "Mantenimiento con total claridad",
-    "subtitle": "Entra para guardar tus Vehículos y recibir tus avisos.",
+    "title": "Cuida tu carro sin adivinar",
+    "subtitle": "Entra para guardar tu ficha y recibir tus avisos.",
     "google": "Continuar con Google",
     "appleFailed": "No pudimos abrir Apple. Intenta de nuevo.",
     "googleFailed": "No pudimos abrir Google. Intenta de nuevo.",
-    "legal": "Al continuar aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>."
+    "legal": "Al continuar aceptas los <terms>Términos</terms> y la <privacy>Privacidad</privacy>."
   },
   "testSignIn": {
-    "title": "Entrar con la cuenta de prueba",
+    "title": "Entrar con correo (pruebas)",
     "email": "Correo",
     "password": "Contraseña",
-    "submit": "Entrar con correo"
+    "submit": "Entrar"
   },
   "account": {
     "signOut": {
@@ -864,7 +657,7 @@
     "delete": {
       "action": "Eliminar mi cuenta",
       "confirmTitle": "¿Eliminar tu cuenta?",
-      "confirmMessage": "Se borran tu cuenta, tus Vehículos y todo su historial. No se puede deshacer.",
+      "confirmMessage": "Se borran tu cuenta, tus carros y todo su historial. No se puede deshacer.",
       "cancel": "Cancelar",
       "confirm": "Eliminar",
       "failedTitle": "No pudimos eliminar tu cuenta",
@@ -883,7 +676,7 @@
     "session_expired": "Tu sesión expiró. Inicia sesión de nuevo.",
     "bad_request": "La solicitud no es válida.",
     "unauthorized": "Inicia sesión para continuar.",
-    "not_found": "No encontramos ese Vehículo.",
+    "not_found": "No encontramos ese carro.",
     "internal": "Algo salió mal. Intenta de nuevo en un momento.",
     "ai_limit": "Llegaste al límite de consultas de hoy. Vuelve mañana.",
     "ai_unavailable": "La búsqueda con IA no está disponible todavía.",
@@ -897,12 +690,12 @@
     "model_required": "Elige o escribe el modelo.",
     "year_invalid": "Elige el año.",
     "date_required": "Elige la fecha.",
-    "service_date_future": "Un Servicio ya realizado no puede tener fecha futura. Para una fecha futura crea una Cita.",
+    "service_date_future": "Un servicio ya realizado no puede tener fecha futura. Para una fecha futura crea una cita.",
     "service_items_required": "Agrega al menos un trabajo o pieza.",
     "service_reading_required": "Escribe el kilometraje de ese día.",
     "reading_required": "Escribe el número del odómetro.",
     "cost_invalid": "Escribe un costo válido.",
-    "appointment_date_past": "Una Cita es para hoy o una fecha futura. Si ya lo hiciste, registra un Servicio.",
+    "appointment_date_past": "Una cita es para hoy o una fecha futura. Si ya lo hiciste, registra un servicio.",
     "routine_name_required": "Ponle un nombre, por ejemplo “Trabajo”.",
     "routine_distance_invalid": "Escribe la distancia de ida y vuelta.",
     "routine_days_invalid": "Elige cuántos días a la semana.",
@@ -947,154 +740,108 @@
     "unset": "Sin definir",
     "levels": {
       "none": {
-        "title": "Estoy empezando",
-        "description": "No conozco mucho de mecánica. Necesito que me expliquen paso a paso."
+        "title": "Casi nada",
+        "description": "Explícame todo con palabras simples."
       },
       "basic": {
-        "title": "Conozco lo básico",
-        "description": "Sé cuándo cambiar el aceite, revisar llantas y hacer servicios básicos."
-      },
-      "intermediate": {
-        "title": "Tengo experiencia",
-        "description": "Conozco los componentes del vehículo y entiendo las recomendaciones del mecánico."
+        "title": "Lo básico",
+        "description": "Sé qué es un cambio de aceite."
       },
       "advanced": {
-        "title": "Tengo bastante conocimiento",
-        "description": "Realizo algunos mantenimientos y conozco especificaciones y repuestos."
-      }
-    },
-    "check": {
-      "preventive": {
-        "question": "¿Cuál es el principal objetivo del mantenimiento preventivo de un vehículo?",
-        "options": {
-          "prevent": {
-            "text": "Evitar fallas antes de que ocurran",
-            "detail": "Realizar revisiones y servicios periódicos para prevenir problemas y prolongar la vida útil del vehículo."
-          },
-          "repair": {
-            "text": "Reparar el vehículo cuando deja de funcionar",
-            "detail": "Esperar a que aparezcan fallas para llevarlo al taller y solucionar los problemas."
-          },
-          "looks": {
-            "text": "Mejorar la apariencia del vehículo",
-            "detail": "Mantener la pintura, carrocería e interiores en buenas condiciones."
-          },
-          "dontKnow": {
-            "text": "No sé",
-            "detail": "No tengo conocimientos suficientes sobre mantenimiento preventivo."
-          }
-        }
-      },
-      "care_habits": {
-        "question": "¿Qué hábitos ayudan a mantener tu vehículo en buenas condiciones?",
-        "options": {
-          "checksAndDriving": {
-            "text": "Realizar revisiones y mantener buenos hábitos de conducción",
-            "detail": "Revisar llantas, fluidos, frenos y conducir evitando aceleraciones o frenadas bruscas."
-          },
-          "noChecks": {
-            "text": "Utilizar el vehículo sin preocuparse por las revisiones",
-            "detail": "Conducir normalmente y llevarlo al taller únicamente cuando presente algún problema."
-          },
-          "washing": {
-            "text": "Lavar y mantener limpia la carrocería",
-            "detail": "Cuidar principalmente la pintura, los interiores y la apariencia exterior del vehículo."
-          },
-          "dontKnow": {
-            "text": "No sé",
-            "detail": "No tengo suficientes conocimientos sobre el cuidado adecuado de un vehículo."
-          }
-        }
-      },
-      "coolant_light": {
-        "question": "¿Qué significa esta luz en el tablero?",
-        "options": {
-          "overheating": {
-            "text": "Que el motor está sobrecalentándose",
-            "detail": "La temperatura del refrigerante es demasiado alta y debes detenerte de forma segura para evitar daños al motor."
-          },
-          "fuel": {
-            "text": "Que el nivel de combustible está bajo",
-            "detail": "Indica que queda poco combustible en el tanque y necesitas recargar."
-          },
-          "oil": {
-            "text": "Que el aceite del motor necesita cambiarse",
-            "detail": "Advierte que el aceite ha llegado al intervalo recomendado para su reemplazo."
-          },
-          "dontKnow": {
-            "text": "No sé",
-            "detail": "No conozco el significado de esta señal del tablero."
-          }
-        }
+        "title": "Bastante",
+        "description": "Dame los números de parte."
       }
     }
   },
   "onboarding": {
-    "category": {
-      "name": "Tú",
-      "level": "Conocimiento",
-      "check": "Conocimiento",
-      "result": "Conocimiento",
-      "location": "Ubicación",
-      "vehicle": "Tu Vehículo"
-    },
-    "step": "{{category}}, paso {{index}} de {{count}}",
+    "step": "Paso {{index}} de {{count}}",
     "continue": "Continuar",
     "name": {
-      "title": "¡Bienvenido a Seibi!",
-      "body": "Te haremos unas preguntas rápidas para adaptar Seibi a ti. Toma unos 2 minutos.",
-      "label": "¿Cómo te llamamos?",
-      "placeholder": "Tu nombre"
+      "title": "¿Cómo te llamas?",
+      "body": "Lo usamos para saludarte. Nada más.",
+      "label": "Tu nombre",
+      "placeholder": "Tu nombre",
+      "platform": "Aquí va a estar tu carro."
     },
     "level": {
       "title": "¿Cuánto sabes de carros?",
-      "body": "Sé honesto: así te explicamos las cosas a tu medida. Lo puedes cambiar después.",
-      "group": "Nivel de conocimiento"
-    },
-    "check": {
-      "coolantMark": "Luz del tablero: un termómetro sobre unas ondas"
-    },
-    "result": {
-      "yourLevel": "Tu nivel",
-      "other": "Prefiero otro nivel",
-      "none": {
-        "title": "Te guiaremos paso a paso",
-        "body": "Usaremos palabras sencillas, te explicaremos cada pieza y te diremos exactamente qué pedir en el taller."
-      },
-      "basic": {
-        "title": "Vas bien encaminado",
-        "body": "Te explicaremos lo menos común y te recordaremos lo importante sin llenarte de términos técnicos."
-      },
-      "intermediate": {
-        "title": "Hablas el idioma del taller",
-        "body": "Verás nombres técnicos, costos por pieza y el detalle del plan de mantenimiento."
-      },
-      "advanced": {
-        "title": "Modo experto",
-        "body": "Te mostraremos especificaciones, planes de uso severo, números de parte y fuentes del fabricante."
+      "example": "Así te lo explica el Asistente",
+      "says": {
+        "none": "Te toca cambiar el aceite. Es lo que protege el motor; si se deja pasar, se gasta antes. En el taller pide «cambio de aceite y filtro».",
+        "basic": "Te toca cambio de aceite. Pide sintético 0W-20 y que cambien también el filtro.",
+        "advanced": "Cambio de aceite: 0W-20 sintético, unos 3.7 L, y el filtro con su número de parte."
       }
     },
-    "location": {
-      "title": "¿Dónde usas tu Vehículo?",
-      "body": "Lo usamos para estimar precios de tu zona y ajustar el plan del fabricante a tu país.",
-      "country": "País",
-      "countryOption": "{{flag}} {{name}}",
-      "city": "Ciudad",
-      "cityPlaceholderSV": "San Salvador, Santa Ana…",
-      "cityPlaceholderUS": "Houston, Los Ángeles…"
+    "place": "{{index}} de {{count}}",
+    "initial": "s",
+    "failed": "No pudimos guardar. Intenta de nuevo.",
+    "goals": {
+      "title": "¿Qué quieres lograr con Seibi?",
+      "body": "Elige las que quieras.",
+      "dont_miss": "Que no se me pase nada",
+      "spend_less": "Gastar menos",
+      "fair_price": "Saber si me cobran de más",
+      "resale_history": "Tener el historial para vender",
+      "understand": "Entender mi carro"
     },
-    "vehicle": {
-      "title": "Agrega tu Vehículo",
-      "bodyExplain": "Con la marca, el modelo y el año buscamos qué mantenimiento necesita. Lo demás es opcional.",
-      "body": "Buscamos el plan del fabricante para tu marca, modelo, año y motor.",
-      "submit": "Agregar y continuar",
+    "car": {
+      "title": "¿Qué carro tienes?",
+      "hint": "Desliza para cambiar el año.",
       "later": "Lo agrego después"
     },
-    "done": {
-      "title": "Se guardó tu información",
-      "body": "Ya está todo listo.",
-      "failed": "No pudimos guardar. Intenta de nuevo.",
-      "retry": "Reintentar"
+    "paint": {
+      "title": "¿De qué color es?",
+      "hint": "Con esto hacemos la imagen de tu {{model}}."
+    },
+    "mileage": {
+      "title": "¿Cuántos km marca hoy?",
+      "titleMiles": "¿Cuántas millas marca hoy?",
+      "later": "No lo sé ahora",
+      "body": "Si no lo sabes, sigue. Los avisos por tiempo funcionan igual, y te lo pediremos en Inicio."
+    },
+    "weekly": {
+      "title": "¿Cuánto manejas por semana?",
+      "body": "Con esto calculamos cuándo te toca cada cosa.",
+      "less": "Menos de {{to}} {{unit}}",
+      "between": "{{from}} a {{to}} {{unit}}",
+      "more": "Más de {{from}} {{unit}}",
+      "unknown": "No sé"
+    },
+    "recent": {
+      "title": "¿Qué le hiciste en los últimos 6 meses?",
+      "body": "Cada respuesta enciende su parte en verde.",
+      "none": "Nada de esto",
+      "oil": "Cambio de aceite",
+      "brakes": "Frenos",
+      "tires": "Llantas nuevas",
+      "battery": "Batería nueva",
+      "airFilter": "Filtro de aire"
+    },
+    "city": {
+      "title": "¿En qué ciudad estás?",
+      "body": "Los precios cambian por ciudad.",
+      "country": "País",
+      "search": "Busca tu ciudad",
+      "nothing": "Escribe el nombre completo de tu ciudad."
+    },
+    "ready": {
+      "title": "Tu {{model}} está listo",
+      "next": "Continuar",
+      "drawing": "Estamos haciendo su imagen. Aparece aquí o en Inicio en cuanto esté.",
+      "attention_one": "Hay {{count}} cosa que revisar.",
+      "attention_other": "Hay {{count}} cosas que revisar.",
+      "unknown_one": "De {{count}} cosa no sabemos la última vez. Nos la dices cuando quieras.",
+      "unknown_other": "De {{count}} cosas no sabemos la última vez. Nos las dices cuando quieras.",
+      "fine": "Todo está al día."
+    },
+    "notifications": {
+      "title": "Avísame a tiempo",
+      "body": "Te avisamos {{distance}} o una semana antes de que toque algo. Nada más.",
+      "example": "Tu {{model}} necesita cambio de aceite en {{distance}}.",
+      "yourCar": "carro",
+      "now": "ahora",
+      "on": "Activar avisos",
+      "later": "Ahora no"
     }
   },
   "countries": {
@@ -1120,11 +867,11 @@
     "open": "Revisar datos (desarrollo)",
     "title": "Revisión de datos",
     "subtitle": "Solo en desarrollo: lee y escribe en seibi-dev a través de la capa de datos.",
-    "vehicles": "Vehículos",
+    "vehicles": "Carros",
     "loading": "Cargando…",
     "retry": "Reintentar",
-    "empty": "Sin Vehículos todavía.",
-    "createVehicle": "Crear Vehículo de prueba",
+    "empty": "Sin carros todavía.",
+    "createVehicle": "Crear carro de prueba",
     "creating": "Creando…",
     "vehicle": "{{name}} {{year}}",
     "odometer": "Kilometraje actual: {{value}}",
@@ -1165,26 +912,14 @@
     "errorBody": "Revisa tu conexión a internet e intenta de nuevo.",
     "retry": "Reintentar",
     "intervalUsed": "Intervalo usado",
-    "percent": "{{pct}} %"
+    "percent": "{{pct}} %",
+    "checkConnection": "Revisa tu conexión e intenta de nuevo."
   },
   "status": {
     "ok": "Al día",
     "soon": "Pronto",
     "overdue": "Vencido",
     "unknown": "Revisar"
-  },
-  "vehicle": {
-    "silhouette": "Silueta del Vehículo",
-    "bodyTypes": {
-      "sedan": "Sedán",
-      "hatchback": "Hatchback",
-      "suv": "SUV",
-      "pickup": "Pickup",
-      "van": "Van",
-      "minivan": "Minivan",
-      "coupe": "Coupé",
-      "wagon": "Familiar"
-    }
   },
   "uiKit": {
     "open": "Kit de UI (desarrollo)",
@@ -1208,8 +943,7 @@
       "native": "Controles nativos",
       "states": "Estados",
       "loading": "Carga",
-      "alerts": "Avisos y confirmaciones",
-      "brand": "Marca y siluetas"
+      "alerts": "Avisos y confirmaciones"
     },
     "type": {
       "step": "{{step}}: Mantenimiento con total claridad",
@@ -1285,7 +1019,7 @@
       "type": "Tipo",
       "maintenance": "Mantenimiento",
       "repair": "Reparación",
-      "notifications": "Recordatorios",
+      "notifications": "Avisos",
       "notificationsHint": "Te avisamos cuando algo esté por vencer.",
       "menu": "Más opciones",
       "menuEdit": "Editar",
@@ -1294,7 +1028,7 @@
       "menuChosen": "Menú: {{action}}",
       "menuNone": "Menú: sin elegir",
       "date": "Fecha del servicio",
-      "values": "Tipo: {{type}} · Recordatorios: {{toggle}} · Fecha: {{date}}",
+      "values": "Tipo: {{type}} · avisos: {{toggle}} · Fecha: {{date}}",
       "on": "sí",
       "off": "no"
     },
@@ -1302,7 +1036,7 @@
       "emptyTitle": "Aún no tienes vehículos",
       "emptyBody": "Agrega tu primer vehículo para ver sus mantenimientos.",
       "emptyAction": "Agregar vehículo",
-      "emptyPressed": "Aquí se abriría el formulario del Vehículo",
+      "emptyPressed": "Aquí se abriría el formulario del carro",
       "retries": "Reintentos: {{count}}"
     },
     "loading": {
@@ -1326,10 +1060,6 @@
       "cancelled": "Confirmación: cancelado",
       "none": "Confirmación: sin respuesta"
     },
-    "brand": {
-      "onLight": "Sobre claro",
-      "onDark": "Sobre oscuro"
-    },
     "form": {
       "title": "Registrar servicio",
       "description": "Un formulario de muestra: el botón Guardar sigue al teclado.",
@@ -1338,5 +1068,310 @@
       "mileageRequired": "Escribe el kilometraje de este servicio.",
       "saved": "Servicio de muestra guardado"
     }
+  },
+  "common": {
+    "close": "Cerrar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "done": "Listo",
+    "edit": "Editar",
+    "back": "Volver"
+  },
+  "due": {
+    "oilAndFilter": "Cambio de aceite y filtro",
+    "unknownAsk": "Dinos cuándo fue la última",
+    "unknownDontKnow": "Conviene revisarlo",
+    "now": "Toca hoy",
+    "overBy": "Se pasó por {{distance}} {{measure}}",
+    "overSince": "Se pasó hace {{span}}",
+    "inDistance": "En {{distance}} {{measure}}",
+    "fine": "Al día",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "weeks_one": "{{count}} semana",
+    "weeks_other": "{{count}} semanas",
+    "months_one": "{{count}} mes",
+    "months_other": "{{count}} meses",
+    "years_one": "{{count}} año",
+    "years_other": "{{count}} años",
+    "status": {
+      "overdue": "Vencido",
+      "soon": "Por vencer",
+      "ok": "Al día",
+      "unknown": "Sin dato",
+      "personal": "Personal"
+    },
+    "spoken": "{{title}}, {{status}}, {{when}}",
+    "car": {
+      "overdue_one": "{{count}} vencido",
+      "overdue_other": "{{count}} vencidos",
+      "soon_one": "{{count}} por vencer",
+      "soon_other": "{{count}} por vencer",
+      "ok": "Todo al día",
+      "unknown": "Sin datos aún"
+    },
+    "yearly": "cada año"
+  },
+  "taskShort": {
+    "engine_oil": {
+      "need": "cambio de aceite",
+      "the": "el cambio de aceite"
+    },
+    "oil_filter": {
+      "need": "filtro de aceite",
+      "the": "el filtro de aceite"
+    },
+    "air_filter": {
+      "need": "filtro de aire",
+      "the": "el filtro de aire"
+    },
+    "cabin_filter": {
+      "need": "filtro de cabina",
+      "the": "el filtro de cabina"
+    },
+    "fuel_filter": {
+      "need": "filtro de gasolina",
+      "the": "el filtro de gasolina"
+    },
+    "spark_plugs": {
+      "need": "bujías nuevas",
+      "the": "las bujías"
+    },
+    "brake_inspection": {
+      "need": "revisión de frenos",
+      "the": "los frenos"
+    },
+    "brake_pads_front": {
+      "need": "pastillas delanteras",
+      "the": "las pastillas delanteras"
+    },
+    "brake_pads_rear": {
+      "need": "pastillas traseras",
+      "the": "las pastillas traseras"
+    },
+    "brake_fluid": {
+      "need": "líquido de frenos",
+      "the": "el líquido de frenos"
+    },
+    "coolant": {
+      "need": "refrigerante nuevo",
+      "the": "el refrigerante"
+    },
+    "transmission_fluid": {
+      "need": "aceite de caja",
+      "the": "el aceite de caja"
+    },
+    "differential_fluid": {
+      "need": "aceite de diferencial",
+      "the": "el aceite de diferencial"
+    },
+    "power_steering_fluid": {
+      "need": "líquido de dirección",
+      "the": "el líquido de dirección"
+    },
+    "timing_belt": {
+      "need": "banda de tiempo",
+      "the": "la banda de tiempo"
+    },
+    "drive_belt": {
+      "need": "banda del alternador",
+      "the": "la banda del alternador"
+    },
+    "tire_rotation": {
+      "need": "rotación de llantas",
+      "the": "la rotación de llantas"
+    },
+    "wheel_alignment": {
+      "need": "alineación",
+      "the": "la alineación"
+    },
+    "tires": {
+      "need": "llantas nuevas",
+      "the": "las llantas"
+    },
+    "battery": {
+      "need": "revisión de batería",
+      "the": "la batería"
+    },
+    "wiper_blades": {
+      "need": "escobillas nuevas",
+      "the": "las escobillas"
+    },
+    "ac_service": {
+      "need": "servicio de aire acondicionado",
+      "the": "el aire acondicionado"
+    },
+    "suspension_inspection": {
+      "need": "revisión de suspensión",
+      "the": "la suspensión"
+    },
+    "general_inspection": {
+      "need": "revisión general",
+      "the": "la revisión general"
+    }
+  },
+  "car": {
+    "image": "{{name}} {{year}} (ilustración)",
+    "standIn": "{{name}} {{year}}: ilustración general mientras hacemos la suya"
+  },
+  "assistant": {
+    "title": "Pregúntale a Seibi",
+    "emptyBody": "Las respuestas y los precios dependen de tu carro. Agrégalo para preguntar.",
+    "new": "Nueva pregunta",
+    "about": "Sobre tu",
+    "knows": "Sabe de tu {{model}} y de los precios en {{city}}.",
+    "knowsCar": "Sabe de tu {{model}} y de lo que le has hecho.",
+    "intro": "Precios, ruidos, luces del tablero, qué pedir en el taller. Responde con sus fuentes.",
+    "fromAvisos": "Salen de tus avisos. También puedes escribir la tuya.",
+    "past_one": "{{count}} pregunta anterior",
+    "past_other": "{{count}} preguntas anteriores",
+    "failed": "No pudimos responder",
+    "thinking": "Pensando…",
+    "estimateReady": "Tu estimado está listo",
+    "sources_one": "{{count}} fuente",
+    "sources_other": "{{count}} fuentes",
+    "meter": {
+      "used": "{{used}} de {{total}} este mes",
+      "done": "Usaste tus {{total}} de este mes. Durante las pruebas puedes seguir preguntando."
+    },
+    "suggest": {
+      "price": "¿Cuánto cuesta {{task}}?",
+      "urgent": "¿Es urgente cambiar o revisar {{task}}?",
+      "trip": "¿Qué reviso antes de un viaje largo?",
+      "oil": "¿Qué aceite usa mi {{model}}?",
+      "priceOf": "¿Cuánto cuesta «{{task}}»?"
+    }
+  },
+  "ficha": {
+    "brand": "Marca",
+    "model": "Modelo",
+    "year": "Año",
+    "plate": "Placa",
+    "color": "Color",
+    "usage": "Uso por semana",
+    "engine": "Motor",
+    "trim": "Versión",
+    "none": "Sin dato",
+    "add": "Agregar",
+    "change": "Cambiar {{label}}",
+    "today": "Hoy",
+    "readings": "Kilometraje ({{measure}})",
+    "readingsAll": "Ver las {{count}} lecturas",
+    "readingsLess": "Ver menos",
+    "withdraw": "Retirar de mi flota",
+    "usageFromReadings": "El uso sale de tus lecturas. Tócalo si no es correcto.",
+    "usageStated": "El uso es el que nos dijiste. Con más lecturas será más exacto.",
+    "usageAsk": "Dinos cuánto manejas por semana y calculamos cuándo te toca cada cosa."
+  },
+  "gauge": {
+    "over": "Se pasó por",
+    "now": "Toca hoy",
+    "left": "Faltan",
+    "last": "último",
+    "today": "hoy",
+    "due": "toca"
+  },
+  "keypad": {
+    "delete": "Borrar",
+    "empty": "Vacío"
+  },
+  "lastDone": {
+    "recent": "Hace menos de 6 meses",
+    "months": "Hace 6 a 12 meses",
+    "year": "Hace más de un año",
+    "unknown": "No sé"
+  },
+  "one": {
+    "name": "Seibi One",
+    "title": "Para más de un carro",
+    "soon": "Muy pronto",
+    "soonBody": "Todavía no se puede comprar. Mientras tanto, todo lo de Seibi One está abierto para ti.",
+    "free": "Los avisos, notificaciones, citas y servicios son gratis siempre.",
+    "trial": "7 días gratis",
+    "benefits": {
+      "cars": "Autos ilimitados",
+      "assistant": "Asistente sin límite",
+      "report": "Reporte del historial en PDF, para vender tu carro"
+    },
+    "plans": {
+      "yearly": {
+        "name": "Anual",
+        "price": "$24.99",
+        "note": "$2.08 al mes"
+      },
+      "monthly": {
+        "name": "Mensual",
+        "price": "$2.99",
+        "note": "al mes"
+      }
+    }
+  },
+  "plan": {
+    "pending": "Buscando el plan del fabricante para tu {{model}}…",
+    "manual": "Según el manual",
+    "general": "Recomendación general",
+    "noteMixed": "El manual de tu {{model}} no da un intervalo para estas, así que usamos el habitual.",
+    "noteGeneral": "No encontramos el plan del fabricante para tu {{model}}. Son los intervalos habituales; si tienes el manual, manda el manual.",
+    "search": "Buscar otra vez el plan"
+  },
+  "record": {
+    "title": "Completar ficha",
+    "hint": "Con cada dato, los avisos son más exactos.",
+    "pending": "Fichas por completar",
+    "progress": "Ficha completa al {{percent}} %",
+    "of": "{{model}} · {{percent}} %",
+    "when": "¿Cuándo fue la última vez? Con una idea basta.",
+    "rest": "Lo que falta de tu {{model}}",
+    "complete": "No falta nada. Gracias.",
+    "facts": {
+      "mileage": "Escribir el kilometraje",
+      "usage": "Decir cuánto manejas por semana",
+      "plate": "Agregar la placa",
+      "color": "Elegir el color"
+    }
+  },
+  "service": {
+    "untitled": "Servicio",
+    "two": "{{first}} y {{second}}",
+    "more": "{{two}} y {{count}} más",
+    "repair": "Reparación",
+    "invoice": "Ver el recibo",
+    "remove": "Quitar del historial"
+  },
+  "snooze": {
+    "title": "Posponer",
+    "body": "¿Cuándo te lo recordamos?",
+    "week": "semana",
+    "month": "mes",
+    "backOn": "Vuelve el",
+    "backAt": "Vuelve a los",
+    "untilDay": "Vuelve el {{day}}",
+    "untilReading": "Vuelve a los {{reading}} {{measure}}",
+    "snoozed": "Pospuesto",
+    "done": "Aviso pospuesto",
+    "count_one": "Lo has pospuesto {{count}} vez.",
+    "count_other": "Lo has pospuesto {{count}} veces.",
+    "wake": "Reactivar"
+  },
+  "usage": {
+    "title": "¿Cuánto manejas por semana?",
+    "none": "Con esto calculamos cuándo te toca cada cosa.",
+    "fromReadings": "Según tus lecturas: unos {{distance}} {{unit}}",
+    "stated": "Nos dijiste: {{distance}} {{unit}}",
+    "unit": "{{unit}} por semana",
+    "auto": "Calcularlo con mis lecturas",
+    "saved": "Uso actualizado"
+  },
+  "why": {
+    "title": "Por qué",
+    "model": "{{brand}} pide hacerlo {{every}}.",
+    "general": "Lo habitual es hacerlo {{every}}.",
+    "unknown": "No sabemos cuándo fue la última vez.",
+    "lastAt": "El último fue a los {{reading}} {{measure}}, el {{day}}.",
+    "lastAbout": "El último fue cerca del {{day}}.",
+    "lastOn": "El último fue el {{day}}.",
+    "severe": "Usamos el intervalo de uso severo, por cómo lo manejas.",
+    "sourceModel": "Del manual de tu carro",
+    "sourceGeneral": "Recomendación general, no específica de tu modelo"
   }
 }

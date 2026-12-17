@@ -62,6 +62,7 @@ const SKIP = [
   /\/__tests__\//,
   // Vector art (the logo, body-type silhouettes) draws in its own
   // coordinates: add its file here, one line per file.
+  /^src\/vehicle\/platform(-logic)?\.tsx?$/, // the car's platform
 ];
 
 // Layout and type props whose numbers must come from tokens. 0 is allowed.

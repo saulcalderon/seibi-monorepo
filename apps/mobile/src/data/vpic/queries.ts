@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { parseResponse, RequestError } from '../errors';
 
 import { vpicKeys } from './keys';
-import { makeNames, makesResponse, modelNames, modelsResponse } from './schemas';
+import { localModels, makeNames, makesResponse, modelNames, modelsResponse } from './schemas';
 
 const BASE = 'https://vpic.nhtsa.dot.gov/api/vehicles';
 const DAY_MS = 24 * 60 * 60_000;
@@ -41,9 +41,14 @@ async function fetchMakes(signal: AbortSignal): Promise<string[]> {
   return makeNames(lists);
 }
 
-async function fetchModels(make: string, year: number, signal: AbortSignal): Promise<string[]> {
-  const url = `${BASE}/GetModelsForMakeYear/make/${encodeURIComponent(make.trim())}/modelyear/${year}?format=json`;
-  return modelNames(parseResponse('vpic', modelsResponse, await getJson(url, signal)));
+/** Every year's models: the model is asked before the year. By vehicle type, so a make that also builds motorcycles lists only its cars. */
+async function fetchModels(make: string, signal: AbortSignal): Promise<string[]> {
+  const lists = await Promise.all(
+    VEHICLE_TYPES.map(async (type) =>
+      parseResponse('vpic', modelsResponse, await getJson(`${BASE}/GetModelsForMakeYear/make/${encodeURIComponent(make.trim())}/vehicletype/${encodeURIComponent(type)}?format=json`, signal)),
+    ),
+  );
+  return modelNames({ Results: lists.flatMap((list) => list.Results) }, localModels(make));
 }
 
 /** Every brand for the Vehicle form, the popular ones included. Fetched once, kept a day. */
@@ -58,20 +63,14 @@ export function useMakes(enabled: boolean) {
   });
 }
 
-/** A brand's models for one year, once the person has typed the brand and picked the year. */
-export function useModels(make: string, year: number | null) {
+/** A brand's models, once there is a brand. */
+export function useModels(make: string) {
   return useQuery({
-    queryKey: vpicKeys.models(make, year ?? 0),
-    queryFn: ({ signal }) => fetchModels(make, year!, signal),
-    enabled: make.trim().length > 1 && year != null,
+    queryKey: vpicKeys.models(make),
+    queryFn: ({ signal }) => fetchModels(make, signal),
+    enabled: make.trim().length > 1,
     staleTime: Infinity,
     gcTime: DAY_MS,
     retry: 1,
   });
-}
-
-/** Model years for the Vehicle form, newest first, back to 1980. */
-export function yearOptions(now = new Date()) {
-  const max = now.getFullYear() + 1;
-  return Array.from({ length: max - 1979 }, (_, i) => max - i);
 }

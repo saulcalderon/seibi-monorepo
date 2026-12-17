@@ -1,252 +1,160 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextInput, View } from 'react-native';
-import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
-import { errorMessage, InputError } from '@/data/errors';
+import { errorMessage } from '@/data/errors';
 import type { VehicleView } from '@/data/garage/types';
-import { useGarage } from '@/data/garage/use-garage';
-import { useAddReading } from '@/data/mileage/mutations';
+import { useAddReading, useCorrectReading } from '@/data/mileage/mutations';
 import { useActiveVehicle } from '@/data/preferences/store';
-import { formatDistance, formatNumber, vehicleName } from '@/lib/format';
-import { Button, IconButton } from '@/ui/button';
-import { Chip } from '@/ui/chip';
-import { SelectField } from '@/ui/controls';
-import { EmptyState, ErrorState, Skeleton, SkeletonGroup, TextSkeleton } from '@/ui/feedback';
-import { MileageField } from '@/ui/fields';
-import { FormLayout } from '@/ui/form';
+import { formatDay, formatDistance, measureLabel } from '@/lib/format';
+import { SheetError, SheetMessage, WithGarage } from '@/reminders/sheet-parts';
+import { Button } from '@/ui/button';
+import { Keypad, NumberReadout, typed } from '@/ui/keypad';
+import { SheetBody, SheetHeader } from '@/ui/sheet';
 import { Text } from '@/ui/text';
-import { notify } from '@/ui/toast';
-import { useUnsavedGuard } from '@/ui/use-unsaved-guard';
+import { confirm, notify } from '@/ui/toast';
 
-import { bumpedReading, MILEAGE_BUMPS, mileageContext, mileageDigits } from './mileage-logic';
-
-export interface MileageFormProps {
-  /** The Vehicle to update (Inicio's «Actualizar»); else the active one. */
-  vehicleId?: string;
-}
+import { MAX_DIGITS, suspiciousJump } from './mileage-logic';
 
 /**
- * Update Mileage (S8), the content of the `update-mileage` form sheet: today's
- * odometer, strictly above the current one, with the «+100 · +500 · +1,000»
- * chips. Ported from the PWA's MileageForm (SmallForms.tsx). Closing with a
- * number typed asks first.
+ * «Actualizar kilometraje» (`/update-mileage?vehicleId=`): today's odometer,
+ * on a number pad, strictly above the last one. A jump too large to be a
+ * drive is asked about first. With no `vehicleId` it is the active car.
  */
-export function MileageForm({ vehicleId }: MileageFormProps) {
-  const { t } = useTranslation();
-  const { theme } = useUnistyles();
-  const router = useRouter();
-  const garage = useGarage();
-  const { active } = useActiveVehicle(garage.vehicles);
-
-  if (garage.isLoading) {
-    return (
-      <SheetMessage testID="mileage-loading">
-        <SkeletonGroup>
-          <TextSkeleton step="title3" width="55%" />
-          <Skeleton width="100%" height={theme.size.field} round="xl" />
-        </SkeletonGroup>
-      </SheetMessage>
-    );
-  }
-  if (garage.isError) {
-    return (
-      <SheetMessage testID="mileage-load-error">
-        <ErrorState onRetry={garage.refetch} />
-      </SheetMessage>
-    );
-  }
-
-  const vehicle = garage.vehicles.find((v) => v.id === vehicleId) ?? active;
-  if (!vehicle) {
-    return (
-      <SheetMessage testID="mileage-no-vehicles" onClose={() => router.back()}>
-        <EmptyState
-          icon="vehicle"
-          title={t('forms.noVehicles.title')}
-          body={t('forms.noVehicles.body')}
-          action={
-            <Button
-              testID="forms-add-vehicle"
-              variant="secondary"
-              label={t('home.empty.add')}
-              onPress={() => router.replace('/vehicle/new')}
-            />
-          }
-        />
-      </SheetMessage>
-    );
-  }
-  return <MileageFormBody vehicles={garage.vehicles} vehicle={vehicle} />;
+export function MileageSheet({ vehicleId }: { vehicleId?: string }) {
+  return (
+    <WithGarage testID="mileage">
+      {({ vehicles }) => <UpdateMileage vehicles={vehicles} vehicleId={vehicleId} />}
+    </WithGarage>
+  );
 }
 
-type FormError = { field: string; message: string };
-
-function MileageFormBody({ vehicles, vehicle: startVehicle }: { vehicles: VehicleView[]; vehicle: VehicleView }) {
+function UpdateMileage({ vehicles, vehicleId }: { vehicles: VehicleView[]; vehicleId?: string }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const { active } = useActiveVehicle(vehicles);
   const add = useAddReading();
-
-  const [vehicleId, setVehicleId] = useState(startVehicle.id);
-  const [digits, setDigits] = useState('');
-  const [error, setError] = useState<FormError | null>(null);
-  const vehicle = vehicles.find((v) => v.id === vehicleId) ?? startVehicle;
-  /** Focused after the sheet settles: `autoFocus` races the formSheet's presentation on iOS. */
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
-  useEffect(() => {
-    const focus = setTimeout(() => input.current?.focus(), 350);
-    return () => clearTimeout(focus);
-  }, []);
-  const reading = digits ? Number(digits) : null;
-
-  const change = (next: string) => {
-    setError(null);
-    setDigits(mileageDigits(next));
-  };
-
-  // Unsaved changes are never lost to a swipe, Back or «Cerrar» without asking.
-  const { leave } = useUnsavedGuard(digits !== '', {
-    title: t('mileage.discard.title'),
-    message: t('mileage.discard.body'),
-    confirmLabel: t('mileage.discard.confirm'),
-    cancelLabel: t('mileage.discard.cancel'),
-  });
-
-  const show = (e: unknown) => {
-    setError({ field: e instanceof InputError ? e.field : 'form', message: errorMessage(e, t) });
-  };
-
-  const submit = async () => {
-    setError(null);
-    try {
-      if (reading === null) throw new InputError('reading', 'reading_required');
-      await add.mutateAsync({ vehicle, reading });
-      notify.success(t('mileage.saved'));
-      leave();
-    } catch (e) {
-      show(e);
-    }
-  };
-
-  const fieldError = error?.field === 'reading' ? error.message : null;
-
+  const vehicle = vehicles.find((v) => v.id === vehicleId) ?? active;
+  if (!vehicle) return <Gone />;
+  const measure = measureLabel(vehicle.measure);
   return (
-    <FormLayout
-      testID="mileage-sheet"
-      footer={
-        <>
-          {error?.field === 'form' ? (
-            <View style={styles.formError} accessibilityRole="alert" accessibilityLiveRegion="polite">
-              <Text testID="mileage-form-error" step="subhead" weight={500} tone="overdue">
-                {error.message}
-              </Text>
-            </View>
-          ) : null}
-          <Button
-            testID="mileage-save"
-            block
-            size="lg"
-            label={reading === null ? t('mileage.save') : t('mileage.saveReading', { reading: formatDistance(reading, vehicle.measure) })}
-            loading={add.isPending}
-            disabled={reading === null}
-            onPress={() => void submit()}
-          />
-        </>
+    <ReadingPad
+      testID="mileage"
+      title={t('mileage.title')}
+      subtitle={
+        vehicle.odometer == null
+          ? t('mileage.first', { model: vehicle.model })
+          : t(vehicles.length > 1 ? 'mileage.beforeOf' : 'mileage.before', { model: vehicle.model, reading: formatDistance(vehicle.odometer, vehicle.measure) })
       }
-    >
-      <View style={styles.header}>
-        <Text testID="mileage-title" step="title3" family="display" heading style={styles.title}>
-          {t('mileage.title')}
-        </Text>
-        <IconButton testID="mileage-close" icon="close" label={t('mileage.close')} onPress={() => router.back()} />
-      </View>
+      placeholder={vehicle.odometer}
+      unit={measure}
+      note={vehicle.odometer == null ? t('mileage.hint') : t('mileage.corrections')}
+      saving={add.isPending}
+      onSave={async (reading) => {
+        const jump = suspiciousJump(reading, vehicle.odometer);
+        if (jump !== null) {
+          const sure = await confirm({
+            title: t('mileage.jump.title', { reading: formatDistance(reading, vehicle.measure) }),
+            message: t('mileage.jump.body', { more: formatDistance(jump, vehicle.measure) }),
+            confirmLabel: t('mileage.jump.confirm'),
+            cancelLabel: t('mileage.jump.cancel'),
+          });
+          if (!sure) return false;
+        }
+        await add.mutateAsync({ vehicle, reading });
+        notify.success(t('mileage.saved'));
+        return true;
+      }}
+    />
+  );
+}
 
-      <Text testID="mileage-context" step="footnote" weight={500} tone="muted">
-        {mileageContext(vehicle, t)}
-      </Text>
-
-      {vehicles.length > 1 ? (
-        <SelectField
-          testID="mileage-vehicle"
-          label={t('mileage.vehicle')}
-          value={vehicleId}
-          onChange={(id) => {
-            setError(null);
-            setVehicleId(id);
-          }}
-          options={vehicles.map((v) => ({ value: v.id, label: `${vehicleName(v)} ${v.year}` }))}
-        />
-      ) : null}
-
-      <MileageField
-        testID="mileage-reading"
-        label={t('mileage.reading')}
-        value={reading}
-        onChange={(n) => change(n === null ? '' : String(n))}
-        measure={vehicle.measure}
-        placeholder={formatNumber(vehicle.odometer ?? 0)}
-        error={fieldError}
-        errorTestID="mileage-error"
-        largeSuffix
-        ref={input}
-      />
-
-      <View style={styles.bumps}>
-        {MILEAGE_BUMPS.map((n) => (
-          <Chip
-            key={n}
-            testID={`mileage-bump-${n}`}
-            label={`+${formatNumber(n)}`}
-            onPress={() => {
-              setError(null);
-              setDigits(mileageDigits(String(bumpedReading(reading, vehicle.odometer, n))));
+/** «Corregir lectura» (`/correct-reading?readingId=&vehicleId=`): a wrong number is fixed, never deleted, and keeps its day. */
+export function CorrectReadingSheet({ vehicleId, readingId }: { vehicleId?: string; readingId?: string }) {
+  const { t } = useTranslation();
+  const correct = useCorrectReading();
+  return (
+    <WithGarage testID="correct">
+      {({ vehicles }) => {
+        const vehicle = vehicles.find((v) => v.id === vehicleId);
+        const reading = vehicle?.readings.find((r) => r.id === readingId);
+        if (!vehicle || !reading) return <Gone />;
+        return (
+          <ReadingPad
+            testID="correct"
+            title={t('vehicleDetail.correct.title')}
+            subtitle={t('vehicleDetail.correct.was', { day: formatDay(reading.recordedOn, 'long'), reading: formatDistance(reading.reading, vehicle.measure) })}
+            placeholder={reading.reading}
+            unit={measureLabel(vehicle.measure)}
+            note={t('vehicleDetail.correct.note')}
+            saving={correct.isPending}
+            onSave={async (next) => {
+              await correct.mutateAsync({ readingId: reading.id, reading: next });
+              notify.success(t('vehicleDetail.correct.saved'));
+              return true;
             }}
           />
-        ))}
-      </View>
-
-      <Text step="subhead" tone="muted" style={styles.recalc}>
-        {t('mileage.recalc')}
-      </Text>
-    </FormLayout>
+        );
+      }}
+    </WithGarage>
   );
 }
 
-/** A loading, missing or error state in the sheet, with a way to close it. */
-function SheetMessage({ children, onClose, testID }: { children: ReactNode; onClose?: () => void; testID: string }) {
+function Gone() {
   const { t } = useTranslation();
   return (
-    <View testID={testID} style={styles.message}>
-      {children}
-      {onClose ? <Button testID={`${testID}-close`} variant="secondary" block label={t('mileage.close')} onPress={onClose} /> : null}
-    </View>
+    <SheetMessage testID="mileage-gone">
+      <Text tone="muted">{t('reminders.detail.gone')}</Text>
+    </SheetMessage>
   );
 }
 
-const styles = StyleSheet.create((theme) => ({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.space[3],
-    paddingTop: theme.space[4],
-  },
-  title: {
-    flex: 1,
-  },
-  bumps: {
-    flexDirection: 'row',
-    gap: theme.space[2],
-    marginTop: theme.space[3],
-  },
-  recalc: {
-    marginTop: theme.space[4],
-  },
-  formError: {
-    marginBottom: theme.space[2],
-  },
-  message: {
-    padding: theme.space[5],
-    gap: theme.space[4],
-  },
-}));
+/** One odometer number: what is typed, the pad and «Guardar». `onSave` resolves to whether the sheet is done. */
+function ReadingPad({
+  title,
+  subtitle,
+  placeholder,
+  unit,
+  note,
+  saving,
+  onSave,
+  testID,
+}: {
+  title: string;
+  subtitle: string;
+  placeholder: number | null;
+  unit: string;
+  note: string;
+  saving: boolean;
+  onSave: (reading: number) => Promise<boolean>;
+  testID: string;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const [value, setValue] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    setError(null);
+    try {
+      if (await onSave(Number(value))) router.back();
+    } catch (e) {
+      setError(errorMessage(e, t));
+    }
+  };
+  return (
+    <SheetBody testID={`${testID}-sheet`}>
+      <SheetHeader title={title} subtitle={subtitle} onClose={() => router.back()} testID={testID} />
+      <NumberReadout testID={`${testID}-reading`} value={value} placeholder={placeholder} unit={unit} />
+      {error ? <SheetError testID={`${testID}-error`} message={error} /> : null}
+      <Keypad
+        onKey={(key) => {
+          setError(null);
+          setValue((v) => typed(v, key, MAX_DIGITS));
+        }}
+      />
+      <Button testID={`${testID}-save`} size="lg" block label={t('common.save')} disabled={value === ''} loading={saving} onPress={() => void save()} />
+      <Text step="subhead" tone="muted" align="center">
+        {note}
+      </Text>
+    </SheetBody>
+  );
+}

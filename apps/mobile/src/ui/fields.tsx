@@ -6,6 +6,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { formatInteger, parseWholeNumber } from '@/lib/number';
 
+import { useInSheet } from './form';
 import { Text } from './text';
 
 export interface FieldShellProps {
@@ -69,7 +70,7 @@ export interface TextFieldProps extends FieldShellProps, Omit<TextInputProps, 's
   suffix?: string;
   /** The unit at 16 pt, regular, instead of 14 pt semibold: the Mileage sheet's reading. */
   largeSuffix?: boolean;
-  /** Geist Mono with tabular figures, for numbers. */
+  /** Tabular figures, for numbers. */
   mono?: boolean;
   /** The input itself, to move focus to it (Return on the field before). */
   ref?: Ref<ComponentRef<typeof TextInput>>;
@@ -80,7 +81,7 @@ export function TextField({ label, hint, error, errorTestID, optional, suffix, l
   const { theme } = useUnistyles();
   const [focused, setFocused] = useState(false);
   const speech = useFieldSpeech({ label, hint, error, optional });
-  styles.useVariants({ focused, invalid: Boolean(error), multiline: Boolean(multiline), mono });
+  styles.useVariants({ focused, invalid: Boolean(error), multiline: Boolean(multiline), mono, inSheet: useInSheet() });
   return (
     <Field label={label} hint={hint} error={error} errorTestID={errorTestID} optional={optional} labelTestID={testID ? `${testID}-label` : undefined}>
       <View style={styles.control}>
@@ -88,8 +89,8 @@ export function TextField({ label, hint, error, errorTestID, optional, suffix, l
           testID={testID}
           {...speech}
           placeholderTextColor={theme.colors.subtle}
-          selectionColor={theme.colors.radiant}
-          cursorColor={theme.colors.radiant}
+          selectionColor={theme.colors.accent}
+          cursorColor={theme.colors.accent}
           multiline={multiline}
           textAlignVertical={multiline ? 'top' : 'center'}
           onFocus={(event) => {
@@ -104,7 +105,7 @@ export function TextField({ label, hint, error, errorTestID, optional, suffix, l
           style={styles.input}
         />
         {suffix ? (
-          <Text step={largeSuffix ? 'callout' : 'subhead'} weight={largeSuffix ? 400 : 600} tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
+          <Text step={largeSuffix ? 'body' : 'subhead'} weight={largeSuffix ? 400 : 600} tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
             {suffix}
           </Text>
         ) : null}
@@ -123,7 +124,7 @@ export interface NumberFieldProps extends Omit<TextFieldProps, 'keyboardType' | 
   kind?: 'integer' | 'decimal';
 }
 
-/** A number typed on the phone's keypad, in Geist Mono. Parse its text with `parseNumber`. */
+/** A number typed on the phone's keypad, in tabular figures. Parse its text with `parseNumber`. */
 export function NumberField({ kind = 'integer', ...props }: NumberFieldProps) {
   return <TextField {...props} mono keyboardType={kind === 'decimal' ? 'decimal-pad' : 'number-pad'} inputMode={kind === 'decimal' ? 'decimal' : 'numeric'} />;
 }
@@ -207,37 +208,38 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: theme.size.field,
     paddingHorizontal: theme.space[4],
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.xl,
+    borderRadius: theme.radius['2xl'],
     borderCurve: 'continuous',
     borderWidth: theme.size.border.thin,
     borderColor: theme.colors.line,
     // The PWA's focus ring: an outline, so focusing never moves the layout.
     outlineStyle: 'solid',
     outlineWidth: 0,
-    outlineColor: theme.colors.radiant,
+    outlineColor: theme.colors.accent,
     variants: {
       focused: { true: { outlineWidth: theme.size.border.focus }, false: {} },
+      // White on the screen; on a white sheet, the soft fill.
+      inSheet: { true: { backgroundColor: theme.colors.surface3, borderColor: theme.colors.surface3 }, false: {} },
       invalid: { true: { borderColor: theme.colors.overdue }, false: {} },
     },
   },
   input: {
     flex: 1,
-    ...theme.type.callout,
-    fontFamily: theme.fonts.sans[400],
+    fontSize: theme.type.headline.fontSize,
+    fontFamily: theme.fonts.sans[600],
     color: theme.colors.ink,
     paddingVertical: theme.space[3],
     variants: {
-      mono: { true: { fontFamily: theme.fonts.mono, fontVariant: ['tabular-nums'] }, false: {} },
+      mono: { true: { fontVariant: ['tabular-nums'] }, false: {} },
       // Three lines of text plus the padding, to start.
-      multiline: { true: { minHeight: theme.type.callout.lineHeight * 3 + theme.space[3] * 2 }, false: {} },
+      multiline: { true: { minHeight: theme.type.body.lineHeight * 3 + theme.space[3] * 2 }, false: {} },
     },
   },
   track: {
     flexDirection: 'row',
     padding: theme.space[1],
     gap: theme.space[1],
-    borderRadius: theme.radius.xl,
-    borderCurve: 'continuous',
+    borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.surface3,
   },
   segment: {
@@ -246,13 +248,12 @@ const styles = StyleSheet.create((theme) => ({
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: 'auto',
-    minHeight: theme.size.target,
+    minHeight: theme.size.segment,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: theme.space[3],
     paddingVertical: theme.space[1],
-    borderRadius: theme.radius.lg,
-    borderCurve: 'continuous',
+    borderRadius: theme.radius.pill,
     variants: {
       selected: { true: { backgroundColor: theme.colors.surface, boxShadow: theme.shadow.card }, false: {} },
     },

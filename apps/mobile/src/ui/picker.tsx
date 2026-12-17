@@ -3,53 +3,16 @@ import type { ReactElement } from 'react';
 import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { Field, type FieldShellProps } from './fields';
 import { KEYBOARD_DISMISS } from './form';
 import { Icon } from './icon';
 import { usePressed } from './press';
 import { Text } from './text';
 
 /*
- * Choosing one value from a long list (makes, models, years): a field that
- * opens a search screen, and the list that screen shows. They replace the
- * PWA's Combobox: on a phone the list gets a screen of its own with the
- * system's search bar (Stack.SearchBar), and free text is still allowed
- * where the PWA allowed it.
+ * Choosing one value from a long list (makes, models): the list gets a
+ * screen of its own with the system's search bar (Stack.SearchBar), and
+ * what it doesn't have can still be typed.
  */
-
-export interface PickerFieldProps extends FieldShellProps {
-  /** The chosen value; empty shows the placeholder. */
-  value: string;
-  placeholder: string;
-  onPress: () => void;
-  /** Spoken after the label and value: what a tap does. */
-  accessibilityHint?: string;
-}
-
-/** A field box with the chosen value and a chevron; a tap opens the picker screen. */
-export function PickerField({ label, hint, error, optional, value, placeholder, onPress, accessibilityHint, testID }: PickerFieldProps) {
-  const { pressed, pressHandlers } = usePressed();
-  styles.useVariants({ pressed, invalid: Boolean(error) });
-  const shown = value.trim();
-  return (
-    <Field label={label} hint={hint} error={error} optional={optional}>
-      <Pressable
-        testID={testID}
-        accessibilityRole="button"
-        accessibilityLabel={[label, shown || placeholder, error].filter(Boolean).join(', ')}
-        accessibilityHint={accessibilityHint}
-        onPress={onPress}
-        style={styles.box}
-        {...pressHandlers}
-      >
-        <Text step="callout" tone={shown ? 'ink' : 'subtle'} style={styles.value}>
-          {shown || placeholder}
-        </Text>
-        <Icon name="forward" size="sm" tone="subtle" />
-      </Pressable>
-    </Field>
-  );
-}
 
 export type PickerItem =
   | { type: 'header'; key: string; title: string }
@@ -135,33 +98,17 @@ function OptionRow({ item }: { item: Extract<PickerItem, { type: 'option' }> }) 
       style={styles.option}
       {...pressHandlers}
     >
-      {item.custom ? <Icon name="edit" size="sm" tone="radiant" /> : null}
-      <Text step="body" weight={item.selected || item.custom ? 600 : 400} tone={item.custom ? 'radiant' : 'ink'} style={styles.value}>
+      {item.custom ? <Icon name="edit" size="sm" tone="accent" /> : null}
+      <Text step="body" weight={item.selected || item.custom ? 600 : 400} tone={item.custom ? 'accent' : 'ink'} style={styles.value}>
         {item.label}
       </Text>
-      {item.selected ? <Icon name="check" size="sm" tone="radiant" /> : null}
+      {item.selected ? <Icon name="check" size="sm" tone="accent" /> : null}
       {item.position === 'first' || item.position === 'middle' ? <View style={styles.divider} /> : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  box: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space[2],
-    minHeight: theme.size.field,
-    paddingHorizontal: theme.space[4],
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.xl,
-    borderCurve: 'continuous',
-    borderWidth: theme.size.border.thin,
-    borderColor: theme.colors.line,
-    variants: {
-      pressed: { true: { backgroundColor: theme.colors.surface2 }, false: {} },
-      invalid: { true: { borderColor: theme.colors.overdue }, false: {} },
-    },
-  },
   value: {
     flex: 1,
     paddingVertical: theme.space[3],
@@ -197,10 +144,10 @@ const styles = StyleSheet.create((theme) => ({
     variants: {
       pressed: { true: { backgroundColor: theme.colors.surface2 }, false: {} },
       position: {
-        first: { borderTopLeftRadius: theme.radius.xl, borderTopRightRadius: theme.radius.xl },
+        first: { borderTopLeftRadius: theme.radius.card, borderTopRightRadius: theme.radius.card },
         middle: {},
-        last: { borderBottomLeftRadius: theme.radius.xl, borderBottomRightRadius: theme.radius.xl },
-        only: { borderRadius: theme.radius.xl },
+        last: { borderBottomLeftRadius: theme.radius.card, borderBottomRightRadius: theme.radius.card },
+        only: { borderRadius: theme.radius.card },
       },
     },
   },

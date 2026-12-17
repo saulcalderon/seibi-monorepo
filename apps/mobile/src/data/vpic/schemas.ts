@@ -37,12 +37,39 @@ export const POPULAR_BRANDS = [
   'Geely',
 ];
 
+/** Models common here that the U.S. catalog doesn't have. */
+const LOCAL_MODELS: Record<string, readonly string[]> = {
+  toyota: ['Hilux', 'Fortuner', 'Hiace', 'Vitz', 'Rush', 'Agya', 'Prado', 'Etios', 'Corolla Cross', 'Raize', 'Avanza'],
+  nissan: ['NP300', 'Frontier', 'March', 'Tiida', 'X-Trail', 'Qashqai', 'Urvan', 'Patrol', 'Kicks', 'Versa', 'Sunny', 'Almera'],
+  honda: ['City', 'BR-V', 'WR-V', 'Fit'],
+  hyundai: ['Grand i10', 'i10', 'i20', 'Creta', 'H1', 'H100', 'Getz', 'Atos', 'Accent'],
+  kia: ['Picanto', 'Rio', 'K2700', 'Sonet', 'Seltos', 'Sportage', 'Morning', 'Stonic'],
+  mazda: ['BT-50', 'Mazda2', 'Demio', 'CX-3', 'CX-30'],
+  chevrolet: ['D-Max', 'Spark', 'Aveo', 'Onix', 'Beat', 'Sail', 'Captiva', 'Groove', 'Tracker'],
+  ford: ['Ranger', 'EcoSport', 'Figo', 'Everest', 'Territory'],
+  mitsubishi: ['L200', 'Montero', 'Montero Sport', 'Outlander Sport', 'ASX', 'Xpander', 'Lancer', 'Mirage', 'Nativa'],
+  suzuki: ['Swift', 'Vitara', 'Grand Vitara', 'Jimny', 'Celerio', 'Alto', 'S-Presso', 'Baleno', 'Dzire', 'Ertiga', 'Ignis'],
+  volkswagen: ['Gol', 'Amarok', 'Polo', 'Virtus', 'T-Cross', 'Nivus', 'Saveiro', 'Voyage'],
+  isuzu: ['D-Max', 'MU-X'],
+  peugeot: ['206', '207', '208', '301', '307', '308', '2008', '3008', '5008', 'Partner'],
+  renault: ['Duster', 'Sandero', 'Logan', 'Stepway', 'Kwid', 'Koleos', 'Oroch', 'Captur'],
+  byd: ['Dolphin', 'Dolphin Mini', 'Seal', 'Song Plus', 'Yuan Plus', 'Shark', 'Han', 'F3'],
+  chery: ['Tiggo 2', 'Tiggo 4', 'Tiggo 7', 'Tiggo 8', 'QQ', 'Arrizo 5'],
+  jac: ['S2', 'S3', 'S4', 'T6', 'T8', 'JS4'],
+  'great wall': ['Wingle 5', 'Wingle 7', 'Poer', 'Haval H6', 'Jolion'],
+  geely: ['Coolray', 'Azkarra', 'Emgrand', 'GX3 Pro', 'Okavango'],
+};
+
+export function localModels(make: string): readonly string[] {
+  return LOCAL_MODELS[make.trim().toLowerCase()] ?? [];
+}
+
 /** `GetMakesForVehicleType/<type>`: only the fields Seibi reads. */
 export const makesResponse = z.object({
   Results: z.array(z.object({ MakeName: z.string() })),
 });
 
-/** `GetModelsForMakeYear/make/<make>/modelyear/<year>`: only the fields Seibi reads. */
+/** `GetModelsForMakeYear/make/<make>/vehicletype/<type>`: only the fields Seibi reads. */
 export const modelsResponse = z.object({
   Results: z.array(z.object({ Model_Name: z.string() })),
 });
@@ -78,7 +105,7 @@ export function makeNames(lists: MakesResponse[]): string[] {
   return oncePerName([...POPULAR_BRANDS, ...fromVpic]).sort(spanish);
 }
 
-/** A year's models, once each (ignoring case), in Spanish order. */
-export function modelNames(body: ModelsResponse): string[] {
-  return oncePerName(body.Results.map((r) => r.Model_Name.trim())).sort(spanish);
+/** A make's models, once each (ignoring case), in Spanish order. */
+export function modelNames(body: ModelsResponse, local: readonly string[] = []): string[] {
+  return oncePerName([...local, ...body.Results.map((r) => r.Model_Name.trim())]).sort(spanish);
 }

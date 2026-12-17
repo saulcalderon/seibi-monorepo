@@ -4,25 +4,25 @@
 // so the unit tests read it.
 
 /**
- * The theme the person picked: follow the phone (`system`, the default),
- * or always `light` or `night`. The PWA's Perfil calls these Auto, Claro and
+ * The theme the person picked: always `light` (the default until night is
+ * designed, Saúl 2026-12-16) or `night`, or follow the phone (`system`). The PWA's Perfil calls these Auto, Claro and
  * Oscuro (`theme.<preference>` in es.json), in this order.
  */
 export const THEME_PREFERENCES = ['system', 'light', 'night'] as const;
 
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
-/** The stored value (`theme.v1`) as a preference: anything but a fixed choice follows the phone. */
+/** The stored value (`theme.v1`) as a preference: nothing stored is `light`. */
 export function parseThemePreference(saved: string | null): ThemePreference {
-  return saved === 'light' || saved === 'night' ? saved : 'system';
+  return saved === 'system' || saved === 'night' ? saved : 'light';
 }
 
-type SystemPlan = { stored: null; adaptive: true; theme: null; nativeScheme: 'unspecified' };
-type FixedPlan = { stored: 'light' | 'night'; adaptive: false; theme: 'light' | 'dark'; nativeScheme: 'light' | 'dark' };
+type SystemPlan = { stored: 'system'; adaptive: true; theme: null; nativeScheme: 'unspecified' };
+type FixedPlan = { stored: 'night' | null; adaptive: false; theme: 'light' | 'dark'; nativeScheme: 'light' | 'dark' };
 
 /**
  * What a preference applies:
- * - `stored`: the kv-store value, `null` to remove it (Auto is the default);
+ * - `stored`: the kv-store value, `null` to remove it (Claro is the default);
  * - `adaptive`: whether Unistyles follows the phone;
  * - `theme`: the Unistyles theme for a fixed choice. Unistyles reserves the
  *   names `light` and `dark` for following the system, so the night palette
@@ -31,7 +31,7 @@ type FixedPlan = { stored: 'light' | 'night'; adaptive: false; theme: 'light' | 
  *   `@expo/ui` controls, the status bar) follow.
  */
 export function themePlan(preference: ThemePreference): SystemPlan | FixedPlan {
-  if (preference === 'system') return { stored: null, adaptive: true, theme: null, nativeScheme: 'unspecified' } as const;
+  if (preference === 'system') return { stored: 'system', adaptive: true, theme: null, nativeScheme: 'unspecified' } as const;
   const theme = preference === 'night' ? 'dark' : 'light';
-  return { stored: preference, adaptive: false, theme, nativeScheme: theme } as const;
+  return { stored: preference === 'night' ? 'night' : null, adaptive: false, theme, nativeScheme: theme } as const;
 }

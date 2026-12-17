@@ -30,7 +30,7 @@ export function SelectControl<T extends string | number>({ label, value, onChang
   const chosen = options.find((option) => option.value === value);
   return (
     <View testID={testID}>
-      <Host matchContents={{ vertical: true }} seedColor={theme.colors.radiant}>
+      <Host matchContents={{ vertical: true }} seedColor={theme.colors.accent}>
         <DropdownMenu
           expanded={open}
           onDismissRequest={() => setOpen(false)}
@@ -48,7 +48,7 @@ export function SelectControl<T extends string | number>({ label, value, onChang
                 onPress={() => setOpen(true)}
                 style={({ pressed }) => [styles.control, pressed && styles.pressed]}
               >
-                <Text step="callout" style={styles.value}>
+                <Text step="headline" style={styles.value}>
                   {chosen?.label}
                 </Text>
                 <Icon name="expand" size="sm" tone="muted" />
@@ -105,7 +105,7 @@ export function DateControl({ label, value, onChange, minimumDate, maximumDate, 
         onPress={() => setOpen(true)}
         style={({ pressed }) => [styles.control, pressed && styles.pressed]}
       >
-        <Text step="callout" style={styles.value}>
+        <Text step="headline" style={styles.value}>
           {shown}
         </Text>
         <Icon name="calendar" size="md" tone="muted" />
@@ -115,7 +115,7 @@ export function DateControl({ label, value, onChange, minimumDate, maximumDate, 
           value={value}
           mode="date"
           presentation="dialog"
-          accentColor={theme.colors.radiant}
+          accentColor={theme.colors.accent}
           minimumDate={minimumDate}
           maximumDate={maximumDate}
           positiveButton={{ label: t('dateField.confirm') }}

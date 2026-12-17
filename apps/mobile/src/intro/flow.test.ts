@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { introDoneBySession, introOpen, slideControls } from './flow';
+import { introDoneBySession, introOpen, pageAt, slideControls } from './flow';
 
 describe('introOpen', () => {
   it('opens the Intro on a first launch, signed out', () => {
@@ -18,7 +18,7 @@ describe('introOpen', () => {
 });
 
 describe('introDoneBySession', () => {
-  it('marks the Intro done when a session exists, as the PWA does after its splash', () => {
+  it('marks the Intro done when a session exists', () => {
     expect(introDoneBySession({ auth: 'signed-in', introDone: false })).toBe(true);
   });
 
@@ -37,5 +37,14 @@ describe('slideControls', () => {
 
   it('ends the Intro from the last slide («Empezar»), with no «Saltar»', () => {
     expect(slideControls(2, 3)).toEqual({ next: 'finish', skip: false });
+  });
+});
+
+describe('pageAt', () => {
+  it('rounds to the nearest page and stays inside them', () => {
+    expect(pageAt(0, 0, 3)).toBe(0);
+    expect(pageAt(400, 390, 3)).toBe(1);
+    expect(pageAt(5000, 390, 3)).toBe(2);
+    expect(pageAt(-20, 390, 3)).toBe(0);
   });
 });

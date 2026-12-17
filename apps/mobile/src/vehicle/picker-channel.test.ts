@@ -20,10 +20,10 @@ describe('picker-channel', () => {
 
   it('forgetting with a different callback keeps the waiting one', () => {
     const onPick = vi.fn();
-    awaitPick('year', onPick);
-    forgetPick('year', vi.fn());
-    deliverPick('year', '2020');
-    expect(onPick).toHaveBeenCalledWith('2020');
+    awaitPick('brand', onPick);
+    forgetPick('brand', vi.fn());
+    deliverPick('brand', 'BYD');
+    expect(onPick).toHaveBeenCalledWith('BYD');
   });
 
   it('the latest ask replaces an earlier one for the same kind', () => {

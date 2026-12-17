@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { t } from '@/data/test-i18n';
 
-import { headerName, locationDraft, locationSummary, nameDraft, unsaved } from './profile-logic';
+import { headerName, locationDraft, nameDraft, noticeText, unsaved } from './profile-logic';
 
 const ANA = { fullName: 'Ana López', email: 'ana@example.com' };
 
@@ -18,15 +18,10 @@ describe('headerName', () => {
   });
 });
 
-describe('locationSummary', () => {
-  it('is «city, country», or the country alone without a city', () => {
-    expect(locationSummary({ country: 'SV', city: 'Santa Ana' }, t)).toBe('Santa Ana, El Salvador');
-    expect(locationSummary({ country: 'US', city: null }, t)).toBe('Estados Unidos');
-  });
-
-  it('says «Sin definir» without a country, even with a city', () => {
-    expect(locationSummary({ country: null, city: 'Houston' }, t)).toBe('Sin definir');
-    expect(locationSummary(undefined, t)).toBe('Sin definir');
+describe('noticeText', () => {
+  it('rounds the distance in the measure of the country', () => {
+    expect(noticeText(500, 'SV', t)).toBe('500 km o 1 semana');
+    expect(noticeText(500, 'US', t)).toBe('300 mi o 1 semana');
   });
 });
 

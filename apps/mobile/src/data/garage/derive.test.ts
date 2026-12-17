@@ -17,6 +17,8 @@ function vehicle(overrides: Partial<VehicleRecord> = {}): VehicleRecord {
     color: 'black',
     bodyType: 'hatchback',
     measure: 'km',
+    weeklyDistance: null,
+    weeklyDistanceFixed: false,
     withdrawnAt: null,
     createdAt: '2026-11-01T00:00:00Z',
     readings: [],

@@ -63,11 +63,17 @@ export function Toggle({ label, description, value, onChange, disabled = false, 
           </Text>
         ) : null}
       </View>
-      <Host matchContents seedColor={theme.colors.radiant}>
+      <Host matchContents seedColor={theme.colors.accent}>
         <Switch value={value} onValueChange={onChange} disabled={disabled} testID={testID} modifiers={switchModifiers(spoken)} />
       </Host>
     </View>
   );
+}
+
+/** A system menu shows SF Symbols only, so an icon Seibi draws itself is left out. */
+function symbol(name: IconName) {
+  const icon = icons[name];
+  return 'ios' in icon ? icon.ios : undefined;
 }
 
 export interface MenuAction {
@@ -117,7 +123,7 @@ export function MenuButton({
       actions={actions.map((action) => ({
         id: action.id,
         title: action.title,
-        image: process.env.EXPO_OS === 'ios' && action.icon ? icons[action.icon].ios : undefined,
+        image: process.env.EXPO_OS === 'ios' && action.icon ? symbol(action.icon) : undefined,
         attributes: action.destructive ? { destructive: true } : undefined,
       }))}
       onPressAction={({ nativeEvent }) => onAction(nativeEvent.event)}

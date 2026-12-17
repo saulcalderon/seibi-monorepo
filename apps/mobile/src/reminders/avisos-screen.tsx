@@ -1,421 +1,444 @@
-import type { Reminder } from '@seibi/maintenance-engine/reminders';
+import { daysBetween } from '@seibi/maintenance-engine/days';
 import { useRouter } from 'expo-router';
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { AppointmentRow } from '@/appointments/appointment-row';
 import type { VehicleView } from '@/data/garage/types';
 import { useGarage } from '@/data/garage/use-garage';
-import { useActiveVehicle } from '@/data/preferences/store';
 import { useProfile } from '@/data/profile/queries';
-import { taskMap, type MaintenanceTask } from '@/data/task/catalog';
-import { formatDistance, vehicleChoiceLabel, vehicleName } from '@/lib/format';
-import { knowledgeProfile, type KnowledgeLevel } from '@/lib/knowledge';
-import { GarageScope } from '@/ui/garage-scope';
+import { dayToDate, formatWeekday, isoDate, relativeDaysLead } from '@/lib/format';
+import { ScreenTitle } from '@/shell/screen-title';
 import { TabScroll } from '@/shell/tab-scroll';
 import { Button } from '@/ui/button';
-import { Card, IconTile, ListRow, RowDivider } from '@/ui/card';
-import { EmptyState, ErrorState, ListRowSkeleton, SkeletonGroup } from '@/ui/feedback';
+import { Card, RowDivider, SectionHeader } from '@/ui/card';
+import { Chip } from '@/ui/chip';
+import { DateTile } from '@/ui/date-tile';
+import { EmptyCard } from '@/ui/empty-card';
+import { Skeleton, SkeletonGroup } from '@/ui/feedback';
 import { Icon } from '@/ui/icon';
-import { usePressed } from '@/ui/press';
+import { PressScale, usePressed } from '@/ui/press';
+import { StatusRing } from '@/ui/status-ring';
 import { Text } from '@/ui/text';
-import { AlertWord, VehicleThumb } from '@/vehicle/fleet-card';
+import { Track } from '@/ui/track';
+import { RecordProgress } from '@/vehicle-detail/record-progress';
+import { CarImage } from '@/vehicle/car-image';
+import { CarStage } from '@/vehicle/car-stage';
 
-import { groupReminders, nothingPending, otherVehicles, vehicleBadge } from './avisos-logic';
-import { HistoryCard } from './history-card';
-import { ManualReminderRow } from './manual-reminder-row';
+import { allClear, avisos, knowsNothing, type Entry, type VisitEntry } from './avisos-logic';
+import { appointmentFor, codesOf } from './detail-logic';
+import { dueLine, dueTitle, ringItems, dueItems } from './due';
+import { dueIcon, DueGroup, useOpenDue, useTaskLabel } from './due-row';
 import { PushCard } from './push-card';
-import { ReminderRow } from './reminder-row';
+
+/** «Más adelante» starts with this many. */
+const LATER = 5;
 
 /**
- * Avisos (S9, SEI-64), the PWA's screens/Avisos.tsx as of 6e3b818: the
- * Reminders of the Vehicle Inicio shows (`useActiveVehicle`), with a line
- * over them to switch to another Vehicle; the push card; then that
- * Vehicle's overdue Reminders, Appointments (with «Hecho») and
- * hand-written Reminders in one card, and «Por vencer», «Al día» and «Pospuestos» folded under it. A
- * Reminder opens its detail (`/reminder`); «N tareas sin fecha» unfolds
- * «Completa tu historial». «Nuevo» writes a hand-written Reminder. It wears
- * Inicio's garage look (PR #54): the `garage` palette in light, night in night.
+ * Avisos: what each car needs, most urgent first, across all of them (the
+ * chips narrow it to one). An overdue one is a card with what to do about
+ * it; the rest are rows. A visit whose day went by is asked about on top.
  */
 export function AvisosScreen() {
-  return (
-    <GarageScope>
-      <Avisos />
-    </GarageScope>
-  );
-}
-
-function Avisos() {
   const { t } = useTranslation();
   const router = useRouter();
   const garage = useGarage();
-  const profile = useProfile();
-  const { active, select } = useActiveVehicle(garage.vehicles);
-
-  if (garage.isLoading) {
-    return (
-      <TabScroll testID="reminders-screen">
-        <SkeletonGroup testID="avisos-loading">
-          <Card>
-            <ListRowSkeleton />
-            <RowDivider />
-            <ListRowSkeleton />
-            <RowDivider />
-            <ListRowSkeleton />
-          </Card>
-        </SkeletonGroup>
-      </TabScroll>
-    );
-  }
-  if (garage.isError) {
-    return (
-      <TabScroll testID="reminders-screen">
-        <ErrorState testID="avisos-error" onRetry={garage.refetch} />
-      </TabScroll>
-    );
-  }
-  if (!active) {
-    return (
-      <TabScroll testID="reminders-screen">
-        <Card>
-          <EmptyState
+  const [chosen, setChosen] = useState<string | null>(null);
+  const { vehicles } = garage;
+  const only = vehicles.find((v) => v.id === chosen) ?? null;
+  return (
+    <TabScroll testID="avisos-screen" sky={0.6} onRefresh={garage.refetch} refreshing={garage.isFetching}>
+      <ScreenTitle testID="avisos-title" title={t('tabs.reminders')} />
+      {garage.isLoading ? (
+        <View style={styles.content}>
+          <SkeletonGroup testID="avisos-loading">
+            <Skeleton width="100%" height={LOADING.card} round="3xl" />
+            <Skeleton width="100%" height={LOADING.list} round="3xl" />
+          </SkeletonGroup>
+        </View>
+      ) : garage.isError && vehicles.length === 0 ? (
+        <View style={styles.content}>
+          <EmptyCard
+            alert
+            testID="avisos-error"
+            icon="info"
+            title={t('reminders.error')}
+            body={t('feedback.checkConnection')}
+            action={{ label: t('feedback.retry'), onPress: garage.refetch, testID: 'avisos-error-retry' }}
+          />
+        </View>
+      ) : vehicles.length === 0 ? (
+        <View style={styles.content}>
+          <EmptyCard
             testID="avisos-empty"
             icon="vehicle"
             title={t('reminders.empty.title')}
             body={t('reminders.empty.body')}
-            action={<Button testID="avisos-add-vehicle" icon="add" label={t('reminders.empty.action')} onPress={() => router.push('/vehicle/new')} />}
+            action={{ label: t('reminders.empty.action'), onPress: () => router.push('/vehicle/new'), testID: 'avisos-add-vehicle' }}
           />
-        </Card>
-      </TabScroll>
-    );
-  }
-
-  return (
-    <TabScroll testID="reminders-screen">
-      <View style={styles.topRow}>
-        <Button
-          testID="avisos-add"
-          variant="secondary"
-          size="sm"
-          icon="addReminder"
-          label={t('reminders.addShort')}
-          accessibilityLabel={t('reminders.add')}
-          onPress={() => router.push({ pathname: '/new-reminder', params: { vehicleId: active.id } })}
-        />
-      </View>
-      <OtherVehicles key={`others-${active.id}`} active={active} vehicles={garage.vehicles} onSelect={select} />
-      <PushCard />
-      <VehicleAvisos key={active.id} vehicle={active} tasks={taskMap(garage.tasks)} level={profile.data?.knowledgeLevel} />
+        </View>
+      ) : (
+        <>
+          {vehicles.length > 1 ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} accessibilityRole="radiogroup">
+              <Chip testID="avisos-filter-all" radio label={t('reminders.filter.all')} selected={!only} onPress={() => setChosen(null)} />
+              {vehicles.map((v) => (
+                <Chip key={v.id} testID={`avisos-filter-${v.id}`} radio label={v.model} selected={only?.id === v.id} onPress={() => setChosen(v.id)} />
+              ))}
+            </ScrollView>
+          ) : null}
+          <Lists key={only?.id ?? 'all'} vehicles={only ? [only] : vehicles} />
+        </>
+      )}
     </TabScroll>
   );
 }
 
-/** Plate if any, then the odometer: tells twins of the same model and year apart. */
-function plateOrMileage(v: VehicleView, none: string) {
-  const distance = v.odometer != null ? formatDistance(v.odometer, v.measure) : null;
-  return [v.plate, distance].filter(Boolean).join(' · ') || none;
-}
+const LOADING = { card: 160, list: 260 };
 
-/**
- * The line over the Vehicle for the others: the most urgent one with
- * something pending, «· y N más»; unfolded, every other Vehicle to switch
- * to. Hidden when no other Vehicle has anything pending, as the PWA's.
- */
-function OtherVehicles({ active, vehicles, onSelect }: { active: VehicleView; vehicles: VehicleView[]; onSelect: (id: string) => void }) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const { pressed, pressHandlers } = usePressed();
-  styles.useVariants({ pressed });
-  const { others, lead, alsoPending } = otherVehicles(active, vehicles);
-  if (!lead) return null;
-  const name = vehicleChoiceLabel(lead, vehicles, t);
-  const summary =
-    alsoPending > 0 ? t('reminders.others.leadMore', { name, count: lead.pending, more: alsoPending }) : t('reminders.others.lead', { name, count: lead.pending });
-  return (
-    <Card testID="avisos-others">
-      <Pressable
-        testID="avisos-others-toggle"
-        accessibilityRole="button"
-        accessibilityLabel={summary}
-        accessibilityHint={open ? t('reminders.others.hide') : t('reminders.others.show')}
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen((o) => !o)}
-        style={styles.othersToggle}
-        {...pressHandlers}
-      >
-        <View style={styles.dot} />
-        <Text step="footnote" tone="muted" numberOfLines={1} style={styles.grow}>
-          {summary}
-        </Text>
-        <Icon name={open ? 'expand' : 'forward'} size="sm" tone="subtle" />
-      </Pressable>
-      {open
-        ? others.map((v, i) => {
-            const label = vehicleChoiceLabel(v, vehicles, t);
-            const detail = `${v.year} · ${plateOrMileage(v, t('reminders.noMileage'))}`;
-            const status = v.pending > 0 ? t('reminders.badge.pending', { count: v.pending }) : t('reminders.badge.ok');
-            return (
-              <Fragment key={v.id}>
-                <RowDivider />
-                <ListRow
-                  testID={`avisos-other-${i}`}
-                  leading={<VehicleThumb vehicle={v} />}
-                  title={label}
-                  subtitle={detail}
-                  trailing={
-                    <Text step="caption" weight={600}>
-                      {status}
-                    </Text>
-                  }
-                  chevron={false}
-                  accessibilityLabel={t('reminders.others.row', { name: label, detail, status })}
-                  onPress={() => onSelect(v.id)}
-                />
-              </Fragment>
-            );
-          })
-        : null}
-    </Card>
-  );
-}
-
-/** One Vehicle's Avisos: its header, the card of what needs doing, and the folded groups. */
-function VehicleAvisos({ vehicle, tasks, level }: { vehicle: VehicleView; tasks: Map<string, MaintenanceTask>; level: KnowledgeLevel | null | undefined }) {
+function Lists({ vehicles }: { vehicles: readonly VehicleView[] }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [showUnknown, setShowUnknown] = useState(false);
-  const k = knowledgeProfile(level);
-  const groups = groupReminders(vehicle.reminders);
-  const appointments = [...vehicle.upcomingAppointments].sort((a, b) => (a.scheduledOn < b.scheduledOn ? -1 : 1));
-  const manual = vehicle.openManualReminders;
-  const badge = vehicleBadge({ overdue: groups.overdue.length, health: vehicle.health });
-  const badgeText = badge.kind === 'pending' ? t('reminders.badge.pending', { count: badge.count }) : t(`reminders.badge.${badge.kind}`);
-
-  const row = (group: string, reminder: Reminder, i: number) => (
-    <ReminderRow
-      key={reminder.taskCode}
-      compact
-      testID={`avisos-${group}-${i}`}
-      reminder={reminder}
-      task={tasks.get(reminder.taskCode)}
-      measure={vehicle.measure}
-      k={k}
-      onPress={() => router.push({ pathname: '/reminder', params: { vehicleId: vehicle.id, task: reminder.taskCode } })}
-    />
-  );
-
-  // The first card's rows, in the PWA's order; a divider goes between any two.
-  const main: ReactNode[] = [];
-  if (nothingPending(groups, appointments.length + manual.length)) {
-    main.push(
-      <View key="nothing" style={styles.line} testID="avisos-nothing">
-        <IconTile icon="celebrate" size="sm" />
-        <Text step="subhead" tone="muted" style={styles.grow}>
-          {t('reminders.nothingPending')}
-        </Text>
-      </View>,
-    );
-  }
-  groups.overdue.forEach((reminder, i) => main.push(row('overdue', reminder, i)));
-  appointments.forEach((a, i) => main.push(<AppointmentRow key={`a-${a.id}`} appointment={a} vehicleId={vehicle.id} testID={`avisos-appointment-${i}`} />));
-  manual.forEach((m, i) => main.push(<ManualReminderRow key={`m-${m.id}`} reminder={m} testID={`avisos-manual-${i}`} />));
-  if (groups.unknown.length > 0) {
-    main.push(
-      <Disclosure
-        key="unknown"
-        testID="avisos-unknown-toggle"
-        open={showUnknown}
-        onToggle={() => setShowUnknown((s) => !s)}
-        label={`${t('reminders.unknownRow.title', { count: groups.unknown.length })}, ${t('reminders.unknownRow.body')}`}
-      >
-        <IconTile icon="history" size="sm" />
-        <View style={styles.grow}>
-          <Text step="subhead" weight={600} numberOfLines={1}>
-            {t('reminders.unknownRow.title', { count: groups.unknown.length })}
-          </Text>
-          <Text step="footnote" tone="muted" numberOfLines={1}>
-            {t('reminders.unknownRow.body')}
-          </Text>
-        </View>
-      </Disclosure>,
-    );
-  }
-
+  const { tasks } = useGarage();
+  const label = useTaskLabel(tasks, useProfile().data?.knowledgeLevel);
+  const [allLater, setAllLater] = useState(false);
+  const [snoozedOpen, setSnoozedOpen] = useState(false);
+  const lists = avisos(vehicles);
+  const many = vehicles.length > 1;
+  const clear = allClear(lists);
+  const nothingKnown = knowsNothing(lists);
+  const complete = (vehicleId: string) => router.push({ pathname: '/complete-record', params: { vehicleId } });
+  const later = allLater ? lists.later : lists.later.slice(0, LATER);
   return (
-    <View style={styles.vehicle}>
-      <View style={styles.vehicleHeader}>
-        <VehicleThumb vehicle={vehicle} />
-        <View style={styles.grow}>
-          <Text testID="avisos-vehicle-name" step="body" weight={500} heading numberOfLines={1}>
-            {vehicleName(vehicle)}
-          </Text>
-          <Text step="footnote" tone="muted" numberOfLines={1}>
-            {vehicle.year} · {plateOrMileage(vehicle, t('reminders.noMileage'))}
-          </Text>
-        </View>
-        <AlertWord alert={badge.kind === 'pending'} step="footnote" testID="avisos-badge">
-          {badgeText}
-        </AlertWord>
-      </View>
-
-      {/* Empty only when the one thing due is «Por vencer», folded below. */}
-      {main.length > 0 ? (
-        <Card testID="avisos-main">
-          <Rows>{main}</Rows>
+    <View style={styles.content}>
+      {lists.past.map((visit) => (
+        <WentCard key={visit.appointment.id} visit={visit} label={label} />
+      ))}
+      <PushCard />
+      {clear ? (
+        <AllClear vehicle={vehicles[0]} />
+      ) : nothingKnown ? (
+        <EmptyCard
+          testID="avisos-unknown"
+          icon="history"
+          title={t('reminders.unknownAll.title')}
+          body={t('reminders.unknownAll.body')}
+          action={{ label: t('record.title'), onPress: () => complete(vehicles[0].id), testID: 'avisos-complete' }}
+        />
+      ) : !many && lists.incomplete.length > 0 ? (
+        <Card style={styles.progress}>
+          <RecordProgress testID="avisos-record" progress={lists.incomplete[0].progress} hint={t('record.hint')} onPress={() => complete(vehicles[0].id)} />
         </Card>
       ) : null}
 
-      <Group testID="avisos-group-soon" title={t('reminders.groups.soon')} count={groups.soon.length} always>
-        {groups.soon.length > 0 ? (
-          <Rows>{groups.soon.map((reminder, i) => row('soon', reminder, i))}</Rows>
-        ) : (
-          <Text step="subhead" tone="muted" style={styles.groupEmpty}>
-            {t('reminders.groups.soonEmpty')}
-          </Text>
-        )}
-      </Group>
-      <Group testID="avisos-group-ok" title={t('reminders.groups.ok')} count={groups.ok.length}>
-        <Rows>{groups.ok.map((reminder, i) => row('ok', reminder, i))}</Rows>
-      </Group>
-      <Group testID="avisos-group-snoozed" title={t('reminders.groups.snoozed')} count={groups.snoozed.length}>
-        <Rows>{groups.snoozed.map((reminder, i) => row('snoozed', reminder, i))}</Rows>
-      </Group>
+      {lists.overdue.map((entry) => (
+        <UrgentCard key={`${entry.vehicle.id}-${entry.item.id}`} entry={entry} label={label} />
+      ))}
+      {lists.coming.length > 0 ? <DueGroup testID="avisos-coming" entries={lists.coming} label={label} showCar={many} /> : null}
 
-      {showUnknown ? <HistoryCard testID="avisos-history" vehicleId={vehicle.id} reminders={groups.unknown} tasks={tasks} level={level} initial={4} /> : null}
+      {lists.visits.length > 0 ? (
+        <View style={styles.section} testID="avisos-visits">
+          <SectionHeader title={t('appointments.title')} />
+          <Card style={styles.clip}>
+            {lists.visits.map((visit, i) => (
+              <Fragment key={visit.appointment.id}>
+                {i > 0 ? <RowDivider /> : null}
+                <VisitRow visit={visit} label={label} />
+              </Fragment>
+            ))}
+          </Card>
+        </View>
+      ) : null}
+
+      {later.length > 0 ? (
+        <View style={styles.section}>
+          <SectionHeader title={t('reminders.later')} />
+          <DueGroup testID="avisos-later" entries={later} label={label} showCar={many} />
+          {lists.later.length > LATER ? (
+            <MoreRow testID="avisos-later-all" label={allLater ? t('reminders.showLess') : t('reminders.showAll', { count: lists.later.length })} open={allLater} onPress={() => setAllLater((v) => !v)} />
+          ) : null}
+        </View>
+      ) : null}
+
+      {(many || clear) && !nothingKnown && lists.incomplete.length > 0 ? (
+        <View style={styles.section}>
+          <SectionHeader title={t('record.pending')} />
+          {lists.incomplete.map(({ vehicle, progress }) => (
+            <IncompleteCar key={vehicle.id} vehicle={vehicle} progress={progress} onPress={() => complete(vehicle.id)} />
+          ))}
+        </View>
+      ) : null}
+
+      {lists.snoozed.length > 0 ? (
+        <View>
+          <MoreRow testID="avisos-snoozed" label={t('reminders.snoozedCount', { count: lists.snoozed.length })} open={snoozedOpen} onPress={() => setSnoozedOpen((v) => !v)} />
+          {snoozedOpen ? <DueGroup testID="avisos-snoozed-row" entries={lists.snoozed} label={label} showCar={many} /> : null}
+        </View>
+      ) : null}
     </View>
   );
 }
 
-/** Rows of a card with a divider between any two. Each row carries its own key. */
-function Rows({ children }: { children: ReactNode[] }) {
-  return children.map((node, i) => (
-    <Fragment key={(node as { key?: string | null } | null)?.key ?? i}>
-      {i > 0 ? <RowDivider /> : null}
-      {node}
-    </Fragment>
-  ));
-}
-
-/**
- * A folded group of Reminders: its name and count; a tap shows the rows.
- * Hidden when empty unless `always` («Por vencer» says it has none).
- */
-function Group({ title, count, always = false, children, testID }: { title: string; count: number; always?: boolean; children: ReactNode; testID: string }) {
+/** An overdue one: what it is, by how much, and the way to solve it. With a visit planned, it says so instead. */
+function UrgentCard({ entry: { item, vehicle }, label }: { entry: Entry; label: (code: string) => string }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  if (count === 0 && !always) return null;
+  const router = useRouter();
+  const open = useOpenDue();
+  const { pressed, pressHandlers } = usePressed();
+  styles.useVariants({ pressed });
+  const codes = codesOf(item);
+  const visit = appointmentFor(vehicle, codes);
+  const title = dueTitle(item, label, t);
+  const line = dueLine(item, vehicle.measure, t);
+  const when = `${vehicle.model} · ${line.charAt(0).toLowerCase()}${line.slice(1)}`;
+  const params = { vehicleId: vehicle.id, tasks: codes.join(',') };
   return (
-    <Card testID={testID}>
-      <Disclosure testID={`${testID}-toggle`} open={open} onToggle={() => setOpen((o) => !o)} label={t('reminders.groups.spoken', { title, count })}>
-        <Text step="callout" weight={600} style={styles.grow}>
-          {title}
-        </Text>
-        <Text step="subhead" weight={600} tone="muted">
-          {count}
-        </Text>
-      </Disclosure>
-      {open ? (
-        <>
-          <RowDivider />
-          {children}
-        </>
-      ) : null}
-    </Card>
+    <View style={styles.urgent} testID={`avisos-urgent-${item.taskCode ?? item.id}`}>
+      <Pressable testID={`avisos-urgent-${item.taskCode ?? item.id}-open`} accessibilityRole="button" accessibilityLabel={t('due.spoken', { title, status: t('due.status.overdue'), when })} onPress={() => open(item, vehicle.id)} style={styles.urgentTop} {...pressHandlers}>
+        <StatusRing icon={dueIcon(item)} status="overdue" fill={1} size="lg" />
+        <View style={styles.grow}>
+          <Text step="footnote" weight={600} tone="overdue">
+            {t('due.status.overdue')}
+          </Text>
+          <Text step="title3" family="display">
+            {title}
+          </Text>
+          <Text step="subhead" tone="muted">
+            {when}
+          </Text>
+        </View>
+      </Pressable>
+      {item.manual ? null : visit ? (
+        <Button testID="avisos-see-visit" size="lg" block label={t('appointments.see')} onPress={() => router.push({ pathname: '/schedule-appointment', params: { ...params, appointmentId: visit.id } })} />
+      ) : (
+        <Button testID={`avisos-plan-${item.taskCode ?? ''}`} size="lg" block label={t('appointments.plan')} accessibilityLabel={`${t('appointments.plan')}: ${title}, ${vehicle.model}`} onPress={() => router.push({ pathname: '/schedule-appointment', params })} />
+      )}
+    </View>
   );
 }
 
-/** A row that folds and unfolds what follows it, with a chevron that says which. */
-function Disclosure({
-  open,
-  onToggle,
-  label,
-  children,
-  testID,
-}: {
-  open: boolean;
-  onToggle: () => void;
-  label: string;
-  children: ReactNode;
-  testID: string;
-}) {
+const visitTitle = (visit: VisitEntry, label: (code: string) => string, fallback: string) => {
+  const [first, ...rest] = visit.appointment.taskCodes;
+  if (!first) return fallback;
+  return rest.length > 0 ? `${label(first)} +${rest.length}` : label(first);
+};
+
+/** «¿Ya fuiste al taller?», the day after a visit: yes records it with everything filled in; not yet moves the day. */
+function WentCard({ visit, label }: { visit: VisitEntry; label: (code: string) => string }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { appointment, vehicle } = visit;
+  const ago = relativeDaysLead(daysBetween(isoDate(), appointment.scheduledOn), t);
+  return (
+    <View style={styles.went} testID="avisos-went">
+      <View style={styles.wentTop}>
+        <DateTile day={appointment.scheduledOn} />
+        <View style={styles.grow}>
+          <Text step="title3" family="display" tone="onInverse">
+            {t('appointments.went.title')}
+          </Text>
+          <Text step="subhead" tone="onInverseMuted">
+            {[visitTitle(visit, label, vehicle.model), appointment.shop, ago].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
+      </View>
+      <View style={styles.pair}>
+        <View style={styles.grow}>
+          <Button testID="avisos-went-yes" variant="secondary" block label={t('appointments.went.yes')} onPress={() => router.push({ pathname: '/record-service', params: { vehicleId: vehicle.id, appointmentId: appointment.id } })} />
+        </View>
+        <View style={styles.grow}>
+          <Button testID="avisos-went-no" variant="onInverse" block label={t('appointments.went.no')} onPress={() => router.push({ pathname: '/schedule-appointment', params: { vehicleId: vehicle.id, appointmentId: appointment.id } })} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function VisitRow({ visit, label }: { visit: VisitEntry; label: (code: string) => string }) {
+  const { t } = useTranslation();
+  const router = useRouter();
   const { pressed, pressHandlers } = usePressed();
   styles.useVariants({ pressed });
+  const { appointment, vehicle } = visit;
+  const title = visitTitle(visit, label, t('appointments.one'));
+  const when = `${formatWeekday(appointment.scheduledOn, 'long')} ${dayToDate(appointment.scheduledOn).getDate()}`;
+  const line = [vehicle.model, when, appointment.shop].filter(Boolean).join(' · ');
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ expanded: open }}
-      onPress={onToggle}
-      style={styles.disclosure}
-      {...pressHandlers}
-    >
-      {children}
+    <Pressable testID={`avisos-visit-${appointment.id}`} accessibilityRole="button" accessibilityLabel={`${t('appointments.one')}. ${title}, ${line}`} onPress={() => router.push({ pathname: '/schedule-appointment', params: { vehicleId: vehicle.id, appointmentId: appointment.id } })} style={styles.visit} {...pressHandlers}>
+      <DateTile day={appointment.scheduledOn} top="month" />
+      <View style={styles.grow}>
+        <Text step="headline" weight={600}>
+          {title}
+        </Text>
+        <Text step="subhead" tone="muted">
+          {line}
+        </Text>
+      </View>
+      <Icon name="forward" size="sm" tone="subtle" />
+    </Pressable>
+  );
+}
+
+/** Nothing to do: the car on its platform, all green. */
+function AllClear({ vehicle }: { vehicle: VehicleView }) {
+  const { t } = useTranslation();
+  const { width } = useWindowDimensions();
+  return (
+    <View testID="avisos-clear" style={styles.clear}>
+      <View style={styles.bleed}>
+        <CarStage vehicle={vehicle} width={width} share={CLEAR_SHARE} segments={ringItems(dueItems(vehicle)).map((i) => i.status)} />
+      </View>
+      <Text step="title1" family="display" align="center" heading>
+        {t('reminders.clear.title')}
+      </Text>
+      <Text tone="muted" align="center" style={styles.clearBody}>
+        {t('reminders.clear.body')}
+      </Text>
+    </View>
+  );
+}
+
+const CLEAR_SHARE = 0.7;
+
+function IncompleteCar({ vehicle, progress, onPress }: { vehicle: VehicleView; progress: number; onPress: () => void }) {
+  const { t } = useTranslation();
+  const { pressed, pressHandlers } = usePressed();
+  return (
+    <Pressable testID={`avisos-record-${vehicle.id}`} accessibilityRole="button" accessibilityLabel={`${vehicle.model}. ${t('record.progress', { percent: progress })}`} accessibilityHint={t('record.title')} onPress={onPress} {...pressHandlers}>
+      <PressScale pressed={pressed}>
+        <Card style={styles.incomplete}>
+          <CarImage vehicle={vehicle} width={INCOMPLETE_CAR} decorative />
+          <View style={styles.incompleteWords}>
+            <Text step="headline" weight={600}>
+              {t('record.of', { model: vehicle.model, percent: progress })}
+            </Text>
+            <Track value={progress / 100} />
+          </View>
+          <Icon name="forward" size="sm" tone="subtle" />
+        </Card>
+      </PressScale>
+    </Pressable>
+  );
+}
+
+const INCOMPLETE_CAR = 76;
+
+/** A quiet line that opens or closes more rows. */
+function MoreRow({ label, open, onPress, testID }: { label: string; open: boolean; onPress: () => void; testID: string }) {
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={onPress} style={styles.more}>
+      <Text weight={500} tone="muted" style={styles.grow}>
+        {label}
+      </Text>
       <Icon name={open ? 'expand' : 'forward'} size="sm" tone="subtle" />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  topRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
   grow: {
     flex: 1,
-    minWidth: 0,
-    gap: theme.space[0.5],
   },
-  othersToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  clip: {
+    overflow: 'hidden',
+  },
+  filters: {
+    gap: theme.space[2],
+    paddingHorizontal: theme.space[4],
+    paddingTop: theme.space[3],
+    // Room for the chips' shadow, which the scroll view would cut.
+    paddingBottom: theme.space[2],
+  },
+  content: {
+    gap: theme.space[3.5],
+    paddingTop: theme.space[3],
+    paddingHorizontal: theme.space[4],
+  },
+  section: {
     gap: theme.space[2.5],
-    minHeight: theme.size.target,
-    paddingHorizontal: theme.space[3.5],
-    paddingVertical: theme.space[2.5],
-    borderRadius: theme.radius['3xl'],
+    paddingTop: theme.space[2],
+  },
+  progress: {
+    paddingHorizontal: theme.space[4.5],
+    paddingVertical: theme.space[1.5],
+  },
+  urgent: {
+    gap: theme.space[4],
+    padding: theme.space[4],
+    borderRadius: theme.radius.card,
     borderCurve: 'continuous',
+    backgroundColor: theme.colors.surface,
+    backgroundImage: `linear-gradient(180deg, ${theme.colors.overdueSoft} 0%, ${theme.colors.surface} 70%)`,
+    boxShadow: theme.shadow.card,
+  },
+  urgentTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space[3.5],
+    variants: {
+      pressed: { true: { opacity: theme.opacity.pressed }, false: {} },
+    },
+  },
+  went: {
+    gap: theme.space[4],
+    padding: theme.space[4.5],
+    borderRadius: theme.radius.card,
+    borderCurve: 'continuous',
+    backgroundColor: theme.colors.inverse,
+    boxShadow: theme.shadow.float,
+  },
+  wentTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space[3.5],
+  },
+  pair: {
+    flexDirection: 'row',
+    gap: theme.space[2],
+  },
+  visit: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space[3.5],
+    paddingLeft: theme.space[3],
+    paddingRight: theme.space[4],
+    paddingVertical: theme.space[3],
     variants: {
       pressed: { true: { backgroundColor: theme.colors.surface2 }, false: {} },
     },
   },
-  dot: {
-    width: theme.size.dot,
-    height: theme.size.dot,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.subtle,
+  clear: {
+    alignItems: 'center',
+    gap: theme.space[1],
+    paddingTop: theme.space[2],
+    paddingBottom: theme.space[3],
   },
-  vehicle: {
-    gap: theme.space[3],
+  // The stage is as wide as the screen, past the content's margins.
+  bleed: {
+    marginHorizontal: -theme.space[4],
+    paddingBottom: theme.space[4],
   },
-  vehicleHeader: {
+  clearBody: {
+    maxWidth: theme.size.readable,
+  },
+  incomplete: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space[4],
+    paddingLeft: theme.space[3],
+    paddingRight: theme.space[4],
+    paddingVertical: theme.space[2.5],
+  },
+  incompleteWords: {
+    flex: 1,
+    gap: theme.space[2],
+  },
+  more: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.space[3],
+    minHeight: theme.size.target,
     paddingHorizontal: theme.space[1],
-  },
-  line: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space[3],
-    paddingHorizontal: theme.space[4],
-    paddingVertical: theme.space[3],
-  },
-  disclosure: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space[3],
-    minHeight: theme.size.row,
-    paddingHorizontal: theme.space[4],
-    paddingVertical: theme.space[3],
-    variants: {
-      pressed: { true: { backgroundColor: theme.colors.surface2 }, false: {} },
-    },
-  },
-  groupEmpty: {
-    paddingHorizontal: theme.space[4],
-    paddingVertical: theme.space[3],
   },
 }));

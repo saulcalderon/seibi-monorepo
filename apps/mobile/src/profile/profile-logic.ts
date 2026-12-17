@@ -1,10 +1,12 @@
 // Perfil (S11), as plain functions: what its rows say and what its sheets
 // save. Ported from the PWA's apps/app/src/screens/Perfil.tsx; the screens in
 // src/profile/ only draw them.
+import { kmToMeasure } from '@seibi/maintenance-engine/odometer';
 import type { TFunction } from 'i18next';
 
-import { countryName, type Country } from '@/data/profile/countries';
+import { defaultMeasure, type Country } from '@/data/profile/countries';
 import type { Profile } from '@/data/profile/queries';
+import { formatDistance } from '@/lib/format';
 
 /** The name on Perfil's card: the name Seibi calls you by, else the account's name, else its email. */
 export function headerName(
@@ -15,12 +17,14 @@ export function headerName(
   return profile?.displayName ?? identity.fullName ?? identity.email ?? t('profile.fallbackName');
 }
 
-/** «Ubicación»'s subtitle: «Santa Ana, El Salvador», the country alone, or «Sin definir» without a country. */
-export function locationSummary(profile: Pick<Profile, 'country' | 'city'> | undefined, t: TFunction) {
-  const country: Country | null = profile?.country ?? null;
-  if (!country) return t('profile.location.unset');
-  const name = countryName(country, t);
-  return profile?.city ? t('profile.location.summary', { city: profile.city, country: name }) : name;
+/** How far ahead a Maintenance task is announced, in km: the choices in «Avisar antes». */
+export const NOTICE_DISTANCES = [300, 500, 1000] as const;
+
+/** «500 km o 1 semana», in the measure of the person's country. */
+export function noticeText(distanceKm: number, country: Country | null | undefined, t: TFunction) {
+  const measure = defaultMeasure(country);
+  const distance = measure === 'km' ? distanceKm : Math.round(kmToMeasure(distanceKm, measure) / 50) * 50;
+  return t('profile.notice.value', { distance: formatDistance(distance, measure) });
 }
 
 /** «¿Cómo te llamamos?» starts from the saved name. */

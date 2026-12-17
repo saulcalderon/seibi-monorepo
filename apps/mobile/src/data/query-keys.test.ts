@@ -28,7 +28,7 @@ describe('query keys', () => {
     for (const keys of [garageKeys, profileKeys, estimateKeys, chatKeys]) {
       expect(startsWith(keys.user(ANA), keys.all)).toBe(true);
     }
-    expect(startsWith(vpicKeys.models('Toyota', 2015), vpicKeys.all)).toBe(true);
+    expect(startsWith(vpicKeys.models('Toyota'), vpicKeys.all)).toBe(true);
     expect(startsWith(vpicKeys.makes(), vpicKeys.all)).toBe(true);
     expect(startsWith(invoiceKeys.url(`${ANA}/s1/factura-1.jpg`), invoiceKeys.all)).toBe(true);
   });
@@ -43,8 +43,8 @@ describe('query keys', () => {
   });
 
   it('share the vPIC models entry however the brand is typed', () => {
-    expect(vpicKeys.models(' Toyota ', 2015)).toEqual(vpicKeys.models('toyota', 2015));
-    expect(vpicKeys.models('toyota', 2015)).not.toEqual(vpicKeys.models('toyota', 2016));
-    expect(vpicKeys.models('toyota', 2015)).not.toEqual(vpicKeys.makes());
+    expect(vpicKeys.models(' Toyota ')).toEqual(vpicKeys.models('toyota'));
+    expect(vpicKeys.models('toyota')).not.toEqual(vpicKeys.models('honda'));
+    expect(vpicKeys.models('toyota')).not.toEqual(vpicKeys.makes());
   });
 });
