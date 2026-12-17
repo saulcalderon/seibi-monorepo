@@ -33,8 +33,8 @@ function photoOf(result: ImagePicker.ImagePickerResult): InvoicePhoto | null {
 }
 
 /**
- * «Factura o recibo» in the Service form (the PWA's field, S12): «Adjuntar
- * foto» opens the system menu, «Tomar foto» or «Elegir de la galería». A new
+ * The receipt in the Service form: «Agregar foto del recibo» opens the
+ * system menu, «Tomar foto» or «Elegir de la galería». A new
  * photo and the Service's own invoice show as a thumbnail with «Quitar
  * factura»; the saved one can also be replaced. Nothing is uploaded or
  * deleted until the form is saved. Denying the camera explains why and
@@ -71,8 +71,9 @@ export function InvoiceField({ value, onChange, error }: { value: InvoiceDraft; 
     ]);
   };
 
-  const menu = (text: string, testID: string) => (
+  const menu = (text: string, testID: string, slot = false) => (
     <MenuButton
+      slot={slot}
       testID={testID}
       text={text}
       icon="camera"
@@ -84,11 +85,9 @@ export function InvoiceField({ value, onChange, error }: { value: InvoiceDraft; 
     />
   );
 
+  if (value.kind === 'none') return menu(t('serviceForm.invoice.attach'), 'service-invoice-attach', true);
   return (
-    <Field label={t('serviceForm.invoice.label')} optional error={error} errorTestID="service-invoice-error">
-      {value.kind === 'none' ? (
-        menu(t('serviceForm.invoice.attach'), 'service-invoice-attach')
-      ) : (
+    <Field label={t('serviceForm.invoice.label')} error={error} errorTestID="service-invoice-error">
         <View style={styles.stack}>
           <View testID="service-invoice" style={styles.row}>
             <Thumbnail invoice={value} />
@@ -99,7 +98,6 @@ export function InvoiceField({ value, onChange, error }: { value: InvoiceDraft; 
           </View>
           {value.kind === 'saved' ? menu(t('serviceForm.invoice.replace'), 'service-invoice-replace') : null}
         </View>
-      )}
     </Field>
   );
 }

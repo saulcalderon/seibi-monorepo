@@ -17,13 +17,13 @@ import { CarStage } from '@/vehicle/car-stage';
 // phone's text grows, as an image's do.
 
 /** Any car: it shows the stand-in, with no maker's badge. */
-export const SAMPLE_CAR: CarLook = { brand: '', model: '', year: 2019, bodyType: 'hatchback', render: null };
+export const SAMPLE_CAR: CarLook = { brand: '', model: '', year: 2019, bodyType: 'suv', render: null };
 
 function ArtText(props: ComponentProps<typeof Text>) {
   return <Text maxFontSizeMultiplier={1} {...props} />;
 }
 
-/** «Tu auto, en una ficha»: three Services landing on the car. */
+/** «Tu carro, en una ficha»: three Services landing on the car. */
 export function RecordArt() {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
@@ -152,7 +152,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingRight: theme.space[5],
   },
   price: {
-    gap: theme.space[3],
+    gap: theme.space[6],
     paddingHorizontal: theme.space[6],
   },
   priceCar: {

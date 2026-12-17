@@ -33,7 +33,15 @@ import { startYear } from './year-ruler-logic';
  * says today. The plate and the engine wait under «Más detalles». A new car
  * becomes the one on Inicio. Leaving with unsaved changes asks first.
  */
-export function VehicleForm({ vehicle }: { /** The car to correct, or `null` to add one. */ vehicle: VehicleView | null }) {
+export function VehicleForm({
+  vehicle,
+  askPlate = false,
+}: {
+  /** The car to correct, or `null` to add one. */
+  vehicle: VehicleView | null;
+  /** Opened to write the plate: the keyboard is on it. */
+  askPlate?: boolean;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const navigation = useNavigation();
@@ -160,6 +168,7 @@ export function VehicleForm({ vehicle }: { /** The car to correct, or `null` to 
         <>
           <TextField
             testID="vehicle-form-plate"
+            autoFocus={askPlate}
             label={t('vehicleForm.plate')}
             optional
             value={draft.plate}

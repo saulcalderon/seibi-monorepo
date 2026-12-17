@@ -45,7 +45,13 @@ export function ReminderScreen({ vehicleId, taskCode, manualId }: { vehicleId?: 
   return (
     <View style={styles.screen}>
       <Sky strength={0.5} />
-      <Stack.Screen options={{ headerRight: item ? () => <StatusPill item={item} /> : undefined }} />
+      {item ? (
+        <Stack.Toolbar placement="right">
+          <Stack.Toolbar.View hidesSharedBackground>
+            <StatusPill item={item} />
+          </Stack.Toolbar.View>
+        </Stack.Toolbar>
+      ) : null}
       {vehicle && item ? (
         item.manual ? (
           <ManualDetail key={item.id} vehicle={vehicle} item={item} />
@@ -324,8 +330,7 @@ const styles = StyleSheet.create((theme) => ({
     },
   },
   content: {
-    gap: theme.space[5],
-    paddingTop: theme.space[2],
+    gap: theme.space[4],
     paddingBottom: theme.space[6],
   },
   heading: {

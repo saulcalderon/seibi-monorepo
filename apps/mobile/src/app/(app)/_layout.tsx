@@ -32,6 +32,8 @@ export default function AppLayout() {
   const fitted = { ...sheet, sheetAllowedDetents: 'fitToContents' } as const;
   /** Nearly the whole screen, for a list or a form longer than it. */
   const tall = { ...sheet, sheetAllowedDetents: [0.92] };
+  /** Two thirds, with room to grow for a calendar or a long list. */
+  const medium = { ...sheet, sheetAllowedDetents: [0.66, 0.92] };
   const modal = { presentation: 'modal', contentStyle: { backgroundColor: theme.colors.bg } } as const;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }} screenLayout={sheetScreenLayout}>
@@ -40,8 +42,8 @@ export default function AppLayout() {
       <Stack.Screen name="actions" options={fitted} />
       <Stack.Screen name="record-service" options={modal} />
       <Stack.Screen name="update-mileage" options={fitted} />
-      <Stack.Screen name="schedule-appointment" options={tall} />
-      <Stack.Screen name="new-reminder" options={tall} />
+      <Stack.Screen name="schedule-appointment" options={medium} />
+      <Stack.Screen name="new-reminder" options={medium} />
       <Stack.Screen name="vehicle" options={modal} />
       {/* Inicio and the car's page. */}
       <Stack.Screen name="switch-vehicle" options={fitted} />

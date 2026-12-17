@@ -355,7 +355,7 @@
       "factors": "Qué mueve el precio",
       "sources": "Fuentes",
       "openSource": "Abrir «{{title}}» en el navegador",
-      "disclaimer": "Estimado, no presupuesto. Los precios cambian según la ciudad, el año y el motor, la calidad y el origen de la pieza, el tipo de taller, la mano de obra y la disponibilidad. Pide una cotización antes de hacer el trabajo.",
+      "disclaimer": "Es un estimado, no un presupuesto. Pide una cotización antes de hacer el trabajo.",
       "ask": "Preguntar",
       "askHint": "Abre el Chat de Seibi para preguntar sobre este trabajo",
       "title": "Estimado",
@@ -592,28 +592,16 @@
     "pager": "Diapositivas",
     "pagerValue": "{{index}} de {{count}}",
     "slides": {
-      "what": {
-        "title": "Tu carro, siempre en orden",
-        "body": "Seibi guarda todo lo que le haces a tu carro y te dice qué le toca y cuándo. Uno o toda tu flota."
-      },
-      "problem": {
-        "title": "Se acabó el “¿cuándo fue el último cambio?”",
-        "body": "Los mantenimientos se olvidan, las facturas se pierden y los precios cambian de un taller a otro."
-      },
-      "help": {
-        "title": "Avisos según tu modelo y tu uso",
-        "body": "Planes del fabricante con fuentes, avisos con tu kilometraje real y precios estimados en tu ciudad."
-      },
       "record": {
-        "title": "Tu auto, en una ficha",
+        "title": "Tu carro,\nen una ficha",
         "body": "Todo lo que le has hecho a tu carro, en un solo lugar. Sin papelitos en la guantera."
       },
       "due": {
-        "title": "Sabes qué toca y cuándo",
+        "title": "Sabes qué\ntoca y cuándo",
         "body": "Seibi te avisa antes de que se pase el cambio de aceite, los frenos o el seguro."
       },
       "price": {
-        "title": "Cuánto cuesta, antes de ir al taller",
+        "title": "Cuánto cuesta,\nantes de ir al taller",
         "body": "Pregunta y ve el rango de precio en agencia y en taller, con sus fuentes."
       }
     },
@@ -635,7 +623,7 @@
     }
   },
   "signIn": {
-    "title": "Cuida tu carro sin adivinar",
+    "title": "Cuida tu carro\nsin adivinar",
     "subtitle": "Entra para guardar tu ficha y recibir tus avisos.",
     "google": "Continuar con Google",
     "appleFailed": "No pudimos abrir Apple. Intenta de nuevo.",
@@ -734,7 +722,7 @@
     "everyMonth": "1 mes",
     "everyMonths": "{{n}} meses",
     "every": "Cada {{interval}}",
-    "everyEither": "Cada {{first}} o {{second}}, lo que llegue primero"
+    "everyEither": "Cada {{first}} o {{second}}"
   },
   "knowledge": {
     "unset": "Sin definir",
@@ -776,7 +764,7 @@
     "initial": "s",
     "failed": "No pudimos guardar. Intenta de nuevo.",
     "goals": {
-      "title": "¿Qué quieres lograr con Seibi?",
+      "title": "¿Qué quieres\nlograr con Seibi?",
       "body": "Elige las que quieras.",
       "dont_miss": "Que no se me pase nada",
       "spend_less": "Gastar menos",
@@ -800,7 +788,7 @@
       "body": "Si no lo sabes, sigue. Los avisos por tiempo funcionan igual, y te lo pediremos en Inicio."
     },
     "weekly": {
-      "title": "¿Cuánto manejas por semana?",
+      "title": "¿Cuánto manejas\npor semana?",
       "body": "Con esto calculamos cuándo te toca cada cosa.",
       "less": "Menos de {{to}} {{unit}}",
       "between": "{{from}} a {{to}} {{unit}}",
@@ -808,7 +796,7 @@
       "unknown": "No sé"
     },
     "recent": {
-      "title": "¿Qué le hiciste en los últimos 6 meses?",
+      "title": "¿Qué le hiciste en los\núltimos 6 meses?",
       "body": "Cada respuesta enciende su parte en verde.",
       "none": "Nada de esto",
       "oil": "Cambio de aceite",
@@ -1285,11 +1273,11 @@
     "name": "Seibi One",
     "title": "Para más de un carro",
     "soon": "Muy pronto",
-    "soonBody": "Todavía no se puede comprar. Mientras tanto, todo lo de Seibi One está abierto para ti.",
+    "soonBody": "Todavía no se puede comprar. Mientras tanto, agrega los carros que quieras.",
     "free": "Los avisos, notificaciones, citas y servicios son gratis siempre.",
     "trial": "7 días gratis",
     "benefits": {
-      "cars": "Autos ilimitados",
+      "cars": "Carros ilimitados",
       "assistant": "Asistente sin límite",
       "report": "Reporte del historial en PDF, para vender tu carro"
     },
@@ -1354,7 +1342,7 @@
     "wake": "Reactivar"
   },
   "usage": {
-    "title": "¿Cuánto manejas por semana?",
+    "title": "¿Cuánto manejas\npor semana?",
     "none": "Con esto calculamos cuándo te toca cada cosa.",
     "fromReadings": "Según tus lecturas: unos {{distance}} {{unit}}",
     "stated": "Nos dijiste: {{distance}} {{unit}}",

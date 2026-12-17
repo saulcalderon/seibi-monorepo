@@ -46,7 +46,7 @@ describe('gauge', () => {
 
 describe('whyText', () => {
   it('names who asks for it, how often and the last time', () => {
-    expect(whyText(item(), yaris, t)).toBe('Toyota pide hacerlo cada 10,000 km o 12 meses, lo que llegue primero. El último fue a los 73,850 km, el 20 de enero.');
+    expect(whyText(item(), yaris, t)).toBe('Toyota pide hacerlo cada 10,000 km o 12 meses. El último fue a los 73,850 km, el 20 de enero.');
   });
 });
 

@@ -56,7 +56,7 @@ describe('reminderDueText', () => {
 describe('intervalText', () => {
   it('says the interval, whichever comes first', () => {
     expect(intervalText(reminder({ interval: { distance: 5000, months: 6 } }), 'km', t)).toBe(
-      'Cada 5,000 km o 6 meses, lo que llegue primero',
+      'Cada 5,000 km o 6 meses',
     );
     expect(intervalText(reminder({ interval: { distance: 10000, months: null } }), 'mi', t)).toBe('Cada 10,000 mi');
     expect(intervalText(reminder({ interval: { distance: null, months: 1 } }), 'km', t)).toBe('Cada 1 mes');

@@ -59,7 +59,7 @@ function CompleteRecord({ vehicle }: { vehicle: VehicleView }) {
   const facts = [
     vehicle.odometer == null ? ({ id: 'mileage', icon: 'mileage', go: () => router.push({ pathname: '/update-mileage', params }) } as const) : null,
     vehicle.usage == null ? ({ id: 'usage', icon: 'route', go: () => router.push({ pathname: '/weekly-usage', params }) } as const) : null,
-    !vehicle.plate || !vehicle.color ? ({ id: vehicle.plate ? 'color' : 'plate', icon: 'vehicle', go: () => router.push(`/vehicle/${vehicle.id}/edit`) } as const) : null,
+    !vehicle.plate || !vehicle.color ? ({ id: vehicle.plate ? 'color' : 'plate', icon: 'vehicle', go: () => router.push(`/vehicle/${vehicle.id}/edit${vehicle.plate ? '' : '?field=plate'}`) } as const) : null,
   ].filter((f) => f !== null);
   return (
     <FormLayout testID="record-sheet" divider={false} footer={<Button testID="record-done" size="lg" block label={t('common.done')} onPress={() => router.back()} />}>

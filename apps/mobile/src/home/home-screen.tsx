@@ -10,7 +10,7 @@ import { formatDay, formatNumber, greeting, measureLabel, vehicleName } from '@/
 import type { KnowledgeLevel } from '@/lib/knowledge';
 import { paintLabel } from '@/lib/paint';
 import { taskIcon } from '@/lib/task-icon';
-import { carStatus, dueItems, dueTitle, homeSentence, needsAttention, ringItems, type DueItem } from '@/reminders/due';
+import { carStatus, type DueItem, dueItems, dueTitle, homeSentence, needsAttention, nextItems, ringItems } from '@/reminders/due';
 import { dueIcon, DueGroup, DUE_TONE, useOpenDue, useTaskLabel } from '@/reminders/due-row';
 import { serviceTitle } from '@/data/service/title';
 import { ProfileButton } from '@/shell/profile-button';
@@ -150,7 +150,7 @@ function ActiveCar({
       {items.length > 0 ? (
         <View style={styles.section} testID="home-next">
           <SectionHeader title={t('home.next')} count={attention.length} action={t('home.seeAll')} onAction={onSeeAll} testID="home-next-header" />
-          <DueGroup testID="home-next-row" entries={items.slice(0, TOP).map((item) => ({ item, vehicle: active }))} label={label} />
+          <DueGroup testID="home-next-row" entries={nextItems(items, TOP).map((item) => ({ item, vehicle: active }))} label={label} />
         </View>
       ) : null}
 

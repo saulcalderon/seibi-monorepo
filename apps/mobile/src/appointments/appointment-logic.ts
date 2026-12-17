@@ -30,13 +30,12 @@ export function taskChoices({ reminders, openedWith, tasks }: { reminders: reado
   return orderedTaskCodes([...openedWith, ...due], tasks);
 }
 
-/** The Shops already used, the latest first, at most `limit`: one tap instead of typing. */
-export function knownShops(vehicles: readonly Pick<VehicleView, 'services' | 'appointments'>[], limit = 2): string[] {
-  const visits = vehicles.flatMap((v) => [
-    ...v.services.map((s) => ({ shop: s.shop, day: s.performedOn })),
-    ...v.appointments.map((a) => ({ shop: a.shop, day: a.scheduledOn })),
-  ]);
-  const names = visits.sort((a, b) => b.day.localeCompare(a.day)).flatMap((v) => (v.shop?.trim() ? [v.shop.trim()] : []));
+/** The shops already used, newest first: this car's own, then the other cars'. */
+export function knownShops(vehicles: readonly Pick<VehicleView, 'id' | 'services' | 'appointments'>[], vehicleId: string, limit = 2): string[] {
+  const visits = vehicles.flatMap((v) =>
+    [...v.services.map((s) => ({ shop: s.shop, day: s.performedOn })), ...v.appointments.map((a) => ({ shop: a.shop, day: a.scheduledOn }))].map((visit) => ({ ...visit, mine: v.id === vehicleId })),
+  );
+  const names = visits.sort((a, b) => Number(b.mine) - Number(a.mine) || b.day.localeCompare(a.day)).flatMap((v) => (v.shop?.trim() ? [v.shop.trim()] : []));
   return [...new Set(names)].slice(0, limit);
 }
 

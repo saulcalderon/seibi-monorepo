@@ -79,15 +79,27 @@ export function needsAttention(items: readonly DueItem[]) {
 /** The platform has room for six segments; with more, the least urgent are left out. */
 export const RING_SEGMENTS = 6;
 
-/** Its segments: what matters most, and never more «Sin dato» than half of the ring. */
+/**
+ * Its segments: what matters most first, then what is up to date, then
+ * «Sin dato», so what the person told us is at the front and never hidden
+ * behind the car. Never more «Sin dato» than half of the ring.
+ */
 export function ringItems(items: readonly DueItem[]): DueItem[] {
   const urgent = needsAttention(items);
   const unknown = items.filter((i) => i.status === 'unknown');
   const ok = items.filter((i) => i.status === 'ok');
   const room = Math.max(0, RING_SEGMENTS - urgent.length);
   const okShown = ok.slice(0, Math.max(room - unknown.length, Math.ceil(room / 2)));
-  const picked = new Set([...urgent.slice(0, RING_SEGMENTS), ...okShown, ...unknown.slice(0, room - okShown.length)]);
-  return items.filter((i) => picked.has(i));
+  return [...urgent.slice(0, RING_SEGMENTS), ...okShown, ...unknown.slice(0, room - okShown.length)];
+}
+
+/**
+ * Inicio's short list: the most urgent ones. With nothing urgent it starts
+ * with the next one that has a date, the same one the sentence above it names.
+ */
+export function nextItems(items: readonly DueItem[], count: number): DueItem[] {
+  const next = needsAttention(items).length === 0 ? items.find((i) => i.status === 'ok') : undefined;
+  return (next ? [next, ...items.filter((i) => i !== next)] : [...items]).slice(0, count);
 }
 
 /** Its words: «Cambio de aceite y filtro», the hand-written title, or the task's name. */

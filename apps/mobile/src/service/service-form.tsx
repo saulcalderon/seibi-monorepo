@@ -311,13 +311,15 @@ function ServiceFormBody({
 
       <InvoiceField value={draft.invoice} error={fieldError('invoice')} onChange={(invoice) => patch({ invoice })} />
 
-      <Button
-        testID="service-details"
-        variant="ghost"
-        label={t(details ? 'serviceForm.lessDetails' : 'serviceForm.moreDetails')}
-        trailingIcon={details ? 'expand' : 'forward'}
-        onPress={() => setDetails((d) => !d)}
-      />
+      <View style={styles.more}>
+        <Button
+          testID="service-details"
+          variant="ghost"
+          label={t(details ? 'serviceForm.lessDetails' : 'serviceForm.moreDetails')}
+          trailingIcon={details ? 'expand' : 'forward'}
+          onPress={() => setDetails((d) => !d)}
+        />
+      </View>
       {details ? (
         <View style={styles.details}>
           <Card>
@@ -472,6 +474,10 @@ const styles = StyleSheet.create((theme) => ({
   factError: {
     paddingHorizontal: theme.space[4],
     paddingBottom: theme.space[2],
+  },
+  // Its words start where the cards do.
+  more: {
+    marginLeft: -theme.space[4],
   },
   details: {
     gap: theme.space[3],

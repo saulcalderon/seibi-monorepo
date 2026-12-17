@@ -69,7 +69,7 @@ export const icons = {
   calendar: { ios: 'calendar', android: 'calendar_today' }, // Calendar
   history: { ios: 'clock.arrow.circlepath', android: 'history' }, // History
   route: { ios: 'point.topleft.down.to.point.bottomright.curvepath', android: 'route' }, // Route
-  location: { ios: 'mappin.and.ellipse', android: 'location_on' }, // MapPin
+  location: { ios: 'mappin.circle', android: 'location_on' }, // MapPin
   dealer: { ios: 'building.2', android: 'apartment' }, // Building2
   shop: { ios: 'storefront', android: 'storefront' }, // Store
   receipt: { ios: 'receipt', android: 'receipt_long' }, // ReceiptText

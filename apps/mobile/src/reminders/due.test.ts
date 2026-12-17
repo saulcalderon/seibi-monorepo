@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { ManualReminder } from '@/data/garage/types';
 import { t } from '@/data/test-i18n';
 
-import { carStatus, dayLine, dueItems, dueLine, dueTitle, homeSentence, needsAttention, RING_SEGMENTS, ringItems, SHORT_TASKS } from './due';
+import { carStatus, dayLine, dueItems, dueLine, dueTitle, homeSentence, needsAttention, nextItems, RING_SEGMENTS, ringItems, SHORT_TASKS } from './due';
 
 const TODAY = '2026-12-17';
 const reminder = (taskCode: string, over: Partial<Reminder> = {}): Reminder => ({
@@ -49,6 +49,19 @@ describe('dueItems', () => {
   it('turns a hand-written Reminder overdue once its day has passed', () => {
     expect(items([], [manual('Seguro', '2026-12-16')])[0].status).toBe('overdue');
     expect(items([], [manual('Seguro', TODAY)])[0].status).toBe('personal');
+  });
+});
+
+describe('nextItems', () => {
+  const unknown = reminder('battery', { status: 'unknown' });
+  const fine = reminder('engine_oil');
+
+  it('starts with the one the sentence names when nothing is urgent', () => {
+    expect(nextItems(items([unknown, fine]), 3).map((i) => i.id)).toEqual(['engine_oil', 'battery']);
+  });
+
+  it('keeps the urgent ones first', () => {
+    expect(nextItems(items([unknown, fine, reminder('tires', { status: 'soon' })]), 2).map((i) => i.id)).toEqual(['tires', 'battery']);
   });
 });
 

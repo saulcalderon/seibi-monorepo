@@ -37,7 +37,7 @@ export function FichaTab({ vehicle }: { vehicle: VehicleView }) {
         <Fact testID="ficha-brand" label={t('ficha.brand')} value={vehicle.brand} onPress={edit} />
         <Fact testID="ficha-model" label={t('ficha.model')} value={vehicle.model} onPress={edit} />
         <Fact testID="ficha-year" label={t('ficha.year')} value={String(vehicle.year)} onPress={edit} />
-        <Fact testID="ficha-plate" label={t('ficha.plate')} value={vehicle.plate} onPress={edit} />
+        <Fact testID="ficha-plate" label={t('ficha.plate')} value={vehicle.plate} onPress={() => router.push(`/vehicle/${vehicle.id}/edit?field=plate`)} />
         <Fact testID="ficha-color" label={t('ficha.color')} value={vehicle.color ? paintLabel(vehicle.color, t) : null} onPress={edit}>
           {vehicle.color ? <View style={[styles.swatch, { backgroundColor: paintColor(vehicle.color, theme.art.paint) }]} /> : null}
         </Fact>

@@ -87,7 +87,7 @@ function AppointmentBody({ vehicles, tasks, vehicleId, existing, openedWith }: {
   const label = (code: string) => taskLabel(byCode.get(code), code, k);
   const choices = taskChoices({ reminders: vehicle.reminders, openedWith: [], tasks });
   const shown = allTasks ? choices : choices.filter((code, i) => i < FIRST_TASKS || codes.includes(code));
-  const shops = knownShops(vehicles);
+  const shops = knownShops(vehicles, vehicle.id);
 
   const dirty = chosen !== start.vehicleId || day !== start.day || !sameTasks(codes, start.codes) || shop.trim() !== start.shop;
   const { leave } = useUnsavedGuard(dirty, {

@@ -165,7 +165,7 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     // As tall as «Saltar», so the slides don't move when it goes on the last one.
-    minHeight: theme.size.target,
+    minHeight: theme.size.target + theme.space[2],
     paddingHorizontal: theme.space[6],
     paddingVertical: theme.space[1],
   },

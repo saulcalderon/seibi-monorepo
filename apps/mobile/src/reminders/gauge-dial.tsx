@@ -9,7 +9,7 @@ import { useStroke } from '@/ui/use-stroke';
 
 import type { Gauge } from './detail-logic';
 
-const SIDE = 280;
+const SIDE = 252;
 const STROKE = 15;
 const R = (SIDE - STROKE) / 2;
 /** Three quarters of a turn, open at the bottom. */

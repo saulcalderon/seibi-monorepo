@@ -65,7 +65,7 @@ export function PickScreen() {
         ...(makes.isError ? [{ type: 'note', key: 'failed', text: t('picker.failed') } as const] : []),
       ];
     } else {
-      rows = [...custom(all), ...filterOptions(all, typed).map((name) => option(name))];
+      rows = [...filterOptions(all, typed).map((name) => option(name)), ...custom(all)];
     }
   } else {
     title = t('vehicleForm.model');
@@ -75,9 +75,9 @@ export function PickScreen() {
     const ready = brand.trim().length > 1;
     const listed = filterOptions(all, typed).map((name) => option(name));
     rows = [
-      ...custom(all),
       ...(listed.length && !typed ? [{ type: 'header', key: 'models', title: t('picker.models', { brand }) } as const] : []),
       ...listed,
+      ...custom(all),
       // Under the list, where someone who didn't find theirs ends up.
       { type: 'note', key: 'hint', text: ready && !models.isError ? t('vehicleForm.modelHint') : models.isError ? t('picker.failed') : t('picker.typeIt') },
     ];

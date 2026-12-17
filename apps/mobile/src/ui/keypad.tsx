@@ -31,7 +31,7 @@ export function Keypad({ onKey, onCard = true, testID = 'keypad' }: { onKey: (ke
     <View style={styles.pad} testID={testID}>
       {ROWS.map((row, i) => (
         <View key={i} style={styles.row}>
-          {row.map((key, j) => (key === null ? <View key={j} style={styles.slot} /> : <Key key={key} name={key} onCard={onCard} onPress={() => onKey(key)} testID={`${testID}-${key}`} />))}
+          {row.map((key, j) => (key === null ? <View key={`blank-${j}`} style={styles.slot} /> : <Key key={key} name={key} onCard={onCard} onPress={() => onKey(key)} testID={`${testID}-${key}`} />))}
         </View>
       ))}
     </View>

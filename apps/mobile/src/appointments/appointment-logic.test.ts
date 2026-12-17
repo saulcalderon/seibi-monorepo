@@ -16,12 +16,15 @@ describe('dayChoices', () => {
 });
 
 describe('knownShops', () => {
-  it('lists the latest ones once', () => {
+  it('lists the latest ones once, this car first', () => {
+    const other = { id: 'b', services: [{ shop: 'Mazda', performedOn: '2026-12-01' }], appointments: [] } as unknown as VehicleView;
     const car = {
+      id: 'a',
       services: [{ shop: 'Hnos. Pérez', performedOn: '2026-01-20' }, { shop: ' Hnos. Pérez ', performedOn: '2026-05-20' }, { shop: null, performedOn: '2026-06-01' }],
       appointments: [{ shop: 'Autofácil', scheduledOn: '2026-03-01' }],
     } as unknown as VehicleView;
-    expect(knownShops([car])).toEqual(['Hnos. Pérez', 'Autofácil']);
+    expect(knownShops([other, car], 'a')).toEqual(['Hnos. Pérez', 'Autofácil']);
+    expect(knownShops([other, car], 'b')).toEqual(['Mazda', 'Hnos. Pérez']);
   });
 });
 

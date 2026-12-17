@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Pressable, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { AccessibilityInfo, Keyboard, Pressable, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import Animated, { cubicBezier, FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
@@ -94,6 +94,8 @@ function Conversation({ vehicle, several, task, linkId }: { vehicle: VehicleView
   const [showPast, setShowPast] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const toEnd = useRef(false);
+  const contentHeight = useRef(0);
+  const latestHeight = useRef(0);
 
   const past = pastExchanges(chat.data ?? [], history.data ?? [], vehicle.id, opened);
   const items = dueItems(vehicle);
@@ -104,6 +106,7 @@ function Conversation({ vehicle, several, task, linkId }: { vehicle: VehicleView
   const send = async (question: Question) => {
     if (pending) return;
     setText('');
+    Keyboard.dismiss();
     announce(t('estimates.chat.typing'));
     const reply = await ask(question);
     if (reply) announce(reply.answer.kind === 'chat' ? t('estimates.chat.reply', { text: reply.answer.text }) : t('assistant.estimateReady'));
@@ -126,6 +129,15 @@ function Conversation({ vehicle, several, task, linkId }: { vehicle: VehicleView
     toEnd.current = started;
   }, [started, thread.length, pending, failed, showPast]);
 
+  // While waiting, the end; once answered, the question at the top with its answer under it, so a long one is read from its start.
+  const follow = () => {
+    if (!toEnd.current) return;
+    toEnd.current = false;
+    const animated = !reduced;
+    if (pending || failed || latestHeight.current === 0) scrollRef.current?.scrollToEnd({ animated });
+    else scrollRef.current?.scrollTo({ y: Math.max(0, contentHeight.current - latestHeight.current - rt.insets.top - space[8]), animated });
+  };
+
   // The field rests over the floating bar; with the keyboard up it sits just above it.
   const lift = tabBarBottom(rt.insets.bottom) + size.tabBar + space[2];
   const used = askedThisMonth(chat.data ?? [], history.data ?? []);
@@ -144,10 +156,10 @@ function Conversation({ vehicle, several, task, linkId }: { vehicle: VehicleView
         // Not a Unistyles view: plain values.
         style={{ flex: 1 }}
         contentContainerStyle={{ flexGrow: 1, paddingTop: rt.insets.top + theme.space[1], paddingBottom: theme.space[3] }}
-        onContentSizeChange={() => {
-          if (!toEnd.current) return;
-          toEnd.current = false;
-          scrollRef.current?.scrollToEnd({ animated: !reduced });
+        onContentSizeChange={(_, height) => {
+          contentHeight.current = height;
+          // After this frame's other layouts, the latest answer's height among them.
+          requestAnimationFrame(follow);
         }}
       >
         <ScreenTitle
@@ -183,7 +195,15 @@ function Conversation({ vehicle, several, task, linkId }: { vehicle: VehicleView
               <View style={styles.thread} testID="assistant-thread">
                 {showPast ? past.map((exchange) => <Answered key={exchange.id} exchange={exchange} vehicle={vehicle} still />) : null}
                 {thread.map((exchange, i) => (
-                  <Answered key={exchange.id} exchange={exchange} vehicle={vehicle} latest={i === thread.length - 1 && !pending} />
+                  <View
+                    key={exchange.id}
+                    style={styles.thread}
+                    onLayout={(event) => {
+                      if (i === thread.length - 1) latestHeight.current = event.nativeEvent.layout.height;
+                    }}
+                  >
+                    <Answered exchange={exchange} vehicle={vehicle} latest={i === thread.length - 1 && !pending} />
+                  </View>
                 ))}
                 {pending ? (
                   <>

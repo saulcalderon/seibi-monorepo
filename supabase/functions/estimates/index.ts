@@ -88,14 +88,14 @@ function instructions(country: 'SV' | 'US', city: string) {
 Research the current price, in U.S. dollars, of the requested work for the exact vehicle, in ${place}.
 
 Rules — follow all of them:
-- Every number must come from sources you found: parts retailers, shop or dealership price lists, repair-cost guides, or local listings. Prefer sources from ${COUNTRY_NAME[country]}; if you use prices from elsewhere, say so in "factors" and lower the confidence.
+- Every number must come from sources you found: parts retailers, shop or dealership price lists, repair-cost guides, or local listings. Prefer sources from ${COUNTRY_NAME[country]}; when you find none there, answer with the prices you found elsewhere: found=true, confidence=low, and the first factor says where they are from (for example "Precios de Estados Unidos; aquí pueden variar"). An unknown engine or trim is not a reason to give no range: use the most common version.
 - Give ranges (min and max), never a single price. Use null for any range you could not support with a source. Never make up a number.
 - parts_economy: aftermarket or economy parts. parts_oem: original (OEM) parts. labor: labor only. total_independent: parts plus labor at an independent shop. total_dealership: parts plus labor at a dealership.
 - includes: short list of what the job usually includes (for example "Aceite sintético 5W-30, 4.4 L" or "Filtro de aceite").
-- factors: what moves the price for this vehicle and place (engine, part origin, shop type, labor hours, local availability).
+- factors: 2 to 4 short phrases, each at most 12 words, on what moves the price for this vehicle and place (engine, part origin, shop type, labor hours, local availability). No source names, no explanation of how you searched.
 - part: the one part the owner would ask for at the counter, with its original part number, only when a source gives that number for this exact vehicle and engine. name in Spanish with its brand (for example "filtro Toyota"). Otherwise null. Never guess a part number.
 - confidence: high only with several consistent, recent, local sources; low when sources are scarce, old, or foreign.
-- If you cannot find enough information, set found=false, leave the ranges null, and explain in summary what is missing.
+- Only when you found no price at all, set found=false, leave the ranges null, and explain in summary what is missing.
 - title: short Spanish name of the job. summary: two sentences, plain Spanish, no jargon, no URLs or Markdown.
 - If the request is not about vehicle maintenance, repairs, services, or parts, set found=false and say in summary that Seibi only estimates vehicle maintenance.`
 }

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 
-import { greeting } from '@/lib/format';
 import { TabStack } from '@/shell/tab-stack';
 
 /**
@@ -27,6 +26,5 @@ export default function TabStackLayout({ segment }: { segment: string }) {
   if (segment === '(fleet)') return <TabStack root="fleet" title={t('tabs.fleet')} />;
   if (segment === '(reminders)') return <TabStack root="reminders" title={t('tabs.reminders')} />;
   if (segment === '(estimates)') return <TabStack root="estimates" title={t('tabs.estimates')} />;
-  // Inicio's large title is the greeting; its tab is still «Inicio».
-  return <TabStack root="index" title={greeting(t)} />;
+  return <TabStack root="index" title={t('tabs.home')} />;
 }

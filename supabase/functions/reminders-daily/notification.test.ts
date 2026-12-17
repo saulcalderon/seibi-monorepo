@@ -24,8 +24,14 @@ Deno.test('the most urgent lines lead, at most three, and the first one names th
       'Toyota Hilux: Revisar frenos mañana\n' +
       'Toyota Corolla: Rotación de llantas en 7 días',
     url: '/avisos',
-    vehicleId: HILUX,
+    data: { vehicleId: HILUX, screen: 'avisos' },
   })
+})
+
+Deno.test('a single one opens its Reminder, or its Vehicle when it has none', () => {
+  deepStrictEqual(buildNotification([{ ...lines[2], task: 'engine_oil' }])!.data, { vehicleId: HILUX, task: 'engine_oil' })
+  deepStrictEqual(buildNotification([{ ...lines[3], reminder: 'r1' }])!.data, { vehicleId: HILUX, reminder: 'r1' })
+  deepStrictEqual(buildNotification([lines[0]])!.data, { vehicleId: COROLLA })
 })
 
 Deno.test('Web Push keeps its payload: title, body and url only, as before SEI-47', () => {
@@ -43,7 +49,7 @@ Deno.test('Expo gets one message per phone, with the Vehicle to open', () => {
       to: 'ExponentPushToken[a]',
       title: 'Seibi · 4 avisos',
       body: n.body,
-      data: { vehicleId: HILUX },
+      data: { vehicleId: HILUX, screen: 'avisos' },
       sound: 'default',
       channelId: 'reminders',
       ttl: 43200,
@@ -52,7 +58,7 @@ Deno.test('Expo gets one message per phone, with the Vehicle to open', () => {
       to: 'ExponentPushToken[b]',
       title: 'Seibi · 4 avisos',
       body: n.body,
-      data: { vehicleId: HILUX },
+      data: { vehicleId: HILUX, screen: 'avisos' },
       sound: 'default',
       channelId: 'reminders',
       ttl: 43200,

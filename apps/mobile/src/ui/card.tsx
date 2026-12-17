@@ -138,6 +138,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
+    // Without an action the title still sits in the middle of the row.
+    alignContent: 'center',
     justifyContent: 'space-between',
     columnGap: theme.space[3],
     minHeight: theme.size.target,
