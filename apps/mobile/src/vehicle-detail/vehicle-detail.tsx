@@ -1,5 +1,5 @@
-import { Stack, useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { Stack, useNavigation, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
@@ -27,16 +27,27 @@ import { RecordProgress } from './record-progress';
 /**
  * A car's page: the car on its platform, its name and Plate, how complete
  * its record is, and Historial · Plan · Ficha. Opening it makes the car the
- * active one, so the [+] over it acts on the car on screen.
+ * active one, so the [+] over it acts on the car on screen. Withdrawing it,
+ * here or from its form, goes back to where the page was opened.
  */
 export function VehicleDetail({ vehicleId, tab }: { vehicleId: string; tab: DetailTab }) {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   const router = useRouter();
   const garage = useGarage();
-  const vehicle = garage.vehicles.find((v) => v.id === vehicleId);
+  const navigation = useNavigation();
+  const here = garage.vehicles.find((v) => v.id === vehicleId);
+  // Withdrawn: the car stays on screen as it was while the page leaves.
+  const [last, setLast] = useState(here);
+  if (here && here !== last) setLast(here);
+  const leaving = !here && last !== undefined && garage.withdrawn.some((v) => v.id === vehicleId);
+  const vehicle = here ?? (leaving ? last : undefined);
+  useEffect(() => {
+    // This screen's own back, so it also leaves from under the form's modal.
+    if (leaving && navigation.canGoBack()) navigation.goBack();
+  }, [leaving, navigation]);
   const { active, select } = useActiveVehicle(garage.vehicles);
-  const found = vehicle !== undefined;
+  const found = here !== undefined;
   const isActive = active?.id === vehicleId;
   useEffect(() => {
     if (found && !isActive) select(vehicleId);

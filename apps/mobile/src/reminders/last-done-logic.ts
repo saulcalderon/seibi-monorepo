@@ -16,11 +16,14 @@ export type LastDoneId = (typeof LAST_DONE)[number]['id'];
 
 type Car = Pick<VehicleView, 'odometer' | 'projectedOdometer' | 'usage'>;
 
-/** The odometer on an earlier day, from how much the car is driven; null when that is not known. */
+/** A worked-out reading is rounded to this, so it never reads as one somebody saw. */
+const ROUND = 500;
+
+/** Roughly the odometer on an earlier day, from how much the car is driven; null when that is not known. */
 export function readingOn(car: Car, day: string, today: string): number | null {
   const now = car.projectedOdometer ?? car.odometer;
   if (now == null || !car.usage) return null;
-  return Math.max(0, Math.round(now - car.usage.perDay * daysBetween(day, today)));
+  return Math.max(0, Math.round((now - car.usage.perDay * daysBetween(day, today)) / ROUND) * ROUND);
 }
 
 export function rememberedTask(taskCode: string, id: LastDoneId, car: Car, today: string): RememberedTask {

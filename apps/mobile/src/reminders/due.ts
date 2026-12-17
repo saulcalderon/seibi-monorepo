@@ -208,7 +208,7 @@ export function homeSentence(
     const title = isShort(first.taskCode)
       ? t('home.say.overdue', { model, need: t(`taskShort.${first.taskCode}.need`) })
       : t('home.say.overdueOther', { title: first.manual?.title ?? label(first.taskCode ?? '') });
-    const body = soon.length > 0 ? t(soon.length > 1 ? 'home.say.alsoSoonMany' : 'home.say.alsoSoon', { tasks: list(soon) }) : t('home.say.restFine');
+    const body = soon.length > 0 ? t(soon.length > 1 ? 'home.say.alsoSoonMany' : 'home.say.alsoSoon', { tasks: list(soon) }) : t(items.some((i) => i.status === 'unknown') ? 'home.say.restUnknown' : 'home.say.restFine');
     return { title, body };
   }
   const dated = items.filter((i) => i.status !== 'unknown');

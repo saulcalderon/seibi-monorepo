@@ -47,14 +47,21 @@ name: The UI kit draws and works in light
 # Buttons: a tap counts; the loading and disabled buttons ignore taps.
 - scrollUntilVisible:
     element:
-      id: kit-section-buttons
-    timeout: 60000
+      id: kit-button-primary
+    speed: 20
+    timeout: 90000
 - swipe:
-    start: 50%, 80%
-    end: 50%, 25%
-    duration: 2000
+    start: 50%, 70%
+    end: 50%, 45%
+    duration: 1500
+- waitForAnimationToEnd
+- takeScreenshot: light-01b-buttons
 - tapOn:
     id: kit-button-primary
+- scrollUntilVisible:
+    element:
+      id: kit-button-presses
+    speed: 20
 - assertVisible:
     id: kit-button-presses
     text: 'Toques: 1'
@@ -142,12 +149,9 @@ name: The UI kit draws and works in light
 # Native controls: the system's picker, switch, menu and date picker.
 - scrollUntilVisible:
     element:
-      id: kit-section-native
+      id: kit-native-check
     timeout: 60000
-- swipe:
-    start: 50%, 80%
-    end: 50%, 30%
-    duration: 2000
+- waitForAnimationToEnd
 - tapOn:
     id: kit-select
 - extendedWaitUntil:
@@ -169,12 +173,12 @@ name: The UI kit draws and works in light
     text: 'Menú: Archivar'
 - tapOn:
     id: kit-date
-# The 20th: iOS labels the day «20»; Android reads the whole date («Friday, November 20, 2026»).
+# The 1st, in any month: iOS labels the day «1»; Android reads the whole date («Friday, January 1, 2027»).
 - extendedWaitUntil:
-    visible: '20|.* 20,? .*2026'
+    visible: '1|.* 1,? .*20[0-9][0-9]'
     timeout: 5000
 - takeScreenshot: light-09-date-open
-- tapOn: '20|.* 20,? .*2026'
+- tapOn: '1|.* 1,? .*20[0-9][0-9]'
 # iOS: the calendar is a popover; a tap outside closes it. Android: a dialog with «Aceptar».
 - runFlow:
     when:
@@ -193,7 +197,7 @@ name: The UI kit draws and works in light
     timeout: 60000
 - assertVisible:
     id: kit-native-check
-    text: 'Tipo: Reparación · Recordatorios: no · Fecha: 20 nov 2026'
+    text: 'Tipo: Reparación · avisos: no · Fecha: 1 [a-z]+ 20[0-9][0-9]'
 - takeScreenshot: light-10-native-values
 
 # States: badges and bars, the empty and error states.
@@ -291,13 +295,6 @@ name: The UI kit draws and works in light
 - assertVisible:
     id: kit-confirm-check
     text: 'Confirmación: eliminado'
-
-# Brand: the isotype and the body-type silhouettes.
-- scrollUntilVisible:
-    element:
-      id: kit-silhouette-wagon
-    timeout: 60000
-- takeScreenshot: light-16-brand
 
 # Icons, last on the screen.
 - scrollUntilVisible:

@@ -75,8 +75,8 @@ export function ListRowSkeleton({ tile = true, subtitle = true }: { tile?: boole
     <View style={styles.row}>
       {tile ? <View style={styles.rowTile} /> : null}
       <View style={styles.rowText}>
-        <TextSkeleton step="body" width="62%" />
-        {subtitle ? <TextSkeleton step="footnote" width="40%" /> : null}
+        <TextSkeleton step="headline" width="62%" />
+        {subtitle ? <TextSkeleton step="subhead" width="40%" /> : null}
       </View>
     </View>
   );
@@ -224,7 +224,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     gap: theme.space[3],
     paddingHorizontal: theme.space[4],
-    paddingVertical: theme.space[3.5],
+    paddingVertical: theme.space[3],
     minHeight: theme.size.row,
   },
   rowTile: {

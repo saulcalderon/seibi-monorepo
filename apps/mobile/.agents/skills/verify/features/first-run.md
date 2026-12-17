@@ -1,120 +1,35 @@
-# The first-run questions
+# La primera vez
 
-A signed-in account that hasn't finished its first run (no
-`onboarded_at`) opens the first-run questions instead of Inicio, on the
-light Garage palette, one screen per step with the system's back between
-them. «Tú»: «¡Bienvenido a Seibi!» and «¿Cómo te llamamos?» («Continuar»
-waits for a name). «Conocimiento»: «¿Cuánto sabes de carros?» (four
-levels), three check questions (the third with the coolant light), then
-the calibrated level («Tu nivel», «Prefiero otro nivel»). «Ubicación»:
-country (El Salvador or Estados Unidos) and a city of two letters or more.
-«Tu Vehículo»: «Agrega tu Vehículo» with the Vehicle form, or «Lo agrego
-después». Either way out ends the questions, as in the live PWA: «Se
-guardó tu información» for 2 s, then Inicio. There is no Routine, last
-maintenance or push step (Avisos asks for push, S9). A cold start after
-that opens Inicio.
+A person who hasn't finished the first run gets eleven short steps instead of
+Inicio: the name, what brings them, the car, its paint, its odometer, how much
+it is driven, what was done lately, how much they know about cars, their city,
+what is due first, and the notices. The car takes shape as they answer. «Lo
+agrego después» skips the car's steps. Each step is saved at the end, and a
+step back keeps the answers.
 
 ## Sub-features
 
-- `gate` the first screen after sign-in or the splash: `id:
-  first-run-name-field` with no `onboarded_at`, `id: home-screen` with one.
-- `name` `id: first-run-name-field`, «Continuar» `id:
-  first-run-name-continue` (disabled while blank).
-- `level` the four options `id: first-run-level-none|basic|intermediate|advanced`.
-- `check` the options `id: first-run-check-<0|1|2>-<option>` (e.g.
-  `first-run-check-2-overheating`); the last one saves the Knowledge level.
-- `result` `id: first-run-result-level` («Tu nivel: …»), «Prefiero otro
-  nivel» `id: first-run-result-other` opening `first-run-result-level-<level>`,
-  «Continuar» `id: first-run-result-continue`.
-- `location` the country select `id: first-run-location-country`, the
-  city `id: first-run-location-city`, «Continuar» `id:
-  first-run-location-continue` (disabled under two letters).
-- `vehicle` the Vehicle form's fields as `id: first-run-vehicle-form-<field>`
-  (`-brand`, `-year`, `-model`, `-plate`, `-odometer`, `-measure-km`),
-  «Agregar y continuar» `id: first-run-vehicle-form-save`, «Lo agrego
-  después» `id: first-run-vehicle-later`; the pickers are Mi flota's
-  (`pick-option-<value>`, `pick-custom`).
-- `done` «Se guardó tu información» `id: first-run-done-card` (one
-  accessible card: its label holds the title and the body); on a
-  failed save its error and «Reintentar» (`id: first-run-done-retry`).
+- `steps` titles `id: first-run-<step>-title`, buttons `id: first-run-<step>-continue`, with the steps `name`, `goals`, `car`, `paint`, `mileage`, `weekly`, `recent`, `level`, `city`, `ready` and `notifications`.
+- `skip-car` `id: first-run-car-later` goes on to the level.
+- `unknown` `id: first-run-mileage-later`, `first-run-weekly-unknown`.
+- `due` the last step but one names what is due first: `id: first-run-first-due`.
+- `notices` `id: first-run-notifications-on` asks the phone; `first-run-notifications-later` doesn't.
 
 ## How to get to it (user POV)
 
-- Sign in with an account that has never finished the first run (a new
-  account, or one the PWA never took through it).
-- Open the app signed in before finishing it: the splash gives way to the
-  questions, not Inicio.
-- No link opens it, and nothing in the app leads back to it once
-  finished.
+- Sign in with an account that hasn't done it. It can't be opened again later.
 
 ## Driving it with verify.sh
 
 Preconditions:
 
-- `verify.sh launch <ios|android>` ended with `doctor: OK`, with the test
-  account set (`test user:` line).
-- Light mode, default text size.
-- No leftover «S3-» Vehicle: `drive ios fleet-cleanup` withdraws any.
-- Both flows reset the account's first run themselves
-  (`flows/scripts/reset-first-run.js`, a PATCH under the account's own RLS
-  that empties `display_name`, `knowledge_level`, `country`, `city` and
-  `onboarded_at`); nothing else on the account changes.
+- `verify.sh launch <ios|android>` ended with `doctor: OK`, with the test account set (`test user:` line).
+- The account is at its baseline (`verify.sh reset <platform>`, [`README.md`](./README.md) → Test account baseline).
 
-- **Every question, with a Vehicle.** `drive ios first-run` (then
-  `android`). It resets the first run, signs in by hand (not
-  `sign-in.yaml`, which would answer the questions itself) and records:
-  the disabled «Continuar» and the name «E2E» (`first-run-01-name`), the
-  levels (`-02-level`), «Tengo experiencia» and three right answers, the
-  coolant light (`-03-coolant`), «Hablas el idioma del taller» with
-  «Prefiero otro nivel» open (`-04-result`), «Santa Ana» after «S» kept
-  «Continuar» off (`-05-location`), the Vehicle step with «Lo agrego
-  después» (`-06-vehicle`), a Toyota Corolla 2018, Plate S3-RUN-01,
-  30,000 km, «Agregar y continuar», which goes straight to «Se guardó tu
-  información» (`-07-done` when Maestro catches its 2 s; the video
-  always shows it), Inicio (`-08-home`), Inicio again after a
-  cold start (`-09-relaunch`), and the S3 Vehicle withdrawn through Mi
-  flota (`-10-cleaned`).
-- **Skip the Vehicle.** `drive ios first-run-skip`: «Lo agrego después»
-  goes straight to the confirmation and ends on Inicio
-  (`first-run-skip-home`).
-- **Every other flow.** `sign-in.yaml` answers the questions the short
-  way (`first-run-finish.yaml`) when an account lands on them, so the
-  test account works after a reset or a recreation.
-- **Proof.** After `first-run`, a read-only query on seibi-dev shows what
-  the questions saved:
-
-  ```sql
-  select p.display_name, p.knowledge_level, p.country, p.city, p.onboarded_at,
-         v.brand, v.model, v.year, v.plate, v.odometer_measure, v.deleted_at
-  from profiles p
-  join auth.users u on u.id = p.user_id
-  left join vehicles v on v.user_id = p.user_id and v.plate = 'S3-RUN-01'
-  where u.email = 'e2e@seibi.test'
-  order by v.created_at desc nulls last
-  limit 1;
-  ```
-
-  Expected: `E2E`, `intermediate`, `SV`, `Santa Ana`, a fresh
-  `onboarded_at`; Toyota Corolla 2018 `S3-RUN-01`, `km`, withdrawn by the
-  cleanup.
+- **The journey.** `verify.sh drive ios first-run`. It signs in off camera, runs `scripts/reset-first-run.js` with `WITHDRAW=yes` (the account's cars withdrawn, its first run cleared) and cold-starts. Then each step, with a white Toyota Yaris, 48,000 km and «Cambio de aceite», one screenshot per step (`primera-01-name` … `primera-12-home`).
+- **Back to the baseline.** `verify.sh reset ios` afterwards.
+- **Saved data.** `select onboarded_at, goals, knowledge_level, city from profiles` and the new row in `vehicles`.
 
 ## Gotchas
 
-- The test account's first run is shared state: a reset (these flows) or
-  a recreation (`delete-account`) sends it through the questions on its
-  next sign-in. `sign-in.yaml` handles it; a flow that signs in by other
-  means must too.
-- «Sin Vehículos todavía» after «Lo agrego después» can't be shown on the
-  shared account, which keeps its Toyota Yaris; Inicio's sample screen
-  (`home-fixture`, `?case=empty`) shows the empty state.
-- «Se guardó tu información» stays the PWA's 2 s, and Maestro's iOS
-  hierarchy is often too slow to see it after the save: the flows wait
-  for Inicio instead and the video carries the confirmation.
-- The Vehicle pickers keep the navigation bar while searching
-  (`hideNavigationBar={false}`): an iOS search that hid it brings it back
-  when the picker pops, onto the Vehicle step, which has no header.
-- vPIC can be down: the model step takes «Usar "Corolla"» when the list
-  fails, as in `fleet`.
-- Each step is its own screen in a stack; covered steps stay mounted, so
-  target the step's own ids (`first-run-<step>-…`), never shared text like
-  «Continuar» alone.
+- `sign-in.yaml` runs `first-run-finish.yaml` when an account's first run isn't done, so a flow never stops here. With a car in the garage the steps start from it.

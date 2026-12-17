@@ -14,7 +14,7 @@ import { CarStatus } from '@/vehicle/car-status';
 
 const CAR = 88;
 
-/** «Tus autos», from Inicio's «Cambiar auto»: the one picked becomes the active Vehicle everywhere. */
+/** «Cambiar de carro», from Inicio: the one picked becomes the active Vehicle everywhere. */
 export default function SwitchVehicleSheet() {
   const { t } = useTranslation();
   const router = useRouter();

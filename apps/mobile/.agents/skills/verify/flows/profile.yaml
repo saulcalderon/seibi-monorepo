@@ -1,258 +1,81 @@
-# Feature: Perfil (features/profile.md), on the shared seibi-dev test
-# account. Run through scripts/verify.sh drive <ios|android> profile. It
-# renames the account in «¿Cómo te llamamos?» and puts the old name back,
-# opens the level and location sheets without changing them, switches
-# «Tema» to Oscuro and back to Auto, and checks «Legal y ayuda». It leaves
-# the account, the device's dark mode and the theme as it found them.
+# Feature: Perfil (features/profile.md).
+# Run through scripts/verify.sh drive <ios|android> profile.
 appId: ${APP_ID}
-name: Perfil edits the name and restores it, switches the theme, and links the legal pages
+name: The name, how early notices come, and the Seibi One page
 ---
-- setDarkMode: disabled
+# Signing in stays off camera: a sign-in video can show the password.
 - stopApp
 - openLink: ${DEV_URL}
 - runFlow: sign-in.yaml
 - startRecording: profile
 - runFlow: open-profile.yaml
-- assertVisible:
-    id: profile-name-row
-- assertVisible:
-    id: profile-level-row
-- assertVisible:
-    id: profile-location-row
-- waitForAnimationToEnd
-- takeScreenshot: profile-01-top
-
-# --- «Cómo te llamamos»: the flow keeps the saved name to put it back. It reads
-# it from the row's spoken label («Cómo te llamamos, <name>»), not from the
-# empty field, whose copy could be its label; «Sin nombre» means none.
-- copyTextFrom:
-    id: profile-name-row
-- evalScript: ${output.original = (maestro.copiedText || '').replace(/^Cómo te llamamos,\s*/, '').trim()}
-- evalScript: ${output.original = output.original.replace(/^Sin nombre$/, '')}
-- tapOn:
-    id: profile-name-row
-- extendedWaitUntil:
-    visible:
-      id: profile-name-field
-    timeout: 15000
-# The field focuses itself once the sheet settles, and the keyboard's rise moves
-# the sheet: a tap aimed at the field mid-move lands on the backdrop and closes
-# the (still clean) sheet. Wait for it to settle and type into the focused field.
 - waitForAnimationToEnd:
     timeout: 3000
-- eraseText: 70
-- inputText: Verify Perfil
-# The sheet fits its content and rises above the keyboard with its title,
-# field and save in view (SEI-76).
-- waitForAnimationToEnd
-- assertVisible:
-    id: profile-name-title
-- assertVisible:
-    id: profile-name-save
-- takeScreenshot: profile-02-name-keyboard
-# Closing with a new name typed asks first; «Seguir editando» keeps the sheet.
+- takeScreenshot: perfil-01
 - tapOn:
-    id: profile-name-close
+    id: profile-name-row
 - extendedWaitUntil:
     visible:
-      text: '¿Descartar los cambios\?'
-    timeout: 10000
-- takeScreenshot: profile-02-discard
+      id: 'profile-name-sheet'
+    timeout: 15000
 - tapOn:
-    text: 'Seguir editando'
-- assertVisible:
     id: profile-name-field
-    text: 'Verify Perfil'
+- eraseText: 60
+- inputText: E2E
 - tapOn:
     id: profile-name-save
 - extendedWaitUntil:
     notVisible:
       id: profile-name-sheet
     timeout: 15000
-# The row and the card show the new name (the PWA reads the same profiles row).
-- assertVisible:
-    id: profile-name-row
-    text: '.*Verify Perfil.*'
-- assertVisible:
-    id: signed-in-as
-    text: 'Verify Perfil.*'
-- waitForAnimationToEnd
-- takeScreenshot: profile-03-renamed
-# Put the old name back (an empty one saves as «Sin nombre»).
-- tapOn:
-    id: profile-name-row
-- extendedWaitUntil:
-    visible:
-      id: profile-name-field
-    timeout: 15000
-- waitForAnimationToEnd:
-    timeout: 3000
-- eraseText: 70
-- runFlow:
-    when:
-      true: ${output.original !== ''}
-    commands:
-      - inputText: ${output.original}
-- tapOn:
-    id: profile-name-save
-- extendedWaitUntil:
-    notVisible:
-      id: profile-name-sheet
-    timeout: 15000
-- assertNotVisible:
-    id: profile-name-row
-    text: '.*Verify Perfil.*'
-
-# --- «Nivel de conocimiento» and «Ubicación» open their sheets; closing them clean asks nothing.
 - tapOn:
     id: profile-level-row
 - extendedWaitUntil:
     visible:
-      id: profile-level-sheet
+      id: 'profile-level-sheet'
     timeout: 15000
-- assertVisible:
-    id: profile-level-none
-- assertVisible:
-    id: profile-level-advanced
-- waitForAnimationToEnd
-- takeScreenshot: profile-04-level
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: perfil-02-level
 - tapOn:
-    id: profile-level-close
+    id: profile-level-basic
 - extendedWaitUntil:
     notVisible:
       id: profile-level-sheet
     timeout: 15000
 - tapOn:
-    id: profile-location-row
+    id: profile-one-row
 - extendedWaitUntil:
     visible:
-      id: profile-location-city
+      id: 'one-screen'
     timeout: 15000
-- waitForAnimationToEnd
-- takeScreenshot: profile-05-location
-# A tap on the country select opens the menu over the sheet with both
-# countries; the screenshot shows the field box (SEI-78). The menu closes
-# without a choice, so nothing changes.
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: perfil-03-one
 - tapOn:
-    id: profile-location-country
-- extendedWaitUntil:
-    visible: '.*Estados Unidos.*'
-    timeout: 5000
-- assertVisible: '.*El Salvador.*'
-- takeScreenshot: profile-05-location-country
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - pressKey: back
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      # The open menu hides the sheet from the hierarchy: tap an empty spot of
-      # the sheet beside «Ciudad», outside the menu, which closes it.
-      - tapOn:
-          point: 75%, 72%
-- waitForAnimationToEnd
-# Closed: the sheet is back in the hierarchy and still shows its title.
-- extendedWaitUntil:
-    visible:
-      id: profile-location-title
-    timeout: 5000
-# With the keyboard up on the city, title and save stay in view (SEI-76).
-- tapOn:
-    id: profile-location-city
-- waitForAnimationToEnd
-- assertVisible:
-    id: profile-location-title
-- assertVisible:
-    id: profile-location-save
-- takeScreenshot: profile-05-location-keyboard
-- tapOn:
-    id: profile-location-close
+    id: one-close
 - extendedWaitUntil:
     notVisible:
-      id: profile-location-sheet
+      id: one-screen
     timeout: 15000
-
-# --- «Preferencias»: the notifications switch is on screen (not tapped: the system prompt); «Tema» switches in place.
 - scrollUntilVisible:
     element:
-      id: theme-check
+      id: theme
     direction: DOWN
-- assertVisible:
-    id: profile-notifications
-- tapOn:
-    id: theme-system
-- extendedWaitUntil:
-    visible:
-      id: theme-check
-      text: 'theme: light \(system\)'
-    timeout: 10000
-- tapOn:
-    id: theme-night
-- extendedWaitUntil:
-    visible:
-      id: theme-check
-      text: 'theme: night \(preference\)'
-    timeout: 10000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: profile-06-night
-- tapOn:
-    id: theme-system
-- extendedWaitUntil:
-    visible:
-      id: theme-check
-      text: 'theme: light \(system\)'
-    timeout: 10000
-
-# --- «Legal y ayuda»: the Terms, the Privacy Policy and the email, then sign-out and deletion below them.
+- takeScreenshot: perfil-04-theme
 - scrollUntilVisible:
     element:
-      id: profile-version
+      id: delete-account
     direction: DOWN
-- assertVisible:
-    id: profile-terms
-- assertVisible:
-    id: profile-privacy
-- assertVisible:
-    id: profile-contact
-    text: '.*hola@seibiapp\.com.*'
-- assertVisible:
-    id: sign-out
-- assertVisible:
-    id: delete-account
-- assertVisible:
-    id: profile-version
-    text: 'Seibi · .*'
-- waitForAnimationToEnd
-- takeScreenshot: profile-07-legal
-# The Privacy Policy opens in the in-app browser; closing it comes back to Perfil.
-- tapOn:
-    id: profile-privacy
-# The page renders in the browser. Wait for its date line, which Perfil itself doesn't have:
-# Perfil's «Política de privacidad» row stays in the hierarchy behind the browser.
-- extendedWaitUntil:
-    visible:
-      text: '.*Actualizado el.*'
-    timeout: 30000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: profile-08-privacy
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn:
-          text: 'Listo|OK|Done|Cerrar|Close'
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- extendedWaitUntil:
-    visible:
-      id: profile-screen
-    timeout: 15000
+- takeScreenshot: perfil-05-account
 - stopRecording

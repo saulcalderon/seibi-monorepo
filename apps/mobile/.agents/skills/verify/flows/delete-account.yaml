@@ -16,6 +16,9 @@ name: Delete the account from the app, then «Cuenta eliminada»
     element:
       id: delete-account
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
     id: delete-account
 # The native alert asks first.

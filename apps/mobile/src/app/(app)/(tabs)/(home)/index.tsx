@@ -24,7 +24,7 @@ export default function HomeRoute() {
       knowledgeLevel={profile.data?.knowledgeLevel}
       refreshing={garage.isFetching}
       onSwitch={() => router.push('/switch-vehicle')}
-      onOpenVehicle={(id) => router.push(`/vehicle/${id}`)}
+      onOpenService={(serviceId) => router.push({ pathname: '/service', params: { serviceId } })}
       onUpdateMileage={(id) => router.push({ pathname: '/update-mileage', ...params(id) })}
       onRecordService={(id) => router.push({ pathname: '/record-service', ...params(id) })}
       onSeeAll={() => router.navigate('/reminders')}

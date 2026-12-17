@@ -54,7 +54,7 @@ export function DateControl({ label, value, onChange, minimumDate, maximumDate, 
   const { theme } = useUnistyles();
   const { i18n } = useTranslation();
   return (
-    <Host matchContents testID={testID}>
+    <Host matchContents ignoreSafeArea="all" testID={testID}>
       <DatePicker
         title={label}
         selection={value}

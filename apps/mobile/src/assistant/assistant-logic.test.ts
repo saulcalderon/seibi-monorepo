@@ -24,7 +24,7 @@ describe('suggestions', () => {
   it('asks the price of the most urgent one and whether the next can wait', () => {
     expect(suggestions([item('engine_oil', 'overdue'), item('brake_pads_front', 'soon')], 'Yaris', t).map((s) => s.question.text)).toEqual([
       '¿Cuánto cuesta el cambio de aceite?',
-      '¿Es urgente cambiar o revisar las pastillas delanteras?',
+      '¿Puedo dejar las pastillas delanteras para después?',
       '¿Qué aceite usa mi Yaris?',
     ]);
   });

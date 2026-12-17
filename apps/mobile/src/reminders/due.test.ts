@@ -103,6 +103,11 @@ describe('homeSentence', () => {
       body: 'Pronto tocan también los frenos y las llantas.',
     });
   });
+  it('never says the rest is fine while some of it is unknown', () => {
+    const over = reminder('engine_oil', { status: 'overdue' });
+    expect(say(items([over, reminder('tires')])).body).toBe('Lo demás va bien.');
+    expect(say(items([over, reminder('battery', { status: 'unknown' })])).body).toBe('Completa su ficha y te decimos del resto.');
+  });
   it('says where to start when several are overdue', () => {
     expect(say(items([reminder('engine_oil', { status: 'overdue' }), reminder('tires', { status: 'overdue' })])).body).toBe('Hay 2 cosas vencidas. Empieza por el cambio de aceite.');
   });

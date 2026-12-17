@@ -48,6 +48,9 @@ describe('whyText', () => {
   it('names who asks for it, how often and the last time', () => {
     expect(whyText(item(), yaris, t)).toBe('Toyota pide hacerlo cada 10,000 km o 12 meses. El último fue a los 73,850 km, el 20 de enero.');
   });
+  it('says a remembered last time is only about right', () => {
+    expect(whyText(item({ lastDone: { performedOn: '2026-01-20', reading: 73_500, remembered: true } }), yaris, t)).toContain('El último fue cerca del 20 de enero, con unos 73,500 km.');
+  });
 });
 
 describe('snoozing', () => {

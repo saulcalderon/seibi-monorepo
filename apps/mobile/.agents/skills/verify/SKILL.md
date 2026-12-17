@@ -238,8 +238,7 @@ its password and writes only through Supabase's REST API under the
 account's own RLS, the way the app changes the same rows: Vehicles and
 Services withdrawn, Appointments canceled, hand-written Reminders deleted
 (`deleted_at`), Routines and Reminder states deleted. One thing the app
-doesn't do: it also deletes the withdrawn Services' invoice files, as
-`cleanup-sei67.js` does. No service key, no Supabase CLI, and
+doesn't do: it also deletes the withdrawn Services' invoice files. No service key, no Supabase CLI, and
 it refuses any URL but seibi-dev's. It needs the booted device (Maestro
 runs the script there), not Metro or the app. It is idempotent: a second
 reset changes nothing.
@@ -325,8 +324,9 @@ fails, since every flow would then fail on data), then drives every flow the fea
 → Features) names, one after another in map order, through `drive`, and
 keeps going after a failure. It leaves out subflows (named there as
 `<name>.yaml`; they record no video) and the destructive flows
-(`delete-account`, `account-deleted-elsewhere`). A `<flow>-cleanup` runs
-right before its `<flow>`, and again when that flow fails. A flow whose
+(`delete-account`, `account-deleted-elsewhere`). A flow named
+`<flow>-cleanup`, if one exists, runs right before its `<flow>` and again
+when that flow fails. A flow whose
 header asks for large text or Reduce Motion gets that `a11y` setting
 first and `a11y reset` after.
 
@@ -383,8 +383,8 @@ shared: run `reset` after every such run, failed ones too.
   `MAESTRO_BIN`, and the test account (`SEIBI_TEST_EMAIL`,
   `SEIBI_TEST_PASSWORD`, `SEIBI_TEST_ACCOUNT_FILE`; see Sign-in).
 - `flows/*.yaml`: one Maestro flow per feature journey, named in the
-  feature's file. `flows/sign-in.yaml`, `flows/open-profile.yaml`, `flows/close-sheet.yaml`, `flows/ui-kit-open.yaml` and
-  `flows/home-fixture-open.yaml` and `flows/first-run-finish.yaml` are subflows, not driven alone.
+  feature's file. `flows/sign-in.yaml`, `flows/open-profile.yaml`, `flows/close-sheet.yaml`, `flows/go-back.yaml`,
+  `flows/skip-intro.yaml`, `flows/ui-kit-open.yaml` and `flows/first-run-finish.yaml` are subflows, not driven alone.
   `flows/test-account-reset.yaml` is run by `verify.sh reset` only.
   `flows/scripts/` holds the JavaScript that flows run with `runScript`.
 

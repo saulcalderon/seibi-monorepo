@@ -1,17 +1,17 @@
 # The theme follows the phone and the saved preference
 
-Seibi draws every screen in the PWA's light or night palette. By default
-(«Auto») it follows the phone: switching the phone between light and dark
-mode recolours the open screen in place, with no reload. Picking «Claro» or
-«Oscuro» fixes the theme whatever the phone says, and the choice survives a
+Seibi opens in its light look, «Claro», whatever the phone says. Picking
+«Oscuro» draws the night palette, and «Auto» follows the phone: switching it
+between light and dark mode recolours the open screen in place, with no
+reload. The choice survives a
 cold start: the app opens straight in it. The choice is the «Tema»
 control under «Preferencias» in Perfil, which the header avatar opens
 ([`profile.md`](./profile.md)).
 
 ## Sub-features
 
-- `palette-light` draws every screen on `bg #f2f4f7` with `ink` text, as the PWA's light theme.
-- `palette-night` draws it on `bg #0e0f11` with night `ink`, as the PWA's night theme.
+- `palette-light` draws every screen on `bg #f2f4f7` with `ink` text, the light palette.
+- `palette-night` draws it on `bg #0e0f11` with night `ink`, the night palette.
 - `follow-system` (preference «Auto») switches light ↔ night when the phone switches, while the screen stays open: no splash, no reload.
 - `preference-night` («Oscuro») shows night while the phone is light.
 - `preference-light` («Claro») shows light while the phone is dark.
@@ -38,7 +38,7 @@ Preconditions:
 - **Phone back to light.** `setDarkMode: disabled`; `theme-check` reads `theme: light (system)` again.
 - **Oscuro.** The flow taps `id: theme-night` and waits for `theme: night (preference)`, with the phone still light. Screenshot `preference-night`.
 - **Cold start keeps it.** `stopApp`, then the dev link again: Inicio opens in night (`preference-night-cold-start-home`), and in Perfil `theme-check` reads `theme: night (preference)`. Screenshot `preference-night-cold-start`.
-- **Back to Auto.** The flow taps `id: theme-system`; `theme-check` reads `theme: light (system)`. Screenshot `system-light-restored`. The run leaves the device in light and the preference on Auto.
+- **Back to Auto.** The flow taps `id: theme-system`; `theme-check` reads `theme: light (system)`. Screenshot `system-light-restored`. The run leaves the device in light.
 - **Proof.** The run folder holds `startRecording/theme.mp4` and the six screenshots. Check the background colour of the screenshots, not only how they look: `system-light` and `system-light-restored` are `#f2f4f7`, `system-night`, `preference-night` and `preference-night-cold-start` are `#0e0f11`.
 
 ## Gotchas

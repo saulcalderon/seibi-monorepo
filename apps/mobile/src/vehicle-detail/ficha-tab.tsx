@@ -20,7 +20,7 @@ import { latestReadings } from './detail-logic';
 /** The readings listed under their line. */
 const SHOWN = 5;
 
-/** Ficha: the car's facts, each one a way to change it, its odometer readings, and «Retirar auto». */
+/** Ficha: the car's facts, each one a way to change it, its odometer readings, and «Retirar de mi flota». */
 export function FichaTab({ vehicle }: { vehicle: VehicleView }) {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
@@ -28,9 +28,6 @@ export function FichaTab({ vehicle }: { vehicle: VehicleView }) {
   const withdraw = useWithdrawWithConfirm();
   const edit = () => router.push(`/vehicle/${vehicle.id}/edit`);
   const usage = vehicle.usage ? `~${formatNumber(vehicle.usage.perDay * 7)} ${vehicle.measure}` : null;
-  const retire = async () => {
-    if (await withdraw.run(vehicle)) router.navigate('/fleet');
-  };
   return (
     <>
       <View style={styles.grid}>
@@ -46,10 +43,10 @@ export function FichaTab({ vehicle }: { vehicle: VehicleView }) {
         {vehicle.trimLevel ? <Fact testID="ficha-trim" label={t('ficha.trim')} value={vehicle.trimLevel} onPress={edit} /> : null}
       </View>
       <Text step="subhead" tone="muted" style={styles.note}>
-        {t(vehicle.usage?.source === 'readings' ? 'ficha.usageFromReadings' : vehicle.usage ? 'ficha.usageStated' : 'ficha.usageAsk')}
+        {t(vehicle.usage?.source === 'readings' ? 'ficha.usageFromReadings' : !vehicle.usage ? 'ficha.usageAsk' : vehicle.weeklyDistanceFixed ? 'ficha.usageFixed' : 'ficha.usageStated')}
       </Text>
       {vehicle.readings.length > 0 ? <Readings vehicle={vehicle} /> : null}
-      <Button testID="ficha-withdraw" variant="ghostDanger" size="lg" block label={t('ficha.withdraw')} loading={withdraw.isPending} onPress={() => void retire()} />
+      <Button testID="ficha-withdraw" variant="ghostDanger" size="lg" block label={t('ficha.withdraw')} loading={withdraw.isPending} onPress={() => void withdraw.run(vehicle)} />
     </>
   );
 }

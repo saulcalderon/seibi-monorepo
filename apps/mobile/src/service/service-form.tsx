@@ -309,6 +309,13 @@ function ServiceFormBody({
         </FactRow>
       </Card>
 
+      {/* An earlier day has an earlier number: the one filled in is today's. */}
+      {draft.performedOn < today && draft.reading === vehicle.odometer && vehicle.odometer != null ? (
+        <Text testID="service-mileage-hint" step="subhead" tone="muted">
+          {t('serviceForm.mileageHintToday', { current: formatDistance(vehicle.odometer, vehicle.measure) })}
+        </Text>
+      ) : null}
+
       <InvoiceField value={draft.invoice} error={fieldError('invoice')} onChange={(invoice) => patch({ invoice })} />
 
       <View style={styles.more}>
@@ -345,10 +352,6 @@ function ServiceFormBody({
       {appointment ? (
         <Text step="subhead" tone="muted">
           {t('serviceForm.fromAppointment')}
-        </Text>
-      ) : vehicle.odometer != null ? (
-        <Text step="subhead" tone="muted">
-          {t('serviceForm.mileageHintToday', { current: formatDistance(vehicle.odometer, vehicle.measure) })}
         </Text>
       ) : null}
     </FormLayout>

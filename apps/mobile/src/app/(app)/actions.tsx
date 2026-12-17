@@ -12,7 +12,7 @@ import { Text } from '@/ui/text';
 
 /**
  * The sheet the [+] opens: what can be recorded or planned for the active
- * Vehicle, which its title names, and «Agregar auto» apart. Before there is
+ * Vehicle, which its title names, and «Agregar carro» apart. Before there is
  * a Vehicle only that one shows.
  *
  * Picking one swaps this sheet for its own (`router.replace`): on iOS

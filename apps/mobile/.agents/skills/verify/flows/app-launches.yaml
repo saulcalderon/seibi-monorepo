@@ -22,7 +22,7 @@ name: The app launches to Inicio
 # Vehicle on the stage (or the empty state for an account with none).
 - extendedWaitUntil:
     visible:
-      id: 'home-stage-vehicle|home-empty'
+      id: 'home-stage|home-empty'
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: home

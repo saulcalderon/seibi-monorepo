@@ -42,7 +42,7 @@ export function SettingSwitch({ icon, title, note, value, onChange, disabled = f
   return (
     <View style={styles.row}>
       <Body icon={icon} title={title} note={note}>
-        <Host matchContents seedColor={theme.colors.ok}>
+        <Host matchContents ignoreSafeArea="all" seedColor={theme.colors.ok}>
           <Switch value={value} onValueChange={onChange} disabled={disabled} testID={testID} modifiers={switchModifiers(note ? `${title}, ${note}` : title)} />
         </Host>
       </Body>

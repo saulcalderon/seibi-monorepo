@@ -63,7 +63,7 @@ export function Toggle({ label, description, value, onChange, disabled = false, 
           </Text>
         ) : null}
       </View>
-      <Host matchContents seedColor={theme.colors.accent}>
+      <Host matchContents ignoreSafeArea="all" seedColor={theme.colors.accent}>
         <Switch value={value} onValueChange={onChange} disabled={disabled} testID={testID} modifiers={switchModifiers(spoken)} />
       </Host>
     </View>

@@ -28,6 +28,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 export function GaugeDial({ gauge, icon }: { gauge: Gauge; icon: IconName }) {
   const { theme } = useUnistyles();
   const over = gauge.over > 0;
+  // «16,480 km» at the largest step would run into the arc.
+  const step = gauge.value.length > 5 ? 'odometer' : 'figure';
   const spoken = [gauge.label, gauge.value, gauge.unit].join(' ');
   return (
     <View style={styles.dial} accessible accessibilityLabel={[spoken, gauge.from && `${gauge.from.caption}: ${gauge.from.value}`, gauge.to && `${gauge.to.caption}: ${gauge.to.value}`].filter(Boolean).join('. ')}>
@@ -42,7 +44,7 @@ export function GaugeDial({ gauge, icon }: { gauge: Gauge; icon: IconName }) {
           {gauge.label}
         </Text>
         <View style={styles.number}>
-          <Text testID="reminder-gauge-value" step="figure" family="display" numeric tone={over ? 'overdue' : 'ink'} maxFontSizeMultiplier={1.15}>
+          <Text testID="reminder-gauge-value" step={step} family="display" numeric tone={over ? 'overdue' : 'ink'} maxFontSizeMultiplier={1.15}>
             {gauge.value}
           </Text>
           <Text step="title3" weight={500} tone={over ? 'overdue' : 'muted'} maxFontSizeMultiplier={1.15} style={styles.unit}>

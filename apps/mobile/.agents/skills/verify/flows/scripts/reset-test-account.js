@@ -193,6 +193,7 @@ if (mode === 'check') {
     patch('vehicles?id=eq.' + keep.id, { deleted_at: null }, 'restoring the Toyota Yaris 2015');
     done.push('Yaris restored');
   }
+  patch('vehicles?id=eq.' + keep.id, { weekly_distance: null, weekly_distance_fixed: false }, 'clearing the usage estimate');
   const others = before._vehicles.filter((v) => !v.deleted_at && v.id !== keep.id);
   if (others.length > 0) {
     patch('vehicles?deleted_at=is.null&id=neq.' + keep.id, { deleted_at: now }, 'withdrawing the other Vehicles');
@@ -248,6 +249,9 @@ if (mode === 'check') {
       city: 'San Salvador',
       knowledge_level: profile.knowledge_level || 'basic',
       onboarded_at: profile.onboarded_at || now,
+      goals: [],
+      notice_distance_km: 500,
+      notify_appointments: true,
     },
     'resetting the profile',
   );

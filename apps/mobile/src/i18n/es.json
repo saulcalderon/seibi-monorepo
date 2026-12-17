@@ -57,6 +57,7 @@
       "alsoSoonMany": "Pronto tocan también {{tasks}}.",
       "two": "{{first}} y {{second}}",
       "restFine": "Lo demás va bien.",
+      "restUnknown": "Completa su ficha y te decimos del resto.",
       "soon": "Tu {{model}} va bien",
       "fine": "Tu {{model}} está al día",
       "next": "Lo próximo: {{task}}, {{when}}.",
@@ -436,7 +437,7 @@
     "addItem": "Agregar otro trabajo o pieza",
     "date": "Fecha",
     "mileage": "Kilometraje",
-    "mileageHintToday": "El que marcaba el odómetro ese día. Hoy: {{current}}.",
+    "mileageHintToday": "Pon el kilometraje que tenía ese día. Hoy marca {{current}}.",
     "totalCost": "Costo total",
     "shop": "Taller",
     "notes": "Notas",
@@ -1224,7 +1225,7 @@
     },
     "suggest": {
       "price": "¿Cuánto cuesta {{task}}?",
-      "urgent": "¿Es urgente cambiar o revisar {{task}}?",
+      "urgent": "¿Puedo dejar {{task}} para después?",
       "trip": "¿Qué reviso antes de un viaje largo?",
       "oil": "¿Qué aceite usa mi {{model}}?",
       "priceOf": "¿Cuánto cuesta «{{task}}»?"
@@ -1248,6 +1249,7 @@
     "readingsLess": "Ver menos",
     "withdraw": "Retirar de mi flota",
     "usageFromReadings": "El uso sale de tus lecturas. Tócalo si no es correcto.",
+    "usageFixed": "El uso es el que nos dijiste. Tócalo si cambió.",
     "usageStated": "El uso es el que nos dijiste. Con más lecturas será más exacto.",
     "usageAsk": "Dinos cuánto manejas por semana y calculamos cuándo te toca cada cosa."
   },
@@ -1356,6 +1358,7 @@
     "general": "Lo habitual es hacerlo {{every}}.",
     "unknown": "No sabemos cuándo fue la última vez.",
     "lastAt": "El último fue a los {{reading}} {{measure}}, el {{day}}.",
+    "lastAtAbout": "El último fue cerca del {{day}}, con unos {{reading}} {{measure}}.",
     "lastAbout": "El último fue cerca del {{day}}.",
     "lastOn": "El último fue el {{day}}.",
     "severe": "Usamos el intervalo de uso severo, por cómo lo manejas.",

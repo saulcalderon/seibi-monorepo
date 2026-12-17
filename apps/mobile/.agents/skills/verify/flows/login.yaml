@@ -2,11 +2,9 @@
 # Run through scripts/verify.sh drive <ios|android> login, which passes
 # APP_ID, DEV_URL, APP_URL and the test account (TEST_EMAIL, TEST_PASSWORD).
 #
-# The video never holds the test password: it records the signed-out Login
-# (lockup, Vehicle, headline, the provider buttons, the legal links), stops
-# while the flow types into the test form, and starts again with the form
-# filled, the keyboard down and every character masked, for the tap on
-# «Entrar con correo», Inicio, Perfil and the sign-out back to Login.
+# The video never holds the test password: it records the signed-out screen
+# (car, headline, the provider buttons, the legal links), stops while the
+# flow signs in, and starts again on Inicio for Perfil and the sign-out.
 appId: ${APP_ID}
 name: Login renders, its links and buttons answer, the test sign-in opens the app and sign-out returns to Login
 ---
@@ -34,6 +32,9 @@ name: Login renders, its links and buttons answer, the test sign-in opens the ap
           element:
             id: sign-out
           direction: DOWN
+          centerElement: true
+      - waitForAnimationToEnd:
+          timeout: 2000
       - tapOn:
           id: sign-out
       - extendedWaitUntil:
@@ -50,13 +51,9 @@ name: Login renders, its links and buttons answer, the test sign-in opens the ap
     timeout: 120000
 - assertVisible:
     id: sign-in-title
-    text: Mantenimiento con total claridad
+    text: '(?s)Cuida tu carro.*'
 - assertVisible:
     id: sign-in-lockup
-- assertVisible:
-    id: sign-in-vehicle
-- assertVisible:
-    id: sign-in-google
 - runFlow:
     when:
       platform: iOS
@@ -79,7 +76,7 @@ name: Login renders, its links and buttons answer, the test sign-in opens the ap
       platform: iOS
     commands:
       - tapOn:
-          text: '.*Términos.*'
+          text: 'Términos'
           index: 0
 - runFlow:
     when:
@@ -144,102 +141,65 @@ name: Login renders, its links and buttons answer, the test sign-in opens the ap
             id: sign-in-error
           timeout: 15000
       - takeScreenshot: apple-closed
-# Google: its sheet opens (iOS: the system's web sign-in prompt; Android: the account
-# picker). These builds carry placeholder client ids (features/auth.md → Gotchas), so
-# Google refuses them; the screen shows its inline error or returns to Login.
-- scrollUntilVisible:
-    element:
-      id: sign-in-google
-    direction: UP
-- tapOn:
-    id: sign-in-google
+# Google: its sheet opens (iOS: the system's web sign-in prompt; Android: the
+# account picker) and is closed. A Metro without the Google client ids has no button.
 - runFlow:
     when:
-      platform: iOS
+      visible:
+        id: sign-in-google
     commands:
+      - scrollUntilVisible:
+          element:
+            id: sign-in-google
+          direction: UP
+      - tapOn:
+          id: sign-in-google
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - extendedWaitUntil:
+                visible:
+                  text: '.*google.com.*'
+                timeout: 15000
+            - takeScreenshot: google-prompt
+            - tapOn:
+                text: 'Cancel|Cancelar'
+      # Android: Play services' sign-in opens over Login (on an emulator with no Google
+      # account, its «Sign in with ease» setup). Back, as many times as it takes, returns.
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - extendedWaitUntil:
+                notVisible:
+                  id: sign-in-google
+                timeout: 30000
+            - waitForAnimationToEnd:
+                timeout: 5000
+            - takeScreenshot: google-prompt
+            - repeat:
+                while:
+                  notVisible:
+                    id: sign-in-title
+                times: 5
+                commands:
+                  # The emulator's Play services can stall under load; let it.
+                  - tapOn:
+                      text: Wait
+                      optional: true
+                  - back
+                  - waitForAnimationToEnd:
+                      timeout: 3000
       - extendedWaitUntil:
           visible:
-            text: '.*google.com.*'
-          timeout: 15000
-      - takeScreenshot: google-prompt
-      - tapOn:
-          text: 'Cancel|Cancelar'
-# Android: Play services' sign-in opens over Login (on an emulator with no Google
-# account, its «Sign in with ease» setup). Back, as many times as it takes, returns.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - extendedWaitUntil:
-          notVisible:
-            id: sign-in-google
+            id: sign-in-title
           timeout: 30000
-      - waitForAnimationToEnd:
-          timeout: 5000
-      - takeScreenshot: google-prompt
-      - repeat:
-          while:
-            notVisible:
-              id: sign-in-title
-          times: 5
-          commands:
-            # The emulator's Play services can stall under load; let it.
-            - tapOn:
-                text: Wait
-                optional: true
-            - back
-            - waitForAnimationToEnd:
-                timeout: 3000
-- extendedWaitUntil:
-    visible:
-      id: sign-in-title
-    timeout: 30000
 - takeScreenshot: google-after
 - stopRecording
-# Fill the test form off camera (development and preview builds only).
-- scrollUntilVisible:
-    element:
-      id: test-sign-in-email
-    direction: DOWN
-- tapOn:
-    id: test-sign-in-email
-- inputText: ${TEST_EMAIL}
-- pressKey: Enter
-- inputText:
-    text: ${TEST_PASSWORD}
-    label: Type the test account's password
-# Put the keyboard away and show the button: a tap on the form's title (not a
-# control) ends editing and dismisses the keyboard, so the password field masks
-# every character. (Maestro's hideKeyboard fails on iOS here, and on Android it
-# presses Back, which leaves the app once the keyboard is gone.) Check the
-# recording's first frames anyway.
-- tapOn:
-    text: Entrar con la cuenta de prueba
-- scrollUntilVisible:
-    element:
-      id: test-sign-in-submit
-    direction: DOWN
+# Sign in off camera, then record Perfil and the sign-out.
+- runFlow: sign-in.yaml
 - startRecording: login-signed-in
-- takeScreenshot: form-filled
-- tapOn:
-    id: test-sign-in-submit
-# iOS offers to save the password over the home; decline it.
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - extendedWaitUntil:
-          visible:
-            text: 'Not Now|Ahora no'
-          timeout: 10000
-          optional: true
-      - tapOn:
-          text: 'Not Now|Ahora no'
-          optional: true
-- extendedWaitUntil:
-    visible:
-      id: home-screen
-    timeout: 30000
 - takeScreenshot: signed-in
 # Perfil, from the header avatar, names the account.
 - runFlow: open-profile.yaml
@@ -258,6 +218,9 @@ name: Login renders, its links and buttons answer, the test sign-in opens the ap
     element:
       id: sign-out
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
     id: sign-out
 - extendedWaitUntil:

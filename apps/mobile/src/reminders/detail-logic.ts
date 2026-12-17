@@ -82,7 +82,7 @@ export function whyText(item: DueItem, vehicle: Pick<VehicleView, 'brand' | 'mod
   const day = formatDay(r.lastDone.performedOn, 'long');
   const last =
     r.lastDone.reading != null
-      ? t('why.lastAt', { reading: formatNumber(r.lastDone.reading), measure: measureLabel(vehicle.measure), day })
+      ? t(r.lastDone.remembered ? 'why.lastAtAbout' : 'why.lastAt', { reading: formatNumber(r.lastDone.reading), measure: measureLabel(vehicle.measure), day })
       : t(r.lastDone.remembered ? 'why.lastAbout' : 'why.lastOn', { day });
   return `${who} ${last}${r.severe ? ` ${t('why.severe')}` : ''}`;
 }

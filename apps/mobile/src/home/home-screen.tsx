@@ -44,7 +44,7 @@ export interface HomeProps {
   tasks: readonly MaintenanceTask[];
   knowledgeLevel: KnowledgeLevel | null | undefined;
   onSwitch: () => void;
-  onOpenVehicle: (id: string) => void;
+  onOpenService: (id: string) => void;
   onUpdateMileage: (id: string) => void;
   onRecordService: (id: string) => void;
   onSeeAll: () => void;
@@ -97,7 +97,7 @@ function ActiveCar({
   knowledgeLevel,
   stale,
   onSwitch,
-  onOpenVehicle,
+  onOpenService,
   onUpdateMileage,
   onRecordService,
   onSeeAll,
@@ -162,7 +162,7 @@ function ActiveCar({
             place={last.shop ?? t('home.noShop')}
             day={formatDay(last.performedOn)}
             icon={taskIcon(last.items[0]?.taskCode)}
-            onPress={() => onOpenVehicle(active.id)}
+            onPress={() => onOpenService(last.id)}
           />
         ) : (
           <EmptyCard

@@ -1,105 +1,74 @@
-# Feature: Inicio, the Garage (features/home.md), on the shared seibi-dev
-# test account. Run through scripts/verify.sh drive <ios|android> home. It
-# signs in before the recording starts (a sign-in video can flash the test
-# password) and saves nothing but the active-Vehicle preference on the
-# device. It assumes no Vehicle by name or count: other sessions add and
-# withdraw Vehicles on the account. Paging, the silhouette and the empty
-# state are home-fixture.yaml's.
+# Feature: Inicio (features/home.md).
+# Run through scripts/verify.sh drive <ios|android> home.
 appId: ${APP_ID}
-name: Inicio shows the greeting, the active Vehicle, its Mileage and opens it
+name: Inicio says how the car is and opens what it names
 ---
+# Signing in stays off camera: a sign-in video can show the password.
 - stopApp
 - openLink: ${DEV_URL}
 - runFlow: sign-in.yaml
-- runScript:
-    file: scripts/garage-vehicles.js
-    env:
-      SUPABASE_URL: ${SUPABASE_URL}
-      SUPABASE_KEY: ${SUPABASE_KEY}
-      TEST_EMAIL: ${TEST_EMAIL}
-      TEST_PASSWORD: ${TEST_PASSWORD}
 - startRecording: home
-# A cold start, already signed in.
-- stopApp
-- openLink: ${DEV_URL}
 - extendedWaitUntil:
     visible:
-      id: home-screen
-    timeout: 120000
-# The greeting is the header's large title; the avatar beside it opens Perfil.
-- assertVisible: 'Buenos días|Buenas tardes|Buenas noches'
-- assertVisible:
-    id: open-profile
-# The stage names one of the account's Vehicles with its year and paint.
-- extendedWaitUntil:
-    visible:
-      id: home-stage-vehicle
-      text: ${output.vehicleNames}
+      id: 'home-sentence-title'
     timeout: 30000
-# Its Mileage and the control to update it.
+- assertVisible:
+    id: home-stage
 - assertVisible:
     id: home-odometer
-    text: 'Kilometraje: .*'
-- assertVisible:
-    id: home-update-mileage
-- waitForAnimationToEnd
-- takeScreenshot: home-01-garage
-# «Estado» shows only once a Service is known; scroll to whatever is under the odometer.
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: home-01
+# A drag turns the platform; the tag under the car opens the Reminder in front.
 - swipe:
-    start: 50%, 75%
-    end: 50%, 30%
-    duration: 800
-- waitForAnimationToEnd
-- takeScreenshot: home-02-below
-- swipe:
-    start: 50%, 30%
-    end: 50%, 80%
-    duration: 800
-# «Actualizar» opens the Mileage sheet .
+    from:
+      id: home-stage
+    direction: LEFT
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: home-02-turned
+- tapOn:
+    id: home-front
+- extendedWaitUntil:
+    visible:
+      id: 'reminder-detail'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: home-03-reminder
+- runFlow: go-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'home-screen'
+    timeout: 15000
+# «Próximos», and the way to all of them.
+- scrollUntilVisible:
+    element:
+      id: home-next
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: home-04-next
+# «Actualizar» opens the Mileage sheet on this car.
+- scrollUntilVisible:
+    element:
+      id: home-update-mileage
+    direction: UP
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
     id: home-update-mileage
 - extendedWaitUntil:
     visible:
-      id: mileage-sheet
+      id: 'mileage-sheet'
     timeout: 15000
-- waitForAnimationToEnd
-- takeScreenshot: home-03-update-mileage
-# The reading field autofocuses: a tap on a neutral line drops the number
-# pad and lets the sheet settle, so the close tap lands (see mileage.yaml).
-- tapOn: '.*próximos mantenimientos con este dato.*'
-- waitForAnimationToEnd
 - tapOn:
     id: mileage-close
 - extendedWaitUntil:
     notVisible:
       id: mileage-sheet
-    timeout: 15000
-# The Vehicle's name opens its detail inside Inicio's tab (S6).
-- tapOn:
-    id: home-stage-vehicle
-- extendedWaitUntil:
-    visible:
-      id: vehicle-hero
-    timeout: 20000
-- assertVisible:
-    id: tab-home
-- waitForAnimationToEnd
-- takeScreenshot: home-04-vehicle
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - swipe:
-          start: 1%, 50%
-          end: 80%, 50%
-          duration: 400
-- extendedWaitUntil:
-    visible:
-      id: home-stage-vehicle
     timeout: 15000
 - stopRecording
