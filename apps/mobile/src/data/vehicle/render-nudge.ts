@@ -9,7 +9,7 @@ const NUDGE_MS = 20_000;
 
 /**
  * While a Model render is generating, calls `vehicle-render` every 20 s: it
- * asks fal itself when the webhook is late or lost. The app shell mounts it
+ * draws the image again when its worker was cut off. The app shell mounts it
  * once with the garage's Vehicles (the PWA's Actions provider did).
  */
 export function useRenderNudge(vehicles: readonly VehicleView[]) {

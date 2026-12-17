@@ -84,8 +84,7 @@ third-party call, or a schedule runs in an Edge Function, never in an app.
 | Function | Does | Called by |
 | --- | --- | --- |
 | `vehicle-lookup` | Maintenance schedule + body type for brand/model/year/engine | app (user JWT) |
-| `vehicle-render` | Starts or reuses a Model render; polling fallback | app (user JWT) |
-| `vehicle-render-webhook` | Receives fal's finished poster | fal (HMAC token in URL) |
+| `vehicle-render` | Starts or reuses a Model render; draws it in the background | app (user JWT) |
 | `estimates` | Estimate lookup | app (user JWT) |
 | `chat` | Follow-up questions scoped to the user's Vehicles | app (user JWT) |
 | `reminders-daily` | Computes due Reminders and sends push (Web Push and Expo); at 14:30 reads Expo's receipts | `pg_cron`, 14:00 and 14:30 UTC (`x-cron-secret`) |
@@ -98,7 +97,7 @@ Shared helpers live in `supabase/functions/_shared/`. Details and setup:
 
 - **OpenAI** — Responses API with the `web_search` tool; model from
   `OPENAI_MODEL`. Used by `vehicle-lookup`, `estimates`, `chat`.
-- **fal** — image generation only (queue + webhook), for Model renders.
+  Its Images API draws the Model renders (`vehicle-render`).
 - AI results are cached in Postgres or Storage and shared across users
   when not personal (schedules, renders, Estimates by city).
 - Per-user daily limit on AI calls: `AI_DAILY_LIMIT` (default 20), tracked
@@ -107,7 +106,7 @@ Shared helpers live in `supabase/functions/_shared/`. Details and setup:
 ### Secrets
 
 Server secrets live only in Supabase secrets: `OPENAI_API_KEY`,
-`FAL_KEY`, `CRON_SECRET`, `RENDER_WEBHOOK_SECRET`, VAPID keys (until
+`CRON_SECRET`, VAPID keys (until
 SEI-49), and `EXPO_ACCESS_TOKEN` (optional; only once enhanced push
 security is on in the Expo project). Never put a secret in a client env var (`VITE_*`,
 `EXPO_PUBLIC_*`): those are inlined into the bundle. Client env holds only
@@ -168,17 +167,24 @@ standards").
   With no citable source, Seibi shows a general schedule labeled
   "Recomendación general, no específica de tu modelo" — never a guess
   presented as the manufacturer's.
-- **Model renders are an image only.** `vehicle-render` generates one fal
-  studio image (the poster) per brand/model/year/color, stored in the
-  public `vehicle-renders` bucket and `model_renders`; each combination
-  is generated once. A render goes `pending` → `ready` when its poster is
-  stored, or `failed` (started again on the next call, up to 3 attempts).
-  There is no 3D step: nothing is sent to fal after the poster. Until the
-  poster exists the Vehicle shows a body-type silhouette. The webhook is
-  the fast path; while generating, the app calls `vehicle-render` every
-  20 s, which after 20 s asks fal's queue itself and after 20 min marks
-  the render failed. A render is an illustration, never called a photo.
-  Car art and paint presets stay as they are.
+- **Model renders are an image only.** `vehicle-render` makes one realistic
+  cut-out per brand/model/year/color with OpenAI, stored in the public
+  `vehicle-renders` bucket and `model_renders`; each combination is made
+  once. Every car has the same angle (front to the right), scale and
+  ground line, on a transparent 2:1 frame; the app draws the floor and
+  the shadow. Sunburst draws a model's first paint and Flare repaints it
+  for the others. A drawing is checked before it is stored (one complete
+  car, the Vehicle's body type, no text) and drawn once more if it fails.
+  - The function answers at once and draws in the background, 30 to 90 s.
+    A render goes `pending` → `ready`, or `failed` (started again on the
+    next call, up to 3 attempts). The app calls it every 20 s while it is
+    pending; a render pending for 7 minutes lost its worker and is drawn
+    again. Until the image exists the Vehicle shows a body-type
+    silhouette.
+  - Render keys start with `v2_`. Rows without it are the fal posters from
+    before SEI-91: a studio image with a background, at 4:3.
+  - A render is an illustration, never called a photo. Car art and paint
+    presets stay as they are.
   - **Left from the 3D pipeline** (removed in SEI-48), kept until the PWA
     is shut down (SEI-49) because the frozen PWA still reads them: the
     `model_renders.glb_path` column, which nothing writes now; the
