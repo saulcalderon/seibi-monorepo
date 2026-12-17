@@ -127,8 +127,6 @@ export const size = {
   priceTrack: 12,
   /** The Asistente's suggestions: the first, with the car in it, and the two under it. */
   offer: { large: 186, small: 154 },
-  /** A card in the [+] sheet's grid, under the first action (`min-h-28`). */
-  quickAction: 112,
   /** The car's year on its ruler: the room a year takes, the ruler's height and the mark over it. */
   ruler: { year: 60, height: 46, needle: 4 },
   /** «¿Cuánto manejas por semana?»: the bars, from the least to the most. */
@@ -139,10 +137,6 @@ export const size = {
   dot: 6,
   /** The longest comfortable line for centred body text: `max-w-[18rem]`. */
   readable: 288,
-  /** The isotype's height. Its width follows its 658 × 444 proportions. */
-  logo: { sm: 24, md: 44, lg: 72 },
-  /** A body-type silhouette's width; its height follows its 240 × 96 proportions. */
-  silhouette: { sm: 136, lg: 240 },
   /** A Vehicle's picture on its Mi flota card: `h-16 w-24`. */
   thumb: { width: 96, height: 64 },
   /** A paint swatch in the Vehicle form: `size-10`, with `hitSlop` up to `target`. */
@@ -163,8 +157,8 @@ export const size = {
   border: { thin: 1, focus: 2 },
   /**
    * The font size of the space Text hangs after its words on Android, so a
-   * line is never cut (docs/DESIGN.md → Text that fits). Archivo's space is
-   * 0.2 em, so 1.2 pt: wider than the pixel lost to rounding, too thin to see.
+   * line is never cut (docs/DESIGN.md → Text that fits). IBM Plex Sans's space is
+   * about 0.2 em, so 1 pt or a little more: wider than the pixel lost to rounding, too thin to see.
    */
   hangingSpace: 6,
   /**
@@ -177,10 +171,6 @@ export const size = {
   pagerDot: { side: 6, active: 18 },
   /** A status card's interval bar on Inicio (`h-1`). */
   bar: 4,
-  /** The first run's confirmation check (`size-16`). */
-  firstRunCheck: 64,
-  /** An Estimate's three confidence bars, each `h-3 w-1.5`. */
-  confidenceBar: { width: 6, height: 12 },
   /** The question and the waiting line on Estimados, and the chat's bubbles, take at most this share of the row (`max-w-[85%]`). */
   bubble: '85%',
   /** The chat's question field grows with its text up to this height, then scrolls (`max-h-32`). */
@@ -219,8 +209,6 @@ export const motion = {
   skeleton: { duration: 900 },
   /** A progress bar filling to its value on mount (the PWA's 0.7 s). */
   progress: { duration: 700 },
-  /** The first run: the pause after choosing an answer before the next question, and the confirmation's entrance. */
-  firstRun: { chosen: 180, confirmFade: 350, checkDelay: 120 },
   /** An Estimate's result rising into place (the PWA's 0.35 s). */
   estimate: { duration: 350 },
   /** The chat's three typing dots: each pulses once a second (half of it each way), the next 150 ms later (the PWA's). */

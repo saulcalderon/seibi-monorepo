@@ -20,12 +20,9 @@ Seibi is moving from a PWA to a native app:
   lands there except exceptions the owner approves (e.g. SEI-51, Inicio
   v3). It is shut down once the native app is in both stores (SEI-49).
 - **Target:** a native iOS and Android app built with **Expo + React
-  Native** in `apps/mobile` (`@seibi/mobile`). Its base exists (SEI-41:
-  config, builds, updates; SEI-43: i18n; SEI-44: native auth), and so do
-  its data layer (SEI-53), UI kit (SEI-54) and app shell of tabs, [+] and
-  placeholder screens (SEI-55); the rest of
-  the Linear milestone «1 · Base nativa» and the port's screens are being
-  built.
+  Native** in `apps/mobile` (`@seibi/mobile`). Every screen of the launch
+  redesign is built (SEI-90); Seibi One's purchase, the history report and
+  what is left before the stores are in [`docs/PLAN.md`](./docs/PLAN.md).
 
 The backend does not change in the move: Supabase, the Edge Functions,
 and `packages/maintenance-engine` serve both apps.
@@ -37,7 +34,7 @@ pnpm workspaces (`apps/*`, `packages/*`).
 | Path | Status | What it is |
 | --- | --- | --- |
 | `apps/app` (`@seibi/app`) | exists, frozen | PWA: Vite + TanStack Router SPA |
-| `apps/mobile` (`@seibi/mobile`) | exists (base + auth + data layer) | Expo + React Native app; screens arrive with the port's tickets |
+| `apps/mobile` (`@seibi/mobile`) | exists | Expo + React Native app |
 | `packages/maintenance-engine` | exists | Reminder math shared by the apps and Edge Functions |
 | `supabase/migrations/` | exists | Schema, RLS, storage buckets, cron |
 | `supabase/functions/` | exists | Edge Functions (Deno) |
@@ -152,10 +149,12 @@ standards").
   `./odometer`, `./reminders`, `./mileage-prompt`). The apps and
   `reminders-daily` (relative import, explicit `.ts` paths for Deno) use
   the same code. Only hand-written Reminders (`reminders`) and per-Reminder
-  state/snoozes (`reminder_states`) are stored.
+  state/snoozes (`reminder_states`: until a day or until an odometer
+  number) are stored.
   - Due = whichever runs out first: distance or time since the last
     Service item for the task. Distance is projected from the Usage rate
-    (recent readings, else Routines).
+    (recent readings, else what the person said they drive a week, else
+    Routines, which only the PWA writes; a corrected estimate comes first).
   - Status: `ok`, `soon` (within 10% of the distance interval or 30
     days), `overdue`, `unknown` (no last Service known).
   - Vehicle health = worst status among dated Reminders; `unknown` ones do
@@ -186,10 +185,15 @@ standards").
     render still there is moved to `ready` the next time `vehicle-render`
     sees it); and the GLBs already in the bucket, which the PWA still
     shows in 3D.
-- **Navigation.** The floating dock is **Inicio · Mi flota · [+] · Avisos
-  · Estimados**. [+] opens quick actions (record a Service, update
-  Mileage, plan an Appointment). Service history lives in each Vehicle's
-  detail. Perfil opens from the header avatar.
+- **Navigation.** The tabs are **Inicio · Mi flota · Avisos · Asistente**
+  with the [+] beside them (Native app standards → Navigation). The frozen
+  PWA keeps its own dock.
+- **Notifications say one thing, on the days that matter**
+  (`supabase/functions/reminders-daily/nudges.ts`). A Reminder is told the
+  day it enters the person's notice distance, then 7, 3 and 1 days before;
+  once overdue, that day, three days later and then once a week. An
+  Appointment is told the day before (`notify_appointments`). Snoozed and
+  unknown Reminders are never told.
 
 ## Native app standards (`apps/mobile`)
 
@@ -289,585 +293,249 @@ The migration's order, scope and tickets are in
   mode `#0E0F11` with white ticks (`splash-icon-dark.png`). It follows the
   phone, not Seibi's «Tema» (the OS draws it before JavaScript runs), and
   changing it needs a new build. It stays up until the root layout has
-  loaded the fonts with `expo-font`: Archivo 300–700 and Geist Mono 400 from
+  loaded the fonts with `expo-font`: IBM Plex Sans 400, 500 and 600 from
   `@expo-google-fonts`. A font that fails to load does not keep the app on
-  the splash. Headings use Archivo 600, the PWA's own fallback for Clash
-  Display: Clash Display's licence (ITF Free Font License) allows embedding
-  it in an app but forbids sharing the font file through a public
-  repository, and this repo is public, so the file is not in git. How it
-  joins is an open question in [`docs/PLAN.md`](./docs/PLAN.md).
-- **Navigation** (SEI-55): the app shell lives in `src/app/(app)/` and
-  `src/shell/`.
+  the splash.
+- **Navigation:** the app shell lives in `src/app/` and `src/shell/`.
 
   ```
   src/app/
     _layout.tsx                  root Stack: Stack.Protected (app) · onboarding · (auth)/… · ui-kit
-    onboarding/                  the first-run questions (S3), a Stack: one screen per step · pick · done
-    (auth)/                      signed out: intro (S2) · sign-in (S1) · account-deleted
+    onboarding/                  the first run, a Stack: one screen per step, and pick
+    (auth)/                      signed out: intro · sign-in · account-deleted
     +native-intent.tsx           seibi-dev://vehicle/<id> → Mi flota (src/shell/links.ts)
-    (app)/_layout.tsx            Stack, anchor (tabs): (tabs) · actions · record-service · update-mileage · correct-reading · routine · profile-name · profile-level · profile-location · reminder · last-done · new-reminder · vehicle · data-check · garage-fixture
-    (app)/vehicle/               the Vehicle form, a modal with its own Stack: new · [id]/edit · pick
-    (app)/(tabs)/_layout.tsx     NativeTabs + the floating [+] drawn over them
+    (app)/_layout.tsx            Stack, anchor (tabs): the tabs, and everything presented over them
+    (app)/(tabs)/_layout.tsx     four tabs under the floating bar
     (app)/(tabs)/(home)/index.tsx            Inicio  (/)
     (app)/(tabs)/(fleet)/fleet.tsx           Mi flota (/fleet)
     (app)/(tabs)/(reminders)/reminders.tsx   Avisos (/reminders)
-    (app)/(tabs)/(estimates)/estimates.tsx   Estimados (/estimates)
+    (app)/(tabs)/(estimates)/estimates.tsx   Asistente (/estimates)
     (app)/(tabs)/(home,fleet,reminders,estimates)/   one Stack per tab: _layout · vehicle/[id] · profile
   ```
 
-  - **Tabs.** Four `NativeTabs` (`expo-router/native-tabs`): Inicio ·
-    Mi flota · Avisos · Estimados (S10 added the fourth; Estimados ships at
-    launch since 2026-11-17). Liquid Glass on iOS 26 (the system draws it),
-    Material 3 on Android (`surface` bar, `radiantSoft` indicator). The
-    selected label and icon use `radiantText` (text contrast), the rest
-    `muted`. Tabs are static; adding one is a code
-    change, never a runtime toggle (it would remount the navigator). The
-    bar never minimizes on scroll (`minimizeBehavior="never"`), so the [+]
-    always sits right above it.
-  - **A stack per tab.** The array group `(home,fleet,reminders,estimates)/` gives
-    each tab its own copy of the same stack (`TabStack`,
-    `src/shell/tab-stack.tsx`, after Paradero): the root under a large
-    title with the avatar on the right, then `vehicle/[id]` and `profile`.
-    A detail screen opens inside the tab you are in, under its bar, and
-    each tab keeps its place while you visit another. Detail screens are
-    never top-level routes (in Paradero that hid the tab bar).
+  What opens over the tabs, and how:
+
+  | Presentation | Routes |
+  | --- | --- |
+  | Sheet as tall as its content | `actions` · `switch-vehicle` · `update-mileage` · `correct-reading` · `weekly-usage` · `service` · `last-done` · `snooze` · `profile-name` · `profile-level` · `profile-location` · `profile-notice` |
+  | Sheet at two thirds, which grows | `schedule-appointment` · `new-reminder` |
+  | Nearly full sheet | `complete-record` |
+  | Full modal | `record-service` · `invoice` · `one` · `vehicle/` (new · `[id]/edit` · pick, a Stack of its own) |
+  | Pushed page | `reminder` |
+
+  - **Tabs.** Expo Router's JavaScript `Tabs` with Seibi's own bar
+    (`src/shell/tab-bar.tsx`): the four tabs in a floating pill and the [+]
+    beside it at the same height, so it never covers a row. The open tab
+    shows its name, the others are icons that say theirs to VoiceOver and
+    TalkBack; a red dot on Avisos says something is overdue. Liquid Glass
+    (`expo-glass-effect`) where the phone has it, else a white surface.
+    `NativeTabs` was dropped because it has no place for the [+] and can't
+    show one name at a time. Tabs are static: adding one is a code change,
+    never a runtime toggle (it would remount the navigator).
+  - **A stack per tab.** The array group `(home,fleet,reminders,estimates)/`
+    gives each tab its own copy of the same stack (`TabStack`). A detail
+    opens inside the tab you are in, and each tab keeps its place.
     `unstable_settings` anchors each group to its root, so a link to a
-    detail still has its list under it. Screens inside the tabs scroll in
-    `TabScroll`, whose end leaves room for the [+].
-  - **The [+]** (`FloatingAction`, `src/ui/floating-action*.tsx`;
-    `ActionsButton` places it). NativeTabs has no slot for a button and
-    doesn't let a tab's press be intercepted, so the tabs layout draws it
-    over the tabs, outside them, bottom right, `size.tabBar` above the
-    bottom safe area (NativeTabs can't be measured; a token per platform,
-    checked on screenshots). iOS: an interactive `GlassView`
-    (`expo-glass-effect`) tinted `radiant` with an `onRadiant` [+]; a solid
-    `inverse` circle where Liquid Glass isn't available. Android: Material
-    3's own `FloatingActionButton` from `@expo/ui/jetpack-compose`
-    (`radiantStrong` with an `onRadiant` glyph, the XML drawable
-    `assets/icons/add.xml`). Spoken label «Acciones rápidas». It pushes
-    `/actions`.
-  - **Actions sheet** (`(app)/actions.tsx`): a `formSheet` sized to its
-    content, «¿Qué quieres hacer?» with «Registrar un Servicio»,
-    «Actualizar Kilometraje» and «Agendar Cita», in PR #54's garage look
-    (SEI-81): a two-column grid whose first action spans the row on
-    `inverse`, on the `garage` palette in light and night in night. An
-    action replaces the sheet with its own (`router.replace`):
-    `record-service` (S7), `update-mileage` (S8) and
-    `schedule-appointment` (S13). On iOS react-native-screens dismisses
-    the actions sheet and presents the next one in the dismissal's
-    completion, so they never stack: the native form of the PWA's
-    `onExited`.
-  - **Perfil** opens from the header avatar (`ProfileButton`: Google's
-    picture, else initials; on iOS 26 the header seats it on its own glass
-    circle) inside the current tab (S11, below).
+    detail still has its list under it. Screens scroll in `TabScroll`,
+    which draws the sky, clears the status bar or header, reloads on a pull
+    and leaves room for the bar (`tabBarRoom`).
+  - **[+]** (`actions.tsx`) names the active Vehicle and offers «Registrar
+    servicio», «Actualizar kilometraje», «Agendar cita» and «Nuevo aviso»
+    for it, and «Agregar carro» apart. An action replaces the sheet with its
+    own (`router.replace`), so two sheets never stack.
+  - **The active Vehicle** (`useActiveVehicle`) is the one Inicio shows, the
+    [+] acts on and Asistente starts with. `switch-vehicle`, opening a
+    Vehicle's page and adding one change it.
   - **Deep links.** Everything in `(app)` is behind `Stack.Protected`:
-    signed out, a link lands on sign-in (and is not replayed after
-    sign-in). `vehicle/[id]` exists in all four tabs, so
-    `+native-intent.tsx` sends `seibi-dev://vehicle/<id>` (or `seibi://`)
-    to Mi flota, where a person would find it; other links pass through.
-  - **Screens.** Inicio is the Garage, Mi flota the Fleet, Avisos the
-    Reminders (S9, below), `vehicle/[id]` the Vehicle detail and `profile`
-    Perfil (below).
-- **First-run questions** (S3, SEI-58): the PWA's Onboarding
-  (`apps/app/src/screens/Onboarding.tsx`), in `src/app/onboarding/` (one
-  screen per step) and `src/onboarding/` (the decisions as plain functions
-  in `flow.ts`, with unit tests; the answers so far in `state.tsx`; the
-  step's frame in `step.tsx`; the answer card in `option.tsx`).
-  - **Steps.** As the live PWA asks them: «¿Cómo te llamamos?»
-    (`display_name`); «¿Cuánto sabes de carros?», three check questions
-    (`?q=0|1|2`) and the result, which save `knowledge_level`
-    (`calibrateLevel`) and offer «Prefiero otro nivel»; country and city;
-    «Agrega tu Vehículo» (the Vehicle form) or «Lo agrego después». Either
-    way out of the Vehicle step goes to «Se guardó tu información», which
-    saves `onboarded_at` and after 2 s lets the root layout open Inicio.
-    Each answer is saved when given, as in the PWA (the name and level in
-    the background, the city awaited). The PWA's code also has a Routine,
-    a last-maintenance and a push step that the live PWA never shows
-    (since #30); the port leaves them out (decided 2026-11-17): it changes
-    no behaviour, and Avisos asks for push (S9).
-  - **Navigation.** A native stack, so the system's back (iOS's edge
-    swipe, Android's back) returns to the step before, as the PWA's swipe
-    right did; the PWA's slide between steps is the stack's own push.
-    «Se guardó tu información» is a one-way door (no back swipe,
-    Android's back ignored). Its save is not optimistic: a failed save
-    shows the error and «Reintentar» there, where the PWA went on to Inicio
-    and was sent back to the start.
-  - **Look.** The `garage` palette in a `ScopedTheme`, light whatever the
-    theme, with a dark status bar (a first-run screen, as Login): the
-    lockup at the top, the step's category as an eyebrow (said with «paso
-    N de M»), the title in the first-run style (`heroType`), white answer
-    cards with a round mark, black pills (`Button` `inverse`), the dots
-    under the buttons, which ride on the keyboard (`FormLayout` with
-    `divider={false}`).
-- **Inicio** (S4, SEI-59): the PWA's Garage v3 without the 3D branch, in
-  `src/home/` (`garage.tsx`, `stage.tsx`, `ticker.tsx`; the decisions as
-  plain functions in `garage-logic.ts`, with unit tests). The route
-  (`(home)/index.tsx`) reads `useGarage`, `useProfile` and
-  `useActiveVehicle` and passes them to `Garage` as props.
-  - **Header.** The large title is the greeting for the time of day
-    (`greeting()`; the tab stays «Inicio»), with the avatar beside it.
-  - **Palette.** `garage` in a `ScopedTheme` in light; the night theme in
-    night (Garage is not art-directed for night). The stage's colours are
-    the theme's `garage` group (`palettes.ts` → `garageStage`), its
-    gradients `backgroundImage` strings built in `src/theme/garage.ts`
-    (React Native 0.88 draws CSS linear and radial gradients natively;
-    Unistyles converts them on a theme change). The paint presets and the
-    paint → accent rule (OKLCH, the PWA's maths) are there too, with a test
-    that pins every preset's accent to the PWA's.
-  - **Carousel.** The Vehicles are pages of a native horizontal paging
-    `ScrollView`: the page follows the finger and settles where the
-    platform settles it; `onMomentumScrollEnd` picks the active Vehicle.
-    The arrows step and wrap, as the PWA's. For VoiceOver and TalkBack the
-    pager is one `adjustable` element («Tus Vehículos», value «<Vehículo>,
-    N de M», increment and decrement), as a system page control is; the
-    current page's name is a button that opens the Vehicle; other pages
-    are hidden from the accessibility tree. No new native module.
-  - **The Vehicle.** The poster is downloaded once into `expo-image`'s
-    disk cache (`Image.prefetch`, then `Image.getCachePathAsync`) and
-    drawn from that file with `react-native-svg`, under the PWA's radial
-    mask (opaque to 72 % of the ellipse, clear at its edge): React Native
-    views can't be masked, and on iOS a blend mode on a parent doesn't
-    blend its children as one group, so painting the edges over failed on
-    the screenshots. In light the masked poster multiplies into the floor
-    (`mixBlendMode`). Without a poster (none, `pending`, or a failed load)
-    the paint-coloured `Silhouette` stands on the floor with its contact
-    shadow and a faded reflection.
-  - **Mileage and Estado.** The odometer is the screen's big number
-    (Archivo 300 at 52 pt, `garageType` in `tokens.ts`); its digits roll
-    to a new value with Reanimated layout animations (`Ticker`), never on
-    mount. The hint under it comes from the engine's `mileagePrompt`.
-    «Actualizar» opens `/update-mileage` with the Vehicle's id (S8 reads
-    it). «Estado» shows up to four known, unsnoozed Reminders, overdue
-    first, with «Todo al día» or «N por atender»; a card opens the
-    Reminder's detail (S9, `onOpenReminder`). «N por atender» is a button
-    (PR #54, SEI-80) that opens the Vehicle detail on Mantenimiento with
-    `focus=overdue` when anything is overdue, else `focus=soon`
-    (`statusFocus`, `onOpenStatus`); «Todo al día» stays text.
-    «Completa tu historial» (the unknown tasks, S9's `HistoryCard`)
-    follows «Estado».
-  - **Próximos** (PR #54's Agenda, SEI-80): the Vehicle's upcoming
-    Appointments and open hand-written Reminders in one list, soonest
-    first (`agendaItems`; an Appointment before a Reminder on the same
-    day): a calendar or bell tile, «<Taller or Recordatorio> · <día>»
-    and how far it is (`relativeDays`). An Appointment without a Shop is
-    «Cita en el taller». A row opens the Vehicle detail; hidden when
-    empty.
-  - **Empty.** «Sin Vehículos todavía»; «Agregar mi Vehículo» opens
-    `/vehicle/new`, S5's Vehicle form. The button follows the line
-    under the stage instead of sitting pinned above the tab bar as in the
-    PWA, because the floating [+] holds that corner.
-  - **Sample screen.** Seibi Dev only: `seibi-dev://garage-fixture`
-    (`?case=empty`), the same `Garage` drawn from two sample Vehicles
-    derived by the engine (`src/home/dev/`, required behind
-    `EXPO_PUBLIC_APP_VARIANT` like the data check). It shows what the
-    shared test account can't: paging, a missing poster, the cards,
-    «Próximos» and the empty state. It writes nothing to seibi-dev.
-- **Mi flota** (`(fleet)/fleet.tsx`, S5, SEI-60; the garage look of PR
-  #54, SEI-82): the PWA's Fleet, in the `garage` palette in a
-  `ScopedTheme` in light and the night theme in night, as Inicio. A
-  FlashList of cards (`src/vehicle/fleet-card.tsx`), each one pressable:
-  the Model render or the silhouette in the Vehicle's paint on the garage
-  control's fill, name and year, Plate and current odometer, and its
-  health as a line, no pill (`FleetHealth`, `fleetHealth`): a red dot and
-  «Vencido» or «Pronto» in the alert tone, «Al día» or «Sin datos» muted.
-  The Vehicle Inicio shows comes first (a house icon),
-  then by urgency (`byUrgency`). From the first time the fleet has two or
-  more Vehicles the header gets the system search bar (`Stack.SearchBar`;
-  at the bottom on iOS 26) and the list the «Todos · Requiere atención ·
-  Al día» chips; the bar then stays mounted (its text cleared) if the
-  fleet drops to one while the screen is open, because Android's native
-  SearchView loses its `onChangeText` when removed and re-added. Search
-  matches every typed word against make, model, year, Plate (with or
-  without its dashes) and trim, ignoring accents and capitals
-  (`src/vehicle/search.ts`). «Tu flota está vacía» with no Vehicle, «Sin
-  resultados» when nothing matches. A card opens `vehicle/[id]` in this
-  tab; its «…» menu (`MenuButton`) opens «Editar Vehículo» or withdraws
-  it. «Agregar» opens `/vehicle/new`.
-- **The Vehicle form** (`src/vehicle/vehicle-form.tsx`, `VehicleForm`):
-  one component for adding and editing, with the routes that host it:
-
-  | Route | Opens | Who opens it |
-  | --- | --- | --- |
-  | `/vehicle/new` | «Agregar Vehículo», empty; saving closes it | Mi flota's «Agregar» and Inicio's empty state |
-  | `/vehicle/<id>/edit` | «Editar Vehículo» with «Retirar de mi flota»; saving or withdrawing closes it | Mi flota's menu; S6's Vehicle detail with the id alone |
-  | `/vehicle/pick?kind=brand\|year\|model` | The make, year or model picker, pushed inside the modal | The form's fields only |
-
-  `vehicle` is a `modal` in `(app)`'s stack (a page sheet on iOS) with a
-  stack of its own, so the pickers push inside it. The form is a
-  `FormLayout` (the save button rides the keyboard); leaving with unsaved
-  input asks first (`usePreventRemove`, the native alert). Its rules are a
-  Zod schema (`src/vehicle/form-schema.ts`, the PWA's checks: make,
-  model, year 1950 to next year, a whole odometer) that names the first
-  failing field with an `InputError`; the mutation checks them again.
-  Make and model come from NHTSA vPIC (`src/data/vpic/`; «Kia» and
-  «KIA» are one make, case-insensitively), on a search screen with the
-  system search bar (`PickerList`, a FlashList): popular makes first,
-  and «Usar “…”» takes what was typed when vPIC doesn't list it (Hilux,
-  NP300), as the PWA's Combobox did. The picker hands its choice back
-  through `src/vehicle/picker-channel.ts`, not a context, so the form
-  works in any screen. Paint is the 13 presets (`theme.art.paint`).
-  The odometer measure can't change once the Vehicle has readings.
-  `+native-intent.tsx` leaves `vehicle/new` and `vehicle/pick` alone.
-  The first-run questions render the same `VehicleForm` in their own step
-  (`firstRun`: their black pill, their heading and «Lo agrego después»
-  through `header` and `footerExtra`, and the pickers pushed at
-  `/onboarding/pick` inside their stack, since the Vehicle modal is in
-  `(app)`). Both picker routes re-export `src/vehicle/pick-screen.tsx`.
-- **Withdraw and restore.** `useWithdrawWithConfirm`
-  (`src/vehicle/use-withdraw.ts`, for S6 too) asks with the native alert
-  («Retirar <Vehículo>», how long its record is and how many Services it
-  has, 30 days to restore), then sets `deleted_at`. Withdrawn Vehicles
-  stay restorable for 30 days (`withdrawnDaysLeft`, counted up); Mi
-  flota lists them under «Ver Vehículos retirados (n)», the last
-  withdrawn first, each with «Restaurar».
-- **Detalle del Vehículo** (S6, SEI-61): `vehicle/[id]` (in each tab's
-  stack, `src/vehicle-detail/vehicle-detail.tsx`) opens from Mi flota's
-  card, Inicio's stage and the `seibi-dev://vehicle/<id>` deep link. A
-  `?tab=` param (`mantenimiento` default, `historial`, `uso`, `datos`)
-  names the tab and switches with `router.setParams`; `?focus=overdue`
-  or `soon` (Inicio's «N por atender»; anything else is ignored,
-  `detailFocus`) scrolls Mantenimiento to that group once the Vehicle
-  has loaded, once. The screen is on the garage palette in light, as
-  Inicio (PR #54). The header edits (`vehicle/<id>/edit`), the hero
-  reuses the art Inicio's stage extracts (`src/vehicle/vehicle-art.tsx`),
-  and the three tiles (PR #54, SEI-80) all tap: Kilometraje (its number
-  big and light, the unit under it) opens update-mileage; Estado (the
-  status word, red when overdue or soon, and «N por atender» or «Al
-  día») switches to Mantenimiento and scrolls to the Vehicle's health
-  group; Uso (per week) switches to Uso and scrolls to «Rutinas
-  semanales». The scroll puts the section 16 pt under the header: the
-  section is measured in the scroll content (`measureLayout`) and the
-  header's height read from a safe-area provider of the screen's own
-  (iOS's header is see-through). Mantenimiento carries the
-  schedule banner («Buscar plan del fabricante» runs
-  `useRefreshVehicleData`) and the Vencido/Pronto/Al día Reminder groups;
-  «Completa tu historial» above them; a row opens the Reminder's detail
-  (S9). «Citas y recordatorios» lists the Appointments with «Marcar
-  hecho» and «Cancelar» (S13, below) and the hand-written Reminders with
-  «Hecho» and the bin (a native confirm); «Agendar Cita» opens
-  `schedule-appointment` and «Recordatorio» `new-reminder`, both for this
-  Vehicle. Historial groups the Services by month as
-  the PWA's expandable cards (lines, Taller, notes, «Editar», «Quitar»
-  with its confirm; «Factura» opens the invoice, S12 below), stats «Servicios» and
-  «Gastado este año», and the last 8 readings, each opening the
-  `correct-reading` sheet (`src/vehicle-detail/correct-reading-form.tsx`),
-  which fixes a reading's number without moving its date. Uso shows the
-  estimate and the weekly Routines, edited in the `routine` sheet
-  (`src/vehicle-detail/routine-form.tsx` on `useSaveRoutine`/
-  `useDeleteRoutine`). Datos lists the Vehicle's rows, the plan's sources
-  (opened with `expo-web-browser`) and «Retirar de mi flota»
-  (`useWithdrawWithConfirm`). A missing id explains itself and offers «Ir
-  a Mi flota». The pure logic — grouping, totals, sorts, banner variant —
-  lives in `src/vehicle-detail/detail-logic.ts`, unit-tested.
-- **Registrar un Servicio** (S7, SEI-62): the PWA's Service sheet as a
-  `formSheet` route, `record-service` (`src/service/service-form.tsx`).
-  Its params
-  are `?vehicleId=` (pre-picked Vehicle, no picker), `?serviceId=` (edit
-  that Service), `?tasks=` (pre-checked
-  Maintenance tasks) and `?appointmentId=&shop=` (the Appointment it
-  completes, with its Shop filled in). It opens from the [+] actions
-  sheet, the Vehicle detail's Historial, a Reminder's «Ya lo hice» and an
-  Appointment's «Hecho».
-  - **Rules.** The draft's Zod schema and the payload builder live in
-    `src/data/service/form.ts` (unit-tested in `form.test.ts`), the final
-    checks in `src/data/service/rules.ts` (`validateService`). The order,
-    as the PWA runs it: the reading first (`service_reading_required`),
-    then the cost texts (`cost_invalid`; per line when «Costo por línea»
-    is on, else the total), then `validateService`: the date, the
-    odometer, at least one task or named line (`service_items_required`),
-    the total. Two differences from the PWA: unreadable cost text fails
-    with `cost_invalid` where the PWA saved an empty cost, and a null
-    reading can never reach the payload (the builder throws, never a 0).
-  - **Saving.** `useSaveService` (`src/data/service/mutations.ts`) writes
-    the `mileage_readings` row first and then the `services` row pointing
-    at it — no trigger on `mileage_readings` — then the `service_items`.
-    Editing updates the same rows; withdrawing sets the Service's
-    `deleted_at` and always keeps its Mileage reading.
-  - **Unsaved changes.** Unlike the PWA, the sheet asks before closing
-    with unsaved input (the `FormLayout` rule in DESIGN.md): the guard is
-    `usePreventRemove`, driven by `repeat()` so a fast close after typing
-    still asks «¿Descartar los cambios?». A clean sheet closes with no
-    prompt.
-  - **Invoice photo** (S12, SEI-67). «Factura o recibo» at the end of the
-    form (`src/service/invoice-field.tsx`): «Adjuntar foto» is a
-    `MenuButton` with words (the system menu) offering «Tomar foto» and
-    «Elegir de la galería» (`expo-image-picker`, in the binary since the
-    first build). The picker compresses (JPEG at 60 %, `Compatible`
-    representation on iOS, so no HEIC); no image library is added. The
-    camera asks for its permission; denied, a native alert explains it and
-    offers «Elegir de la galería» and «Abrir Ajustes». The library is the
-    system photo picker, which needs no permission; if it fails while the
-    phone reports photo access denied, the same alert offers the camera.
-    Which picture the form shows (the new photo's file, a signed link to the
-    saved one, a PDF icon) is `invoicePreview`. The draft holds the
-    invoice as `none`, `saved` (the Service's) or `new` (a photo), and
-    `invoiceWrite` (`src/data/service/invoice.ts`, unit-tested) turns it
-    into what saving does: upload, clear, or both. Files go where the PWA
-    puts them, so either app shows the other's: the private
-    `service-invoices` bucket, `<user id>/<service id>/factura-<ms>.<ext>`
-    (`invoicePath`; the bucket's RLS checks the first folder), at most
-    10 MB (`invoice_too_large`). `useSaveService` uploads first, giving a
-    new Service its id in the app (`expo-crypto`'s `randomUUID`), so a
-    failed upload saves nothing and «Guardar» again can't record it twice
-    for it. `services.invoice_path` is written with the Service's other
-    fields; if that write fails, the new file is deleted again. The file the
-    Service stops pointing at (replaced or removed) is deleted last, where
-    the PWA left replaced files behind (`DELETE_UNUSED_INVOICES` in
-    `invoice.ts` switches that off; it awaits the owner's OK). Historial's «Factura» opens
-    the `invoice?serviceId=` modal (`src/service/invoice-viewer.tsx`): the
-    photo fitted to the screen (pinch to zoom on iOS) from a signed link
-    that lasts five minutes (`useInvoiceUrl`, `src/data/service/queries.ts`),
-    or «Abrir PDF» in the system browser for a PDF the PWA took. Invoice
-    images stay in `expo-image`'s memory cache only, never on disk.
-  - **The Vehicle's list.** The PWA's expandable Service card — lines
-    with part brand, part number and cost, Taller, notas, «Quitar» —
-    lives in Detalle del Vehículo's Historial (S6, SEI-61), which
-    replaced the stop-gap `src/service/vehicle-services.tsx`.
-- **Actualizar Kilometraje** (S8, SEI-63): the PWA's Mileage sheet as a
-  `formSheet` route, `update-mileage` (`src/mileage/mileage-form.tsx`,
-  logic in `src/mileage/mileage-logic.ts`). Its only param is
-  `?vehicleId=` (Inicio's «Actualizar»); the [+] actions sheet opens it
-  with none and the active Vehicle is used, then the first — with no
-  Vehicles it shows the same empty state as the Service form. The sheet
-  keeps the PWA's order: the context line («Yaris 2015 · último: 52,000
-  km · hace 4 días»), the Vehicle picker with two or more, the reading
-  field (digits only, leading zeros dropped, 7 digits max, the current
-  odometer as placeholder, the Vehicle's measure), the «+100 · +500 ·
-  +1,000» chips and «Guardar», which names the number once typed.
-  `useAddReading` writes a `mileage_readings` row dated today through
-  `standaloneReading`, so it must be strictly above the current odometer
-  (`reading_not_above_current`); an empty field fails with
-  `reading_required`. Closing with a number typed asks «¿Descartar los
-  cambios?» (`usePreventRemove` + `repeat()`, the `FormLayout` rule).
-- **Perfil** (S11, SEI-66): the PWA's Perfil (as of `6e3b818`, the
-  port's reference; Historial de decisiones in Linear, with PR #54's garage
-  palette since SEI-81: `garage` in light, night in night, as Inicio)
-  without its «Planes» card (Seibi One replaces it in the launch redesign, SEI-104), in `src/profile/`
-  (`profile-screen.tsx`, `profile-sheets.tsx`; the decisions as plain
-  functions in `profile-logic.ts`, with unit tests). The route
-  (`(home,fleet,reminders,estimates)/profile.tsx`) renders `ProfileScreen`.
-  - **Card.** Google's picture or the initials on `inverse`
-    (`size.profileAvatar`), the name (`profiles.display_name`, else the
-    account's name, else the email; `headerName`) and the email; spoken as
-    one element.
-  - **«Tú».** «Cómo te llamamos», «Nivel de conocimiento» and «Ubicación»
-    each push their own `formSheet` route in `(app)`: `profile-name` (one
-    field, 60 characters; empty saves as none), `profile-level` (the four
-    levels as option cards, the chosen one on `radiantSoft` with a
-    `radiant` ring; a tap saves and closes, so it has no `FormLayout`) and
-    `profile-location` (country, El Salvador when none is saved, and city,
-    80 characters). The limits are `NAME_MAX` and `CITY_MAX` from
-    `src/onboarding/flow.ts`, shared with the first-run questions. All
-    three fit their content (the sheet rule in UI kit, below). They save through `useUpdateProfile`
-    (optimistic, rolled back on failure) and close once the save lands, as
-    the PWA's sheets; a failed save shows its message in the sheet. Unlike
-    the PWA, the name and location sheets ask «¿Descartar los cambios?»
-    before closing with new input (`useUnsavedGuard`, the `FormLayout`
-    rule; `unsaved` ignores spaces at the ends). A sheet opened before the
-    profile has loaded waits for it, or shows «Reintentar».
-  - **«Preferencias».** «Notificaciones de avisos» is the PWA's switch
-    (SEI-47, Push below): on when the phone allows push and
-    `profiles.notifications_enabled` is on. On shows the system prompt
-    when the phone still can, registers this phone and saves
-    `notifications_enabled`; off deletes this phone's token and turns
-    `notifications_enabled` off (for every device, as in the PWA). Once
-    the phone was told no for good it is disabled with «Bloqueadas en la
-    configuración de tu teléfono.»; otherwise it says «Te avisamos cuando
-    se acerque un mantenimiento.». «Tema» is the control
-    above (Theme preference). In Seibi Dev a `theme-check` line under it
-    reads the active theme for the `verify` flows.
-  - **«Legal y ayuda».** «Términos de uso» and «Política de privacidad»
-    open `openLegal()` (Legal pages, under Auth); «Escríbenos» opens
-    `mailto:hola@seibiapp.com` (`CONTACT_EMAIL` in `src/lib/legal.ts`)
-    with `Linking`, and a toast gives the
-    address when no mail app answers (the iOS Simulator has none).
-  - **Account.** «Cerrar sesión» and «Eliminar mi cuenta» are SEI-44's
-    `signOut()` and `deleteAccount()` (Auth below), the deletion behind
-    the native alert, where the PWA asked to type «ELIMINAR» (decided
-    2026-11-17, Historial de decisiones in Linear). «Eliminar mi cuenta» is the
-    kit's `ghostDanger` button, the PWA's ghost button with red text. Under them,
-    «Seibi · <version>» (`expoConfig.version`), and in Seibi Dev the
-    «Desarrollo» links to the data check and the UI kit.
-- **Avisos** (S9, SEI-64): the PWA's Avisos (as of `6e3b818`), in
-  `src/reminders/` (`avisos-screen.tsx` and the pieces it shares with the
-  Vehicle detail and Inicio: `reminder-row.tsx`, `history-card.tsx`,
-  `manual-reminder-row.tsx`; the decisions as plain functions in
-  `avisos-logic.ts`, with unit tests). The route
-  (`(reminders)/reminders.tsx`) renders `AvisosScreen`.
-  - **Which Vehicle.** The one Inicio shows (`useActiveVehicle`, shared
-    with it). When another Vehicle has something pending, a line over it
-    names the most urgent («Corolla · 2 por atender · y 1 más») and
-    unfolds to every other Vehicle, a tap switching to it.
-  - **Groups.** `groupReminders` splits the engine's Reminders: overdue,
-    soon and ok (not snoozed, soonest expected first), «Pospuestos»
-    (snoozed, unknown ones aside) and unknown. The first card holds the
-    overdue ones, the upcoming Appointments with «Hecho» (S13, below), the open
-    hand-written Reminders with «Hecho», and «N tareas sin fecha», which
-    unfolds «Completa tu historial» under the groups; with none of those
-    due it says «Nada pendiente». «Por vencer» (always), «Al día» and
-    «Pospuestos» (when not empty) are folded cards with their count. Every
-    status has its words, never colour alone. The Vehicle's header says
-    «N por atender» (a red dot, in the alert tone), «Sin datos» or «Al
-    día» (muted) (`vehicleBadge`), no pill.
-  - **Look** (PR #54, SEI-82): Inicio's, the `garage` palette in a
-    `ScopedTheme` in light and the night theme in night; Vehicle
-    pictures sit on the garage control's fill.
-  - **Sheets** (`formSheet` routes in `(app)`):
-
-    | Route | Opens | Who opens it |
-    | --- | --- | --- |
-    | `/reminder?vehicleId=&task=` | The Reminder's detail: status in words and the share of the interval used, the task's description (when the Knowledge level explains, or nothing is known), «Frecuencia», «Última vez», «Toca a los», «Fuente» with up to three links (`expo-web-browser`); «Ya lo hice: registrar Servicio» (replaces it with `record-service?tasks=`), «Decir cuándo fue la última vez» (unknown), «Agendar» (replaces it with `schedule-appointment?tasks=`), «Posponer 7/30 días» (overdue or soon) or «Reactivar aviso» (snoozed). Sized to its content; PR #54's garage sheet (SEI-81): a white panel on the `garage` palette in light (night in night), `SheetTitle`, the bar in the status's colour (`unknown` grey while snoozed) | Any Reminder row, Inicio's «Estado» cards |
-    | `/last-done?vehicleId=&task=` | «¿Cuándo fue “…”?»: five rough ranges (months back from today, `addMonths`), the exact day with the odometer then, «Tengo la factura» (`record-service`) or «No sé». It writes `reminder_states` (`rememberedPatch`, `DONT_KNOW_PATCH`), not a Service. Sized to its content | «Completa tu historial»'s chips, the detail |
-    | `/new-reminder?vehicleId=` | «Nuevo Recordatorio»: a Vehicle picker with two or more, what to remember, the day (today to start: a native picker has no empty value), notes. The rules are `manualReminderRow` (`src/data/reminder/rules.ts`). Sized to its content | Avisos' «Nuevo», the Vehicle detail's «Recordatorio» |
-
-    Snoozing writes `snoozed_until` = today + 7 or 30 (`snoozePatch`);
-    every write goes through `useGarageMutation`, so the tab under the
-    sheet shows it when the sheet closes. A Service recorded for a task
-    still clears its snooze and «No sé» (`useSaveService`).
-  - **Push card.** «Recibe los avisos en tu teléfono» (`push-card.tsx`):
-    «Activar» shows the system prompt and registers this phone (Push
-    below), then saves `notifications_enabled` and toasts «Notificaciones
-    activadas». As in the PWA it shows only while the prompt can still
-    appear (`showPushCard`), and hides once
-    `profiles.notifications_enabled` is off.
-  - **«¿Cuánto cuesta?»** in the detail closes it and opens Estimados on
-    that Vehicle and task (`router.dismissTo('/estimates?vehicle=&task=')`),
-    which asks for the Estimate on arrival, as the PWA. It sits beside
-    «Agendar», as in the PWA.
-    Unlike the PWA, deleting a hand-written Reminder asks first.
-- **Agendar una Cita** (S13, SEI-68): the PWA's AppointmentForm (as of
-  `6e3b818`) as the `formSheet` route `schedule-appointment?vehicleId=&tasks=`
-  (`src/appointments/appointment-form.tsx`), tall (`[0.92]`) as the PWA's:
-  its chips make it longer than the screen. It
-  opens from the [+], the Vehicle detail's «Agendar Cita» and a Reminder's
-  «Agendar». The Vehicle (a picker with two or more; else the one Inicio
-  shows), the day (the native picker from today on; it opens on today,
-  since a native picker has no empty value), «¿Para qué es?» (14 task
-  chips, `taskChoices` in `appointment-logic.ts`: the tasks it was opened
-  for, then the Vehicle's overdue and soon ones, then the common ones;
-  unlike the PWA the opened-for task always shows), «Taller» and «Notas».
-  The rules are `appointmentRow` (`src/data/appointment/rules.ts`): a day
-  is required, a new Appointment is today or later, blank Shop and notes
-  save as null. «Upcoming» is `deriveVehicle`'s `upcomingAppointments`:
-  today on, not canceled, no Service. The rows live in
-  `src/appointments/appointment-row.tsx`: Avisos' «Cita · <Taller>» with
-  «Hecho», the Vehicle detail's tasks · day · Shop with «Marcar hecho» and
-  «Cancelar». «Hecho» opens `record-service?appointmentId=` with the
-  Appointment's tasks and Shop; `useSaveService` sets the Appointment's
-  `service_id`. «Cancelar» sets `canceled_at`; unlike the PWA it asks
-  first with the native alert, as deleting a hand-written Reminder does.
-  Closing the form with changes asks «¿Descartar la Cita?». Editing an
-  Appointment has no screen, as in the PWA; Inicio's «Próximos» (#54's
-  Agenda, SEI-80) lists them and opens the Vehicle detail.
-- **Estimados** (S10, SEI-65; its chat SEI-69): the PWA's Estimados (as
-  of `6e3b818`), in `src/estimates/` (`estimates-screen.tsx`,
-  `estimate-panel.tsx`, `estimate-card.tsx`, `location-gate.tsx`,
-  `chat-panel.tsx`; the decisions as plain functions in
-  `estimates-logic.ts` and `chat-logic.ts`, with unit tests). The route
-  (`(estimates)/estimates.tsx`) renders `EstimatesScreen`. Data:
-  `useRequestEstimate` and `useEstimateHistory` (`src/data/estimate/`),
-  `useChat` and `useSendChat` (`src/data/chat/`).
-  - **Look** (PR #54, SEI-82): Inicio's, the `garage` palette in a
-    `ScopedTheme` in light and the night theme in night.
-  - **The switch.** Under the Vehicle line, «Estimar precio / Chat de
-    Seibi» (`mode-switch.tsx`, a radio group «Modo»): the two options
-    with their icon on the garage control's fill, the chosen one inverse,
-    stacked at accessibility text sizes; on «Estimar precio» when the screen
-    opens. Both panels sit behind the location card below. The switch
-    remounts the screen's scroll: the chat lays out its own (below).
-  - **Which Vehicle.** The one Inicio shows (`useActiveVehicle`), unless
-    `?vehicle=` names another. The line over the form names it with «N por
-    atender» or «Al día»; with two or more it unfolds the others, most
-    urgent first, and a tap switches Estimados and Inicio. No Vehicle:
-    «Agrega un Vehículo» (`/vehicle/new`). A new `?vehicle=`/`?task=`
-    starts the screen over, as the PWA's route key did.
-  - **Location.** The `estimates` function prices in the profile's country
-    and city (`profile_location` without them), so with no country the form
-    is replaced by «¿Dónde está tu Vehículo?» (country, city, «Guardar
-    ubicación» through `useUpdateProfile`). A profile that failed to load
-    shows «Reintentar» instead, so the card never saves over a location.
-  - **Asking.** «¿Qué quieres cotizar?» (three characters at least,
-    `canAsk`) or a task chip: the Vehicle's overdue and «Por vencer» tasks
-    first, with their dot (spoken «vencido» or «por vencer»), then the
-    PWA's popular ones, eight at most (`suggestedTasks`); the chips are
-    disabled while a request runs. It sends `{ vehicleId, taskCode }` or
-    `{ vehicleId, query }` (`estimateRequest`). Unlike the PWA, the field
-    sits at the top: pinned above the tab bar, the floating [+] would cover
-    its button. `?task=` asks for that task once on arrival («¿Cuánto
-    cuesta?» in a Reminder's detail), and not again when the Vehicle
-    changes.
-  - **Waiting and errors.** The question shows as a bubble, then a line
-    with a spinner that moves through «Buscando precios en tu zona…»,
-    «Comparando fuentes…» and «Ordenando los resultados…», one every 4.5 s
-    (`waitingStep`), announced as busy. A failure shows its `errors.<code>`
-    message: `ai_limit` (429, the per-user `AI_DAILY_LIMIT`) says
-    «Llegaste al límite de consultas de hoy. Vuelve mañana.».
-  - **Result.** The Vehicle and place, the job, then either the summary of
-    what is missing (`found: false`) or the independent shop and dealership
-    totals («Sin datos» when null), the economy parts, original parts and
-    labour that have a range (`priceRows`), the summary, «Suele incluir»
-    and «Qué mueve el precio». Then the confidence (three bars and its
-    words), up to five sources in the in-app browser (`expo-web-browser`,
-    as the Vehicle detail's) and «Estimado, no presupuesto». Dollars come
-    from `formatUsdRange` (no `currencyDisplay`: Hermes ignores it). The
-    card rises in (`motion.estimate`; still with Reduce Motion). It ends
-    with «Preguntar», which switches to the chat.
-  - **«Consultas anteriores».** The chosen Vehicle's last six (from the
-    person's last 20 requests, once per Estimate and Vehicle, the same
-    `estimate_requests` the PWA lists), with the independent total or «Sin
-    rango» and the day; a tap shows that result again without a new call.
-    Hidden while a request runs.
-  - **Cost.** Each new Estimate spends one of the day's AI calls; the
-    function caches an Estimate 30 days per model, engine, job and city, and
-    a cached one costs nothing (it still records the request).
-  - **Chat de Seibi** (SEI-69): follow-up questions about the person's
-    Vehicles, the PWA's ChatPanel. A line names the Vehicle and what to
-    ask; an empty thread offers three questions (everyday ones, or specific
-    ones from Knowledge level intermediate up: `starters`), a tap sending
-    one. The thread is the person's one thread for every Vehicle, oldest
-    first: the latest 100 `chat_messages` (the PWA read the oldest 100, so
-    a long thread stopped growing). The person's bubbles show what they
-    typed; Seibi's, without links (`plainText`), with up to three sources
-    in the in-app browser. «Cómo usamos la IA» opens the Terms.
-    - **Sending.** «Enviar» takes 2 to 1,000 characters (`canSend`; the
-      field stops at 1,000) and sends `{ message, vehicleId }`
-      (`chatRequest`) to the `chat` Edge Function, which scopes the answer
-      to that Vehicle and maintenance (an off-topic question is declined
-      by its prompt), saves the question and the answer, and returns both
-      rows (`chatResponse`, Zod). They join the cached thread
-      (`replyMessages`, `withReply`); there is no refetch. The function
-      answers whole, not in parts (no streaming), so the question shows at
-      once with three pulsing dots, «Seibi está escribiendo», until the
-      answer arrives. A failure shows its `errors.<code>` message under the
-      thread (`ai_limit`: the same daily limit and words as Estimados) and
-      puts the question back in the field. The question on its way is the
-      mutation's own (`usePendingQuestion`, `chatKeys.send`), so a trip to
-      «Estimar precio» and back still shows it and still blocks a second
-      question until the answer arrives.
-    - **The keyboard and the [+].** The chat is the one screen in the tabs
-      with a pinned field, so it doesn't use `TabScroll`: the thread is a
-      `KeyboardChatScrollView` and the field a `KeyboardStickyView`
-      (react-native-keyboard-controller's chat recipe). At rest the field
-      sits level with the floating [+] (`actionsButtonBottom`) and leaves it
-      the bottom right corner; with the keyboard up it rides a small gap
-      above the keyboard, takes the whole width (the [+] is behind the
-      keyboard) and the thread lifts with it, so the keyboard covers
-      neither the field nor the last message. A new message scrolls the
-      thread to its end.
-    - **VoiceOver and TalkBack.** Sending announces «Seibi está
-      escribiendo» (the dots are a busy progress bar); the answer is
-      announced when it arrives («Seibi respondió: …»), and so is a
-      failure (`announceForAccessibilityWithOptions`, queued).
-    - **Cost.** Every question spends one of the day's AI calls; nothing
-      is cached.
-  - **Not here.** The card's «Agendar» (the Reminder detail has one).
+    signed out, a link lands on sign-in and is not replayed.
+    `vehicle/[id]` exists in all four tabs, so `+native-intent.tsx` sends
+    `seibi-dev://vehicle/<id>` (or `seibi://`) to Mi flota. The Vehicle's
+    `?tab=` is `historial` (default), `plan` or `ficha`; the names from
+    before the redesign still open the right one.
+- **What is due, in one place** (`src/reminders/due.ts`, unit-tested):
+  `dueItems(vehicle)` turns the engine's Reminders and the hand-written
+  ones into one list (overdue, soon, hand-written, unknown, up to date;
+  snoozed ones aside), with the oil and its filter as one thing while
+  neither is more urgent. Every screen words and draws from it: the
+  platform's segments (`ringItems`, six at most), Inicio's sentence
+  (`homeSentence`) and «Próximos» (`nextItems`), a Vehicle's status in two
+  words (`carStatus`), Avisos and Asistente's suggestions, so no two
+  screens can disagree.
+- **First run** (`src/app/onboarding/`, `src/onboarding/`; the order and
+  rules are plain functions in `flow.ts`): name · goals · car · paint ·
+  mileage · weekly · recent · level · city · ready · notifications, with a
+  bar that says how far along it is. «Lo agrego después» on the car skips
+  the steps about it.
+  - Each answer is saved as it is given. The Vehicle is in the garage from
+    its paint on, so its image and its maintenance schedule are being made
+    while the person answers the rest, and `ready` shows both. Leaving
+    halfway loses nothing: the questions start from what is saved.
+  - Goals go to `profiles.goals`; km per week to `vehicles.weekly_distance`;
+    the last six months to `reminder_states` as remembered dates
+    (`RECENT_WORK`; unchosen means unknown, never «not done»).
+  - `notifications` is the last step: «Activar avisos» shows the system
+    prompt, then either answer saves `onboarded_at`, and the root layout
+    opens Inicio. A failed save stays there with «Reintentar».
+- **Inicio** (`src/home/`): the active Vehicle on its platform under one
+  sentence that says how it is, its odometer with «Actualizar», «Próximos»
+  (three, the rest in Avisos), the last Service and this year's money.
+  Dragging the platform brings each Reminder to the front, and the tag
+  under the car opens it. With two or more Vehicles a button names
+  the one that needs attention most. A Vehicle with no reading asks for it
+  first. What was saved earlier stays on screen, with a note, when loading
+  fails.
+  - **This year's money** (`yearMoney`, `src/data/service/year.ts`): the
+    Services' total, and what they saved against the dealership's range in
+    an Estimate the person already asked for. Never negative, never
+    guessed; with no Estimate it shows only what was invested. Hidden until
+    something was paid this year.
+- **Mi flota** (`(fleet)/fleet.tsx`): the active Vehicle on its platform,
+  the others in rows by urgency (`byUrgency`), an empty platform for the
+  next one when there is only one, and a search field from five on
+  (`src/vehicle/search.ts`: every typed word against make, model, year,
+  Plate and trim, without accents or dashes). Withdrawn Vehicles wait at
+  the end for 30 days with «Restaurar» (`use-withdraw.ts` asks first and
+  sets `deleted_at`).
+- **A Vehicle's image** (`src/vehicle/car-image.tsx`, `car-stage.tsx`,
+  `platform.tsx`). Every image is a cut-out on a transparent 2:1 frame with
+  the tyres on the same line (Model renders, above), so the app draws the
+  platform, light and shadows itself. Until its own exists, a neutral car of
+  its body type stands in (`assets/cars/`). `useRenderNudge`, mounted once by
+  the tabs and by the first run, asks for a missing image once per launch and
+  calls again every 20 s while one is being made.
+- **The Vehicle form** (`src/vehicle/vehicle-form.tsx`): adding and
+  correcting use the first run's own pieces (`CarNameFields`, `YearRuler`,
+  `PaintPicker`) on one screen; Plate, engine and trim wait under «Más
+  detalles» (`?field=plate` opens on the Plate). Its rules are a Zod schema
+  (`form-schema.ts`) that names the first failing field with an
+  `InputError`. Make and model come from NHTSA vPIC (`src/data/vpic/`) on a
+  search screen of their own: popular makes first, and «Usar «…»» takes what
+  was typed when vPIC doesn't list it (Hilux, NP300). The picker hands its
+  choice back through `picker-channel.ts`, not a context, so it works in
+  any stack. The odometer measure can't change once the Vehicle has
+  readings.
+- **A Vehicle's page** (`src/vehicle-detail/`): the Vehicle on its
+  platform, how complete its record is, and three tabs.
+  - **Historial** (default): this year's money and every Service on a line;
+    a row opens `service`, which shows its lines, receipt, «Editar» and
+    «Quitar».
+  - **Plan**: every Maintenance task, how often and how it stands, with the
+    maker's published intervals and their links apart from the general
+    recommendation. «Buscar otra vez el plan» runs `useRefreshVehicleData`.
+  - **Ficha**: the Vehicle's facts, each one a way to change it, «Uso
+    estimado», the last readings (each opens `correct-reading`: a number is
+    fixed, never deleted, and keeps its day) and «Retirar de mi flota».
+  - **«Tu ficha está al N %»** (`recordProgress`): Plate, paint, odometer,
+    use, and the last time of each Maintenance task; «No sé» is an answer.
+    It opens `complete-record`, one tap per question, saved as they come.
+- **Usage rate.** `vehicles.weekly_distance` is what the person said they
+  drive a week (the first run, or `weekly-usage`), in the Vehicle's measure.
+  Readings win over it once there are enough, unless the person corrected
+  the estimate by hand (`weekly_distance_fixed`). Routines stay in the
+  engine and the database for the PWA only; the app neither shows nor
+  writes them.
+- **Registrar servicio** (`record-service?vehicleId=&serviceId=&tasks=&appointmentId=`,
+  `src/service/service-form.tsx`): what was done, the cost as the large
+  number, the day, the odometer then, the Shop and the receipt. A repair, a
+  cost per line, part numbers and notes wait under «Más detalles». From an
+  Appointment its tasks, day and Shop come filled in.
+  - **Rules.** The draft's Zod schema and payload builder are in
+    `src/data/service/form.ts`, the final checks in `rules.ts`
+    (`validateService`). The order: the reading, the cost texts, the date,
+    the odometer, at least one task or named line, the total. A null
+    reading never reaches the payload.
+  - **Saving.** `useSaveService` writes the `mileage_readings` row first,
+    then the `services` row pointing at it, then the `service_items`; there
+    is no trigger on `mileage_readings`. It clears the snooze and «No sé»
+    of the tasks done and sets the Appointment's `service_id`. Withdrawing
+    sets `deleted_at` and always keeps the Mileage reading.
+  - **The receipt** is a photo from the camera or the gallery
+    (`expo-image-picker`; JPEG at 60 %, `Compatible` on iOS, so no HEIC). A
+    denied permission offers the other source and «Abrir Ajustes». Files go
+    to the private `service-invoices` bucket as
+    `<user id>/<service id>/factura-<ms>.<ext>` (its RLS checks the first
+    folder), 10 MB at most. The upload comes first, with the Service's id
+    made in the app, so a failed one saves nothing and «Guardar» again can't
+    record it twice; a file the Service stops pointing at is deleted last
+    (`DELETE_UNUSED_INVOICES`). `invoice?serviceId=` shows it from a signed
+    link that lasts five minutes; a PDF from the PWA opens in the browser.
+    Receipts stay in `expo-image`'s memory cache, never on disk.
+- **Mileage** (`src/mileage/`): `update-mileage` takes today's odometer on
+  the app's own keypad, strictly above the last reading
+  (`standaloneReading`); more than 15,000 above it asks first, since that is
+  far more often a digit too many than a drive.
+- **Avisos** (`src/reminders/`): every Vehicle's Reminders by urgency; chips
+  narrow it to one when there are two or more. Overdue ones are cards with
+  what to do about them, the rest rows: what comes next, then «Más adelante»
+  (five, then «Ver más»), the snoozed ones and the Vehicles whose record is
+  incomplete. «Todo al día» shows only when nothing asks for anything; a
+  Vehicle Seibi knows nothing about is not up to date.
+  - **A Reminder's page** (`reminder?vehicleId=&task=` or `&manual=`): a
+    dial with how far it is by distance or time, whichever comes first
+    (`gauge`), why and on whose word, and what to do: «Agendar cita», «Ya lo
+    hice», «Posponer», «¿Cuánto cuesta?». One with no known last time asks
+    for it instead (`last-done`: rough ranges or the exact day).
+  - **Posponer** (`snooze?vehicleId=&tasks=`): a week, a month, or 500 km
+    from today's odometer (`reminder_states.snoozed_until`,
+    `snoozed_until_reading`). `snooze_count` says how many times it was put
+    off.
+  - **Hand-written Reminders** (`new-reminder?vehicleId=&reminderId=`):
+    something with a date that is not maintenance (the insurance, the
+    circulation card), once or every year (`repeats_yearly`: «Hecho» moves
+    it to the next year).
+  - **Push card.** «Recibe los avisos en tu teléfono» shows only while the
+    system prompt can still appear and the person hasn't turned
+    notifications off (`showPushCard`).
+- **Appointments** (`schedule-appointment?vehicleId=&tasks=&appointmentId=`,
+  `src/appointments/`): the day as tiles for the likely ones (tomorrow, the
+  next Saturdays and Mondays) or the calendar, what for, and the Shop, with
+  the ones already used a tap away. The rules are `appointmentRow`
+  (`src/data/appointment/rules.ts`). The day after it passes, Avisos asks
+  «¿Ya fuiste al taller?»: yes opens `record-service` filled in from it,
+  «Aún no» moves the day. Canceling sets `canceled_at` and asks first.
+- **Asistente** (`src/assistant/`, the `(estimates)` tab): one field for
+  everything. `questionFrom` sends a question about a price to the
+  `estimates` function and the rest to `chat`; the person doesn't choose.
+  `?vehicle=&task=` (a Reminder's «¿Cuánto cuesta?») asks for that price on
+  arrival, once.
+  - **A price** is a card: the whole range large, each kind of place on one
+    scale (`priceBars`), what the work includes, what moves the price, the
+    part to ask for, how sure Seibi is and its sources. It names no store. A
+    profile without a country asks for it first (`location-gate.tsx`),
+    because prices depend on it.
+  - **The thread** (`pastExchanges`) is what was asked before about this
+    Vehicle, chat pairs and Estimates together by date. A new answer
+    scrolls so its question is at the top; a failed question stays with its
+    reason and «Reintentar». VoiceOver and TalkBack hear that Seibi is
+    looking, and the answer when it arrives.
+  - **Cost.** Every question that isn't a cached Estimate spends one of the
+    day's AI calls (`AI_DAILY_LIMIT`). The 15 questions a month of the free
+    plan are counted and shown (`askedThisMonth`), not enforced: that comes
+    with Seibi One (SEI-104).
+  - **The keyboard.** It is the one screen in the tabs with a pinned field,
+    so it lays itself out: a `KeyboardChatScrollView` and a
+    `KeyboardStickyView` (react-native-keyboard-controller), the field above
+    the floating bar at rest and above the keyboard while typing.
+- **Perfil** (`src/profile/`), from the avatar on Inicio: name, Knowledge
+  level, city; notifications, how early they come (`profile-notice`: 300,
+  500 or 1,000 km, `profiles.notice_distance_km`) and whether Appointments
+  are told the day before (`notify_appointments`); «Tema»; help and legal
+  (`openLegal()`, `mailto:hola@seibiapp.com`); «Cerrar sesión» and
+  «Eliminar mi cuenta» behind a native confirm. «Seibi One» (`one`) says
+  what it will bring and «muy pronto»; nothing is limited yet. Seibi Dev
+  adds links to the data check and the UI kit; a `preview` build, Sentry's
+  two test errors.
+- **Unsaved changes.** Every form with typed input asks «¿Descartar los
+  cambios?» before closing (`useUnsavedGuard`, `usePreventRemove` and the
+  native alert); a clean one just closes.
 - **Styling:** Unistyles 3 (`react-native-unistyles` on
   `react-native-nitro-modules`; SEI-42's spike proved it on SDK 58 on both
   platforms). The theme lives in `src/theme/`, values from
   `docs/DESIGN.md`:
   - `palettes.ts`: every colour and shadow as plain data, with no imports,
-    so the contrast check reads it with Node. Palettes `light`, `night`
-    and `garage` (Inicio v3's light palette).
+    so the contrast check reads it with Node. Palettes `light` (Claro)
+    and `night`, and the scene behind a Vehicle (`scenes`, `skies`).
+  - `scene.ts`: turns the scene into the gradients screens draw.
   - `tokens.ts`: spacing (`space[n]` is `n × 4`), radius, the type scale,
     the font families, and the UI kit's sizes, opacities, motion timings,
     `largeTextScale` and `maxIconScale`.
@@ -876,9 +544,8 @@ The migration's order, scope and tickets are in
     runs before any `StyleSheet.create`; `babel.config.js` adds Unistyles'
     plugin for `src/`.
 
-  Themes are `light`, `dark` (the night palette: Unistyles reserves those
-  two names for following the system) and `garage`, for a subtree in a
-  `ScopedTheme`. A theme change updates styles natively without
+  Themes are `light` and `dark` (the night palette: Unistyles reserves
+  those two names for following the system). A theme change updates styles natively without
   re-rendering React; only components that call `useUnistyles()`
   re-render. For that, Expo Router's `adaptiveColors` is off
   (`app.config.ts`): by default it re-renders every screen on a
@@ -903,9 +570,9 @@ The migration's order, scope and tickets are in
   view from mount). Both are in `docs/DESIGN.md`
   (Type → Text that fits; Spacing and radius → Corners on Android).
   - **Sheets and the keyboard** (SEI-76). A form sheet fits its content
-    (`sheetAllowedDetents: 'fitToContents'`); only the Service form and
-    «Agendar Cita», longer than the screen (the PWA's `tall` sheets), take
-    a fixed `[0.92]`. The native sheet keeps its
+    (`sheetAllowedDetents: 'fitToContents'`) unless it holds a calendar or
+    a long list (Navigation → the table); the Service and Vehicle forms are
+    full modals. The native sheet keeps its
     content above the keyboard by itself: on Android react-native-screens
     raises the whole sheet, on iOS UIKit grows it to full height with the
     content at its top. So `FormLayout` must not move by the whole keyboard
@@ -931,16 +598,15 @@ The migration's order, scope and tickets are in
   route falls back to the first open one in route order, and `ui-kit`
   sorts before `onboarding`.
   The `verify` skill drives it (`features/ui-kit.md`).
-- **Theme preference:** `system` (default), `light` or `night` (the PWA's
-  Auto · Claro · Oscuro), under `theme.v1` in the expo-sqlite kv-store
+- **Theme preference:** `light` (Claro, the default), `night` or `system`,
+  under `theme.v1` in the expo-sqlite kv-store
   (`src/theme/preference.ts`). `unistyles.ts` reads it synchronously before
   configuring, so a cold start draws the chosen theme first. `system` turns
   Unistyles' adaptive themes on; a fixed choice turns them off and also
   overrides React Native's colour scheme, so native views (alerts, the
   status bar, `@expo/ui`) match. What each choice stores and applies is
   plain data in `src/theme/theme-choice.ts` (`themePlan`, unit-tested);
-  `preference.ts` carries it out. The control is the PWA's «Tema»
-  segmented control, in Perfil.
+  `preference.ts` carries it out. The control is «Tema», in Perfil.
 - **Auth** (`src/auth/`, `src/lib/supabase.ts`): the same Supabase users
   as the PWA.
   - **Client.** One `supabase` client (`src/lib/supabase.ts`) built from
@@ -981,59 +647,29 @@ The migration's order, scope and tickets are in
     and, signed in, the profile has loaded, so a signed-in launch never
     shows Login or flashes Inicio before the questions. Right after a
     sign-in, sign-in stays up while the profile loads.
-  - **Intro** (`(auth)/intro.tsx`, S2, SEI-57): the PWA's Intro
-    (`screens/Intro.tsx` before #54) as still slides, in `src/intro/` (the
-    decisions as plain functions in `flow.ts`, with unit tests; the screen
-    in `intro-screen.tsx`; the pictures in `art.tsx`). It opens after the
-    splash and before Login, signed out, until it is done; «Saltar» (on
-    every slide but the last) and «Empezar» (on the last) mark it done and
-    the guards open Login. A session also marks it done, as the PWA's
-    splash does, so someone who opens the app signed in never sees it. The
-    mark is the phone's (`intro-done.v1`, Device preferences below), so a
-    sign-out opens Login, never the Intro again.
-    - **Slides.** The PWA's three, with its words: «Qué es Seibi», «El
-      problema», «Cómo te ayuda». The PWA played a live screen inside a
-      phone on each; the port drops the phone and the motion and keeps
-      each screen where it came to rest, drawn from what exists: the PWA's
-      370Z (`assets/images/intro-vehicle.png`, its `intro-370z.png`) on the
-      floor's contact shadow; three kit-style cards («Último cambio»,
-      «Factura del taller», «Precio»); the 370Z's «Estado» with four tasks.
-      The pictures are hidden from VoiceOver and TalkBack and their words
-      don't grow with the text size; the slide's own words do, and a slide
-      scrolls when they don't fit.
-    - **Paging.** A native horizontal paging scroll view, as Inicio's
-      carousel: a swipe follows the finger; «Siguiente» moves to the next
-      slide with an animated scroll, none under Reduce Motion. The dots
-      only show the slide (too small to be touch targets). Only
-      the current slide is in the accessibility tree; its eyebrow says
-      «…, diapositiva N de 3»; the dots are one adjustable control
-      («Diapositivas», swipe up or down), as a system page control is; a
-      change of slide is announced, since the focus stays on the control
-      that made it.
-    - **Look.** Login's: the `garage` palette in a `ScopedTheme`, light
-      whatever the theme, dark status bar, the lockup at the top, the title
-      in the first-run style, a black pill (`Button` `inverse`).
-  - **Login** (`(auth)/sign-in.tsx`, S1, SEI-56): the PWA's Login on the
-    `garage` theme in a `ScopedTheme`, light whatever the theme (a
-    first-run screen), with a dark status bar. The lockup (`Logo` and the
-    `Wordmark`), one still Vehicle (`assets/images/sign-in-vehicle.png`,
-    the PWA's `login-yaris.png`, where its carousel rests), the headline,
-    the provider buttons (`src/auth/provider-buttons.tsx`), the test form
-    when compiled in, and the legal line. Apple's is
-    `AppleAuthenticationButton` (Apple draws it; black, pill), shown when
-    `isAvailableAsync()` (iOS); it can't grow with the text size, so it
-    takes the height of Google's. Google's is built to Google's branding
-    guidelines (light style, the standard «G», Google's padding, a pill;
-    the platform font, since Google Sans can't be embedded). A failed
+  - **Intro** (`(auth)/intro.tsx`, `src/intro/`): three slides, «Tu carro,
+    en una ficha», what is due and when, and what it costs, each drawn from
+    the app's own pieces. It opens signed out until it is done; «Saltar»,
+    «Empezar» or a session mark it done on this phone (`intro-done.v1`), so
+    a sign-out opens sign-in, never the Intro again. Paging is a native
+    horizontal scroll view. The pictures are hidden from VoiceOver and
+    TalkBack and don't grow with the text size; the slide's words do. Only
+    the current slide is in the accessibility tree, and the dots are one
+    adjustable control.
+  - **Sign-in** (`(auth)/sign-in.tsx`): a car on its platform, one line,
+    the provider buttons (`src/auth/provider-buttons.tsx`) and the legal
+    line. Apple's is `AppleAuthenticationButton` (Apple draws it), shown
+    when `isAvailableAsync()` (iOS); it can't grow with the text size, so it
+    takes the height of Google's. Google's follows Google's branding
+    guidelines (light style, the standard «G», the platform font). A failed
     provider shows an inline error and is announced; a cancelled one
-    changes nothing. In a scroll view that keeps the focused field above
-    the keyboard (`react-native-keyboard-controller`); on Android a strip
-    of `bg` under the status bar keeps scrolled content out from under it.
+    changes nothing. The test form, where it is compiled in, is folded
+    behind «Entrar con correo (pruebas)» (`test-sign-in-open`).
   - **Legal pages:** `src/lib/legal.ts` holds the URLs of the PWA's public
     pages, `https://seibiapp.com/legal/terminos` and
     `https://seibiapp.com/legal/privacidad` (one copy of the text), and
     `openLegal()` opens them with `expo-web-browser`
-    (SFSafariViewController, Custom Tabs). Login and Perfil link them.
+    (SFSafariViewController, Custom Tabs). Sign-in and Perfil link them.
   - **Apple** (iOS): `expo-apple-authentication` →
     `signInWithIdToken({ provider: 'apple', nonce })`, the SHA-256 of a
     random nonce signed into Apple's token. Apple sends the name on the
@@ -1101,8 +737,8 @@ The migration's order, scope and tickets are in
   `device.ts` binds it to the phone and Supabase; `hooks.ts` for screens;
   the decisions in `push-logic.ts`). Web Push stays for the PWA until
   SEI-49.
-  - **Permission.** Asked only from Avisos' push card and Perfil's
-    switch, never at launch or sign-in. Android creates the `reminders`
+  - **Permission.** Asked only from the first run's last step, Avisos'
+    push card and Perfil's switch, never at launch or sign-in. Android creates the `reminders`
     channel («Avisos») first, as Android 13 needs one for the prompt.
     The permission is read again each time Seibi comes back to the
     foreground (a TanStack query), so a change in Settings shows.
@@ -1121,13 +757,14 @@ The migration's order, scope and tickets are in
     (`notification.ts`) and sends it to every browser subscription (Web
     Push, unchanged) and every phone (`_shared/expoPush.ts`: batches of
     100, `EXPO_ACCESS_TOKEN` when set, Android channel `reminders`, 12 h
-    TTL, `data.vehicleId` of the most urgent line). A ticket saying
+    TTL). Its `data` names what the notification is about:
+    `{ vehicleId, task? , reminder?, screen? }`. A ticket saying
     `DeviceNotRegistered` deletes the token at once; the others keep
     their ticket's `receipt_id`, and at 14:30 UTC pg_cron calls the
     function again with `{"receipts": true}`, which reads the receipts
     and deletes the tokens whose receipt says `DeviceNotRegistered`.
-  - **Tap.** A tapped notification opens its Vehicle inside Mi flota
-    (`notificationTarget`, the same target as a `vehicle/<id>` link),
+  - **Tap.** A tapped notification opens the Reminder it is about, Avisos
+    when it told several, or the Vehicle (`notificationTarget`),
     also the one that launched the app: the `(app)` layout reads the
     last response once it mounts (`useNotificationTaps`). While Seibi is
     open a Reminder still shows as a banner.
@@ -1194,7 +831,7 @@ The migration's order, scope and tickets are in
     render, `useRenderNudge` for the shell), `service/`, `mileage/`
     (`rules.ts`: the Mileage write rules), `reminder/` (hand-written
     Reminders, Reminder state, `rememberTasks`, the Reminder text),
-    `routine/`, `appointment/`, `estimate/`, `chat/`, `profile/`, `task/` (the
+    `appointment/`, `estimate/`, `chat/`, `profile/`, `task/` (the
     Maintenance task catalog), `vpic/`, `account/` and `preferences/`.
     Vehicle, Service, Mileage, Reminder, Routine and Appointment are read
     through **one garage query** (`garage/`: `useGarage`), as in the PWA:
@@ -1281,7 +918,7 @@ The migration's order, scope and tickets are in
     and a value read from the theme (`theme.space[6]`) is never a literal.
     It imports `tokens.ts` and `palettes.ts` to name the token to use.
     `SKIP` is for files that draw in their own coordinates (vector art).
-  - `check-contrast.ts` imports the palettes (`light`, `night`, `garage`)
+  - `check-contrast.ts` imports the palettes (`light`, `night`)
     and measures every text role on each background it sits on (the pair
     list in `docs/DESIGN.md` → Accessibility): 4.5:1 for text, 3:1 for
     status and brand colors on `bg`, `surface` and `surface2`.
@@ -1311,9 +948,13 @@ The migration's order, scope and tickets are in
   developer's machine Turbo shares one local cache across git worktrees.
 - **Preview builds:** an EAS `preview` build (internal distribution, the
   Seibi variant) never runs on a PR, because EAS builds are paid. Start one
-  by hand, either way:
+  by hand, the first way unless there is a reason not to:
   - From a machine, after `eas login`: `cd apps/mobile && eas build
-    --profile preview --platform all` (or `ios`, `android`).
+    --profile preview --platform ios --local --output <file>.ipa`, then
+    `eas upload --platform ios --build-path <file>.ipa`, which prints the
+    install link. Building on the machine costs nothing; it needs Xcode,
+    fastlane and `EXPO_PUBLIC_APP_VARIANT=production`. Without `--local`
+    EAS builds it, and that is paid.
   - From GitHub: Actions → "EAS preview build" → Run workflow
     (`eas-preview.yml`, `workflow_dispatch` only). It queues the build with
     `--no-wait` and exits; the build's page on expo.dev has the install
@@ -1355,7 +996,8 @@ The migration's order, scope and tickets are in
   seibi-dev test account through the test sign-in (`flows/sign-in.yaml`);
   its password lives outside git (the skill's Sign-in section).
 - **Paid features** (Seibi One, on RevenueCat and Superwall) ship with the
-  launch (SEI-104); none are built yet (`docs/PLAN.md`).
+  launch (SEI-104). The app shows what it will bring; buying it and its
+  limits are not built (`docs/PLAN.md`).
 
 ### Libraries
 
@@ -1364,7 +1006,7 @@ versions match the SDK.
 
 | Need | PWA | Native |
 | --- | --- | --- |
-| Routing | TanStack Router | Expo Router (`NativeTabs`, stacks, `formSheet`, `Stack.Protected`) |
+| Routing | TanStack Router | Expo Router (`Tabs` with Seibi's bar, stacks, `formSheet`, `Stack.Protected`) |
 | Styling | Tailwind + `index.css` | Unistyles 3 |
 | Data | TanStack Query + supabase-js | Same |
 | Validation | — | Zod, at Edge Function, vPIC and form boundaries |

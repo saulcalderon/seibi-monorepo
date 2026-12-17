@@ -1,6 +1,6 @@
 /**
  * Every colour and shadow in Seibi, as plain data. Values come from
- * the «· Claro» screens in Paper (docs/DESIGN.md → Color), SEI-90).
+ * the «· Claro» screens in Paper (docs/DESIGN.md → Color, SEI-90).
  *
  * This file has no imports on purpose: the contrast check
  * (scripts/check-contrast.ts) reads it directly with Node, and fails on a
@@ -77,34 +77,8 @@ export interface Shadows {
   float: string;
 }
 
-/**
- * Colours of the vector art (the isotype, the body-type silhouettes), which
- * keep the PWA's own values: they are drawings, not UI roles, and none of
- * them carries text.
- */
+/** Colours fixed outside the palettes: Google's button and the paint presets. */
 export interface Art {
-  /** The isotype's S and its four accent ticks (`--seibi-mark-accent`). */
-  logoAccent: string;
-  /** Its neutral ticks, which follow the theme (`--seibi-mark-tick`). */
-  logoTick: string;
-  /** The neutral ticks when the isotype sits on a light or a dark surface whatever the theme. */
-  logoTickOnLight: string;
-  logoTickOnDark: string;
-  /** A silhouette's paint when the Vehicle has none (the PWA's `paintHex(null)`, silver). */
-  carPaint: string;
-  /** Its outline, windows, tyres, rims and hubs. */
-  carOutline: string;
-  carGlass: string;
-  carTire: string;
-  carRim: string;
-  carHub: string;
-  /** The ground shadow under it (`fill-ink/10`). */
-  carGround: string;
-  /** The sheen gradient: light at the top, dark at the bottom. */
-  carSheenLight: string;
-  carSheenDark: string;
-  /** The wordmark's square dot over the «ı» (`bg-[#e0464f]` in the PWA's Lockup). */
-  wordmarkDot: string;
   /**
    * Google's sign-in button, light style, as Google's branding guidelines
    * fix it: fill, 1 pt inside stroke, text, and the four colours of the «G».
@@ -119,8 +93,8 @@ export interface Art {
   googleRed: string;
   /**
    * The 13 paint presets a Vehicle can have (`vehicles.color`), as the PWA
-   * draws them (`apps/app/src/lib/paint.ts`): the Vehicle form's swatches and
-   * a silhouette's paint. They never carry text.
+   * draws them (`apps/app/src/lib/paint.ts`): the paint picker's swatches.
+   * They never carry text.
    */
   paint: Record<PaintSwatch, string>;
   /** A swatch's hairline, so white and beige show on a white surface (`ring-black/10`). */
@@ -235,18 +209,6 @@ export const shadows: Record<PaletteName, Shadows> = {
   },
 };
 
-/** The art's colours that don't change with the theme (apps/app/src/components). */
-const CAR = {
-  carPaint: '#c3c7cd',
-  carOutline: 'rgba(0, 0, 0, 0.18)',
-  carGlass: '#1d2430',
-  carTire: '#15161a',
-  carRim: '#b9bec6',
-  carHub: '#3a3d44',
-  carSheenLight: '#ffffff',
-  carSheenDark: '#000000',
-};
-const LOGO = { logoAccent: '#ec3a27', logoTickOnLight: '#1f1f1f', logoTickOnDark: '#ffffff', wordmarkDot: '#e0464f' };
 /** developers.google.com/identity/branding-guidelines: the light button and the standard «G». */
 const GOOGLE = {
   googleFill: '#ffffff',
@@ -259,38 +221,7 @@ const GOOGLE = {
 };
 
 /** The PWA's `PAINTS` (apps/app/src/lib/paint.ts), the same in every theme. */
-const PAINT = {
-  paint: {
-    white: '#f4f5f7',
-    silver: '#c3c7cd',
-    gray: '#6d7178',
-    black: '#16171a',
-    red: '#c8261d',
-    burgundy: '#6b1a24',
-    blue: '#1f4f9a',
-    green: '#2f6b45',
-    yellow: '#e9c030',
-    orange: '#e8702a',
-    brown: '#6b4a32',
-    beige: '#d8c7a6',
-    gold: '#b8964d',
-  },
-  paintRing: 'rgba(0, 0, 0, 0.1)',
-  paintCheckOnLight: '#000000',
-  paintCheckOnDark: '#ffffff',
-} satisfies Pick<Art, 'paint' | 'paintRing' | 'paintCheckOnLight' | 'paintCheckOnDark'>;
-
-export const art: Record<PaletteName, Art> = {
-  light: { ...LOGO, ...CAR, ...GOOGLE, ...PAINT, logoTick: LOGO.logoTickOnLight, carGround: 'rgba(20, 21, 23, 0.1)' },
-  night: { ...LOGO, ...CAR, ...GOOGLE, ...PAINT, logoTick: LOGO.logoTickOnDark, carGround: 'rgba(242, 244, 247, 0.1)' },
-};
-
-/**
- * The 13 paint presets stored on `vehicles.color` (English codes), with the
- * swatch the PWA draws (apps/app/src/lib/paint.ts). Labels live in es.json
- * under `paint.<code>`. Car art and paint presets stay as they are (SEI-51).
- */
-export const paints = {
+export const paints: Record<PaintSwatch, string> = {
   white: '#f4f5f7',
   silver: '#c3c7cd',
   gray: '#6d7178',
@@ -304,7 +235,19 @@ export const paints = {
   brown: '#6b4a32',
   beige: '#d8c7a6',
   gold: '#b8964d',
-} as const;
+};
+
+const PAINT = {
+  paint: paints,
+  paintRing: 'rgba(0, 0, 0, 0.1)',
+  paintCheckOnLight: '#000000',
+  paintCheckOnDark: '#ffffff',
+} satisfies Pick<Art, 'paint' | 'paintRing' | 'paintCheckOnLight' | 'paintCheckOnDark'>;
+
+export const art: Record<PaletteName, Art> = {
+  light: { ...GOOGLE, ...PAINT },
+  night: { ...GOOGLE, ...PAINT },
+};
 
 /**
  * The scene behind the car (Claro): the two lights of the sky, the studio

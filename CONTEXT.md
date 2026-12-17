@@ -82,14 +82,16 @@ _Avoid_: booking, scheduled service, cita (in code)
 
 **Routine**:
 A trip the user repeats every week (to work, to school), with a distance
-per trip and days per week. Routines let Seibi project Mileage before
-there are enough Mileage readings.
+per trip and days per week. Only the PWA asks for Routines; the native app
+asks for the distance driven in a week instead (see Usage rate).
 _Avoid_: route, commute, habit
 
 **Usage rate**:
 How far a Vehicle travels per day, in its Odometer measure. Taken from
-recent Mileage readings when there are at least two; otherwise from its
-Routines; otherwise unknown, and Seibi asks. The Usage rate is a
+recent Mileage readings when there are at least two; otherwise from what
+the user says they drive in a week, or from the PWA's Routines; otherwise
+unknown, and Seibi asks. When the user corrects it by hand, their number
+comes first. The Usage rate is a
 projection, not a Mileage reading.
 _Avoid_: average, pace, driving habit
 
@@ -130,9 +132,9 @@ sign in. It does not create a Vehicle.
 _Avoid_: setup, FTUE, walkthrough
 
 **Onboarding**:
-The first run after sign-in: a welcome, then questions grouped by
-category that set the user's Knowledge level, country, city, and
-Routines. A Vehicle is not required to finish it. The first Vehicle may be
+The first run after sign-in: questions that set the user's name, goals,
+Knowledge level, country and city, and the first Vehicle with its Mileage,
+Usage rate and recent maintenance. A Vehicle is not required to finish it. The first Vehicle may be
 created during Onboarding; creating one later is not Onboarding.
 _Avoid_: setup, first-run, FTUE
 
