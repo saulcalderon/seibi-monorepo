@@ -25,6 +25,9 @@ name: The data layer lists Vehicles and saves a Mileage reading
     element:
       id: open-data-check
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
     id: open-data-check
 - extendedWaitUntil:

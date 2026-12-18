@@ -7,15 +7,22 @@ import type { ExpoMessage } from '../_shared/expoPush.ts'
 export type Rank = 0 | 1 | 2
 
 /** One thing due, on one Vehicle. */
-export type Line = { rank: Rank; text: string; vehicleId: string }
+export type Line = {
+  rank: Rank
+  text: string
+  vehicleId: string
+  /** The Maintenance task it is about, or the hand-written Reminder's id. */
+  task?: string
+  reminder?: string
+}
 
 export type Notification = {
   title: string
   body: string
   /** Where the PWA opens. */
   url: string
-  /** The Vehicle of the most urgent line: the native app opens it. */
-  vehicleId: string
+  /** What the native app opens: the Reminder when it is the only one, Avisos when there are several, else the Vehicle. */
+  data: { vehicleId: string; task?: string; reminder?: string; screen?: 'avisos' }
 }
 
 /** Delivery is retried for 12 hours, on both paths. */
@@ -31,7 +38,12 @@ export function buildNotification(lines: Line[]): Notification | null {
     title: sorted.length === 1 ? 'Seibi' : `Seibi · ${sorted.length} avisos`,
     body: sorted.slice(0, 3).map((l) => l.text).join('\n'),
     url: sorted[0].rank === 2 ? '/home?action=mileage' : '/avisos',
-    vehicleId: sorted[0].vehicleId,
+    data: {
+      vehicleId: sorted[0].vehicleId,
+      ...(sorted.length > 1 ? { screen: 'avisos' as const } : {}),
+      ...(sorted.length === 1 && sorted[0].task ? { task: sorted[0].task } : {}),
+      ...(sorted.length === 1 && sorted[0].reminder ? { reminder: sorted[0].reminder } : {}),
+    },
   }
 }
 
@@ -45,7 +57,7 @@ export function expoMessages(n: Notification, tokens: string[]): ExpoMessage[] {
     to,
     title: n.title,
     body: n.body,
-    data: { vehicleId: n.vehicleId },
+    data: n.data,
     sound: 'default',
     channelId: ANDROID_CHANNEL,
     ttl: TTL_SECONDS,

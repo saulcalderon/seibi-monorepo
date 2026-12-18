@@ -63,11 +63,17 @@ export function Toggle({ label, description, value, onChange, disabled = false, 
           </Text>
         ) : null}
       </View>
-      <Host matchContents seedColor={theme.colors.radiant}>
+      <Host matchContents ignoreSafeArea="all" seedColor={theme.colors.accent}>
         <Switch value={value} onValueChange={onChange} disabled={disabled} testID={testID} modifiers={switchModifiers(spoken)} />
       </Host>
     </View>
   );
+}
+
+/** A system menu shows SF Symbols only, so an icon Seibi draws itself is left out. */
+function symbol(name: IconName) {
+  const icon = icons[name];
+  return 'ios' in icon ? icon.ios : undefined;
 }
 
 export interface MenuAction {
@@ -90,6 +96,7 @@ export function MenuButton({
   icon = 'more',
   actions,
   onAction,
+  slot = false,
   testID,
 }: (
   | {
@@ -106,10 +113,12 @@ export function MenuButton({
   icon?: IconName;
   actions: MenuAction[];
   onAction: (id: string) => void;
+  /** A dashed, full-width place for something to add (the Service's receipt). */
+  slot?: boolean;
   testID?: string;
 }) {
   const withText = text !== undefined;
-  styles.useVariants({ withText });
+  styles.useVariants({ withText, slot });
   return (
     <MenuView
       testID={testID}
@@ -117,7 +126,7 @@ export function MenuButton({
       actions={actions.map((action) => ({
         id: action.id,
         title: action.title,
-        image: process.env.EXPO_OS === 'ios' && action.icon ? icons[action.icon].ios : undefined,
+        image: process.env.EXPO_OS === 'ios' && action.icon ? symbol(action.icon) : undefined,
         attributes: action.destructive ? { destructive: true } : undefined,
       }))}
       onPressAction={({ nativeEvent }) => onAction(nativeEvent.event)}
@@ -165,6 +174,7 @@ const styles = StyleSheet.create((theme, rt) => ({
       // Only as wide as its words: a column would stretch the native host past the button, and a tap
       // there opens nothing.
       withText: { true: { alignSelf: 'flex-start' }, false: {} },
+      slot: { true: { alignSelf: 'stretch' }, false: {} },
     },
   },
   menuTrigger: {
@@ -184,6 +194,18 @@ const styles = StyleSheet.create((theme, rt) => ({
       // With words it takes a secondary Button's `md` padding and gap (button.tsx).
       withText: {
         true: { flexDirection: 'row', gap: theme.space[2], paddingHorizontal: theme.space[4.5] },
+        false: {},
+      },
+      slot: {
+        true: {
+          minHeight: theme.size.control.lg,
+          borderRadius: theme.radius['3xl'],
+          borderStyle: 'dashed',
+          borderWidth: theme.size.border.thin,
+          borderColor: theme.colors.subtle,
+          backgroundColor: 'transparent',
+          boxShadow: undefined,
+        },
         false: {},
       },
     },

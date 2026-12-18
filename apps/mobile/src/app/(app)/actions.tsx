@@ -1,173 +1,63 @@
 import { useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { GarageScope } from '@/ui/garage-scope';
-import { Icon, type IconName } from '@/ui/icon';
-import { PressScale, usePressed } from '@/ui/press';
-import { SheetTitle } from '@/ui/sheet';
+import { useGarage } from '@/data/garage/use-garage';
+import { useActiveVehicle } from '@/data/preferences/store';
+import { formatDistance } from '@/lib/format';
+import { SheetBody, SheetHeader } from '@/ui/sheet';
+import { SheetRow } from '@/ui/sheet-row';
 import { Text } from '@/ui/text';
 
-/** The actions, in the PWA's order. The first one leads, across the whole row. */
-const ACTIONS: { key: 'service' | 'mileage' | 'appointment'; icon: IconName; href: Href; testID: string }[] = [
-  { key: 'service', icon: 'service', href: '/record-service', testID: 'action-record-service' },
-  { key: 'mileage', icon: 'mileage', href: '/update-mileage', testID: 'action-update-mileage' },
-  { key: 'appointment', icon: 'addAppointment', href: '/schedule-appointment', testID: 'action-schedule-appointment' },
-];
-
 /**
- * The actions sheet the [+] opens (the PWA's quick actions, in its garage
- * look): what you can record or plan from anywhere, as a grid whose
- * first action leads on `inverse`. It draws on the `garage` palette in
- * light and on night in night, as Inicio does.
+ * The sheet the [+] opens: what can be recorded or planned for the active
+ * Vehicle, which its title names, and «Agregar carro» apart. Before there is
+ * a Vehicle only that one shows.
  *
- * Picking an action swaps this sheet for that action's own
- * (`router.replace`). On iOS react-native-screens dismisses this sheet and
- * presents the next one in the dismissal's completion, so the next sheet
- * opens only once this one has left: what the PWA's `onExited` does.
+ * Picking one swaps this sheet for its own (`router.replace`): on iOS
+ * react-native-screens presents the next one once this one has left.
  */
 export default function ActionsSheet() {
-  return (
-    <GarageScope>
-      <QuickActions />
-    </GarageScope>
-  );
-}
-
-function QuickActions() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { active } = useActiveVehicle(useGarage().vehicles);
+  const go = (href: Href) => () => router.replace(href);
+  const params = active ? { vehicleId: active.id } : undefined;
   return (
-    <View testID="actions-sheet" style={styles.sheet}>
-      <SheetTitle>{t('actions.title')}</SheetTitle>
-      <View style={styles.grid}>
-        {ACTIONS.map((action, i) => (
-          <QuickAction
-            key={action.key}
-            testID={action.testID}
-            lead={i === 0}
-            icon={action.icon}
-            title={t(`actions.${action.key}.title`)}
-            body={t(`actions.${action.key}.body`)}
-            onPress={() => router.replace(action.href)}
+    <SheetBody testID="actions-sheet">
+      <SheetHeader title={active?.model ?? t('actions.title')} onClose={() => router.back()} testID="actions" />
+      {active ? (
+        <View style={styles.rows}>
+          <SheetRow testID="action-record-service" icon="service" title={t('actions.service.title')} subtitle={t('actions.service.body')} onPress={go({ pathname: '/record-service', params })} />
+          <SheetRow
+            testID="action-update-mileage"
+            icon="mileage"
+            title={t('actions.mileage.title')}
+            subtitle={active.odometer == null ? t('actions.mileage.none') : t('actions.mileage.now', { reading: formatDistance(active.odometer, active.measure) })}
+            onPress={go({ pathname: '/update-mileage', params })}
           />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-/**
- * One action: the lead is a row on `inverse` with a translucent icon circle;
- * the rest are surface cards, the icon above the words. Each shrinks to 97 %
- * on press (the kit's press scale, still with Reduce Motion on).
- */
-function QuickAction({
-  lead,
-  icon,
-  title,
-  body,
-  onPress,
-  testID,
-}: {
-  lead: boolean;
-  icon: IconName;
-  title: string;
-  body: string;
-  onPress: () => void;
-  testID: string;
-}) {
-  const { pressed, pressHandlers } = usePressed();
-  styles.useVariants({ lead });
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={`${title}, ${body}`}
-      onPress={onPress}
-      style={styles.cell}
-      {...pressHandlers}
-    >
-      <PressScale pressed={pressed} style={styles.grow}>
-        <View style={styles.card}>
-          <View style={styles.circle}>
-            <Icon name={icon} size="quick" tone={lead ? 'onInverse' : 'ink'} fixed />
-          </View>
-          <View style={styles.words}>
-            <Text step="subhead" weight={500} tone={lead ? 'onInverse' : 'ink'}>
-              {title}
-            </Text>
-            <Text step="footnote" tone={lead ? 'onInverseMuted' : 'muted'}>
-              {body}
-            </Text>
-          </View>
+          <SheetRow testID="action-schedule-appointment" icon="calendar" title={t('actions.appointment.title')} onPress={go({ pathname: '/schedule-appointment', params })} />
+          <SheetRow testID="action-new-reminder" icon="reminders" title={t('actions.reminder.title')} onPress={go({ pathname: '/new-reminder', params })} />
         </View>
-      </PressScale>
-    </Pressable>
+      ) : null}
+      <View style={styles.rows}>
+        {active ? (
+          <Text step="subhead" weight={500} tone="muted" style={styles.general}>
+            {t('actions.general')}
+          </Text>
+        ) : null}
+        <SheetRow testID="action-add-vehicle" icon="vehicle" title={t('actions.vehicle.title')} onPress={go('/vehicle/new')} />
+      </View>
+    </SheetBody>
   );
 }
 
-const styles = StyleSheet.create((theme, rt) => ({
-  sheet: {
-    gap: theme.space[4],
-    paddingHorizontal: theme.space[4],
-    paddingTop: theme.space[6],
-    // iOS sizes a fitted sheet above the home indicator already; Android's reaches the screen's edge.
-    paddingBottom: (process.env.EXPO_OS === 'ios' ? 0 : rt.insets.bottom) + theme.space[6],
-    // Garage's background (`--g-bg`), under the sheet's own.
-    backgroundColor: theme.colors.bg,
+const styles = StyleSheet.create((theme) => ({
+  rows: {
+    gap: theme.space[2],
   },
-  // Two columns (`grid-cols-2 gap-2.5`); from the large text sizes, one.
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: theme.space[2.5],
-  },
-  cell: {
-    flexGrow: 1,
-    flexBasis: 0,
-    minWidth: rt.fontScale >= theme.largeTextScale ? '100%' : '40%',
-    variants: {
-      lead: { true: { flexBasis: '100%' }, false: {} },
-    },
-  },
-  grow: {
-    flexGrow: 1,
-  },
-  card: {
-    flexGrow: 1,
-    gap: theme.space[3],
-    padding: theme.space[3.5],
-    borderRadius: theme.radius['3xl'],
-    borderCurve: 'continuous',
-    variants: {
-      lead: {
-        true: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.inverse },
-        false: {
-          alignItems: 'flex-start',
-          minHeight: theme.size.quickAction,
-          backgroundColor: theme.colors.surface,
-          boxShadow: theme.shadow.card,
-        },
-      },
-    },
-  },
-  circle: {
-    width: theme.size.tile.md,
-    height: theme.size.tile.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: theme.radius.pill,
-    variants: {
-      lead: {
-        true: { backgroundColor: theme.colors.onInverseSoft },
-        false: { backgroundColor: theme.garage.control },
-      },
-    },
-  },
-  words: {
-    flexShrink: 1,
-    gap: theme.space[0.5],
+  general: {
+    paddingHorizontal: theme.space[1],
   },
 }));

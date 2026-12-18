@@ -112,12 +112,12 @@ describe('withdrawing a Vehicle', () => {
   it('says how long its record is and how many Services it keeps', () => {
     const vehicle = { createdAt: '2026-11-02T10:00:00Z', services: [] };
     expect(withdrawMessage(vehicle, '2026-11-12', t)).toBe(
-      'Lleva un registro de 10 días. Sale de tu flota y de Inicio. Puedes restaurarlo durante 30 días. Después se elimina el Vehículo y su registro.',
+      'Lleva un registro de 10 días. Sale de tu flota y de Inicio. Puedes restaurarlo durante 30 días. Después se elimina el carro y su registro.',
     );
     const older = { createdAt: '2026-11-02T10:00:00Z', services: [{ performedOn: '2024-06-01' }, { performedOn: '2025-01-10' }] };
-    expect(withdrawMessage(older, '2026-11-12', t)).toMatch(/^Lleva un registro de 2 años, con 2 Servicios\. /);
+    expect(withdrawMessage(older, '2026-11-12', t)).toMatch(/^Lleva un registro de 2 años, con 2 servicios\. /);
     expect(withdrawMessage({ createdAt: '2026-11-11T00:00:00Z', services: [{ performedOn: '2026-11-11' }] }, '2026-11-12', t)).toMatch(
-      /^Lleva un registro de 1 día, con 1 Servicio\. /,
+      /^Lleva un registro de 1 día, con 1 servicio\. /,
     );
   });
 

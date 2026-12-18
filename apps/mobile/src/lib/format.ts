@@ -72,6 +72,18 @@ export function formatMonth(day: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** «Sáb» or «Sábado». */
+export function formatWeekday(day: string, style: 'short' | 'long') {
+  return capital(dayToDate(day).toLocaleDateString(LOCALE, { weekday: style }).replace('.', ''));
+}
+
+/** «ene». */
+export function formatMonthShort(day: string) {
+  return dayToDate(day).toLocaleDateString(LOCALE, { month: 'short' }).replace('.', '');
+}
+
 /** A span of days without its direction: "5 días", "2 meses", "1 año". */
 function span(days: number, t: TFunction) {
   const abs = Math.abs(days);

@@ -4,9 +4,9 @@ import {
   AccessibilityInfo,
   Pressable,
   ScrollView,
+  useWindowDimensions,
   View,
   type AccessibilityActionEvent,
-  type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
@@ -14,127 +14,85 @@ import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
-import { pageAt } from '@/home/garage-logic';
-import { firstRunTitle } from '@/onboarding/step';
 import { motion } from '@/theme/tokens';
 import { Button } from '@/ui/button';
-import { Logo } from '@/ui/logo';
+import { Sky } from '@/ui/sky';
 import { Text } from '@/ui/text';
 import { Wordmark } from '@/ui/wordmark';
 
-import { ProblemArt, StatusArt, VehicleArt } from './art';
-import { slideControls } from './flow';
+import { DueArt, PriceArt, RecordArt } from './art';
+import { pageAt, slideControls } from './flow';
 
-/** The PWA's three slides, in its order, each with its picture (src/intro/art.tsx). */
-const SLIDES: readonly { key: 'what' | 'problem' | 'help'; Art: ComponentType }[] = [
-  { key: 'what', Art: VehicleArt },
-  { key: 'problem', Art: ProblemArt },
-  { key: 'help', Art: StatusArt },
+/** The three slides, each with its picture (src/intro/art.tsx). */
+const SLIDES: readonly { key: 'record' | 'due' | 'price'; Art: ComponentType }[] = [
+  { key: 'record', Art: RecordArt },
+  { key: 'due', Art: DueArt },
+  { key: 'price', Art: PriceArt },
 ];
 
 /**
- * The Intro (S2), the PWA's Intro without the phone and its animations: the
- * lockup and «Saltar» at the top, the slides, then «Siguiente» («Empezar» on
- * the last) and the dots. `onFinish` runs on «Saltar» and «Empezar»; the
- * root layout's guards then open Login, nothing here navigates.
+ * The Intro: what Seibi does, in three slides. `onFinish` runs on «Saltar»
+ * and «Empezar»; the root layout's guards then open Login, nothing here
+ * navigates.
  *
  * The slides are pages of a native paging scroll view, so a swipe follows
- * the finger as on Inicio; «Siguiente» moves through the same pages, without
- * animation under Reduce Motion. The dots show the slide, as Inicio's pager
- * does: too small to be touch targets of their own. For VoiceOver and TalkBack
- * only the current slide is in the tree, its eyebrow says which slide it is,
- * the dots are one adjustable control (swipe up or down), and a change of
- * slide is announced, since the focus stays on the control that made it.
+ * the finger; «Siguiente» moves through the same pages, without animation
+ * under Reduce Motion. For VoiceOver and TalkBack only the current slide is
+ * in the tree, the dots are one adjustable control (swipe up or down), and a
+ * change of slide is announced, since the focus stays on the control that
+ * made it.
  */
 export function IntroScreen({ onFinish }: { onFinish: () => void }) {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
-  /** The page the scroll view rests on, or -1 before it has been placed. */
-  const resting = useRef(-1);
   const count = SLIDES.length;
   const controls = slideControls(index, count);
-
-  // Bring the pages to `index` when the button or the dots change it, and
-  // place them on the first layout (no animation then).
-  useEffect(() => {
-    if (width === 0 || resting.current === index) return;
-    scroller.current?.scrollTo({ x: index * width, animated: resting.current !== -1 && !reduced });
-    resting.current = index;
-  }, [index, width, reduced]);
 
   // Say the new slide: the focus stays on «Siguiente» or the dots.
   const announced = useRef(index);
   useEffect(() => {
     if (announced.current === index) return;
     announced.current = index;
-    const slide = SLIDES[index].key;
-    const eyebrow = t(`intro.slides.${slide}.eyebrow`);
-    AccessibilityInfo.announceForAccessibility(
-      `${t('intro.position', { eyebrow, index: index + 1, count })}. ${t(`intro.slides.${slide}.title`)}`,
-    );
+    AccessibilityInfo.announceForAccessibility(`${t('intro.pagerValue', { index: index + 1, count })}. ${t(`intro.slides.${SLIDES[index].key}.title`)}`);
   }, [index, count, t]);
 
-  const go = (next: number) => setIndex(Math.min(count - 1, Math.max(0, next)));
-
-  const onLayout = (event: LayoutChangeEvent) => setWidth(Math.round(event.nativeEvent.layout.width));
-
-  const onSettle = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const page = pageAt(event.nativeEvent.contentOffset.x, width, count);
-    resting.current = page;
-    setIndex(page);
+  const go = (to: number) => {
+    const next = Math.min(count - 1, Math.max(0, to));
+    setIndex(next);
+    scroller.current?.scrollTo({ x: next * width, animated: !reduced });
   };
-
+  const onSettle = (event: NativeSyntheticEvent<NativeScrollEvent>) => setIndex(pageAt(event.nativeEvent.contentOffset.x, width, count));
   const onAdjust = (event: AccessibilityActionEvent) => {
     if (event.nativeEvent.actionName === 'increment') go(index + 1);
     if (event.nativeEvent.actionName === 'decrement') go(index - 1);
   };
 
   return (
-    <View testID="intro-screen" style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View testID="intro-screen" style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + theme.space[3] }]}>
+      <Sky strength={1} />
       <View style={styles.header}>
-        <View style={styles.lockup} accessible accessibilityRole="image" accessibilityLabel={t('brand.name')}>
-          <Logo size="sm" surface="light" />
+        <View accessible accessibilityRole="image" accessibilityLabel={t('brand.name')}>
           <Wordmark step="title2" />
         </View>
         {controls.skip ? (
           <Pressable testID="intro-skip" accessibilityRole="button" accessibilityLabel={t('intro.skip')} onPress={onFinish} hitSlop={theme.space[2]} style={styles.skip}>
-            <Text step="body" weight={500} tone="muted">
-              {t('intro.skip')}
-            </Text>
+            <Text weight={600}>{t('intro.skip')}</Text>
           </Pressable>
         ) : null}
       </View>
 
-      <View style={styles.pages} onLayout={onLayout}>
-        <ScrollView
-          ref={scroller}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={onSettle}
-          testID="intro-pages"
-        >
-          {width > 0
-            ? SLIDES.map((slide, i) => <Slide key={slide.key} slide={slide} index={i} count={count} width={width} current={i === index} />)
-            : null}
-        </ScrollView>
-      </View>
+      <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onSettle} style={styles.pages} testID="intro-pages">
+        {SLIDES.map((slide, i) => (
+          <Slide key={slide.key} slide={slide} width={width} current={i === index} />
+        ))}
+      </ScrollView>
 
       <View style={styles.footer}>
-        <Button
-          testID="intro-next"
-          block
-          size="lg"
-          variant="inverse"
-          trailingIcon="next"
-          label={controls.next === 'finish' ? t('intro.start') : t('intro.next')}
-          onPress={() => (controls.next === 'finish' ? onFinish() : go(controls.next))}
-        />
         <View
           testID="intro-dots"
           accessible
@@ -149,32 +107,16 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
             <Dot key={slide.key} on={i === index} />
           ))}
         </View>
+        <Button testID="intro-next" block size="lg" label={controls.next === 'finish' ? t('intro.start') : t('intro.next')} onPress={() => (controls.next === 'finish' ? onFinish() : go(controls.next))} />
       </View>
     </View>
   );
 }
 
-/**
- * One slide: its picture above, then the eyebrow, the title and the body,
- * the PWA's order. It scrolls on its own when the text is too large for the
- * screen. Only the current slide is in the accessibility tree.
- */
-function Slide({
-  slide,
-  index,
-  count,
-  width,
-  current,
-}: {
-  slide: (typeof SLIDES)[number];
-  index: number;
-  count: number;
-  width: number;
-  current: boolean;
-}) {
+/** One slide: its picture, then the title and the body. It scrolls on its own when the text is too large for the screen. */
+function Slide({ slide, width, current }: { slide: (typeof SLIDES)[number]; width: number; current: boolean }) {
   const { t } = useTranslation();
   const { key, Art } = slide;
-  const eyebrow = t(`intro.slides.${key}.eyebrow`);
   return (
     <ScrollView
       style={{ width }}
@@ -182,25 +124,16 @@ function Slide({
       showsVerticalScrollIndicator={false}
       importantForAccessibility={current ? 'auto' : 'no-hide-descendants'}
       accessibilityElementsHidden={!current}
-      testID={`intro-slide-${index}`}
+      testID={`intro-slide-${key}`}
     >
       <View style={styles.art} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Art />
       </View>
       <View style={styles.copy}>
-        <Text
-          step="footnote"
-          weight={500}
-          tone="muted"
-          accessibilityLabel={t('intro.position', { eyebrow, index: index + 1, count })}
-          testID={current ? 'intro-eyebrow' : undefined}
-        >
-          {eyebrow}
-        </Text>
-        <Text heading step="title1" weight={300} style={styles.title} testID={current ? 'intro-title' : undefined}>
+        <Text heading step="display" family="display" testID={current ? 'intro-title' : undefined}>
           {t(`intro.slides.${key}.title`)}
         </Text>
-        <Text step="body" tone="muted" style={styles.body} testID={current ? 'intro-body' : undefined}>
+        <Text step="headline" tone="muted" testID={current ? 'intro-body' : undefined}>
           {t(`intro.slides.${key}.body`)}
         </Text>
       </View>
@@ -232,60 +165,42 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     // As tall as «Saltar», so the slides don't move when it goes on the last one.
-    minHeight: theme.size.target,
-    paddingHorizontal: theme.space[4],
-    paddingTop: theme.space[2],
-    paddingBottom: theme.space[2],
-  },
-  lockup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space[1.5],
-    minHeight: theme.size.target,
+    minHeight: theme.size.target + theme.space[2],
+    paddingHorizontal: theme.space[6],
+    paddingVertical: theme.space[1],
   },
   skip: {
     minHeight: theme.size.target,
     justifyContent: 'center',
-    paddingHorizontal: theme.space[1],
   },
   pages: {
     flex: 1,
   },
   slide: {
     flexGrow: 1,
-    paddingHorizontal: theme.space[5],
   },
-  // The picture fills the space above the words and sits on them.
   art: {
     flexGrow: 1,
-    justifyContent: 'flex-end',
-    paddingTop: theme.space[2],
-    paddingBottom: theme.space[6],
+    justifyContent: 'center',
+    paddingVertical: theme.space[2],
   },
   copy: {
-    paddingBottom: theme.space[2],
-  },
-  title: {
-    marginTop: theme.space[2],
-    ...firstRunTitle(theme),
-  },
-  body: {
-    marginTop: theme.space[3],
-  },
-  footer: {
-    gap: theme.space[2.5],
-    paddingHorizontal: theme.space[5],
-    paddingTop: theme.space[2],
+    gap: theme.space[2],
+    paddingHorizontal: theme.space[6],
     paddingBottom: theme.space[3],
   },
-  // As tall as a touch target, so the adjustable control is easy to find by touch (Inicio's pager).
+  footer: {
+    gap: theme.space[1],
+    paddingHorizontal: theme.space[5],
+  },
+  // As tall as a touch target, so the adjustable control is easy to find by touch.
   dots: {
     flexDirection: 'row',
-    alignSelf: 'center',
+    alignSelf: 'flex-start',
     alignItems: 'center',
-    gap: theme.space[1],
+    gap: theme.space[1.5],
     minHeight: theme.size.target,
-    paddingHorizontal: theme.space[2],
+    paddingHorizontal: theme.space[1],
   },
   dot: {
     height: theme.size.pagerDot.side,
@@ -293,7 +208,7 @@ const styles = StyleSheet.create((theme) => ({
     variants: {
       on: {
         true: { width: theme.size.pagerDot.active, backgroundColor: theme.colors.ink },
-        false: { width: theme.size.pagerDot.side, backgroundColor: theme.garage.dot },
+        false: { width: theme.size.pagerDot.side, backgroundColor: theme.scene.dot },
       },
     },
   },

@@ -1,15 +1,12 @@
-# Feature: the app shell (features/app-shell.md): four tabs with a stack
-# each, the floating [+] and its actions sheet, Perfil from the header
-# avatar, and a deep link to a Vehicle. Run through scripts/verify.sh drive
-# <ios|android> app-shell. It signs in before the recording starts (a
-# sign-in video can flash the test password) and saves nothing.
+# Feature: The tabs, the [+] and links (features/app-shell.md).
+# Run through scripts/verify.sh drive <ios|android> app-shell.
 appId: ${APP_ID}
-name: Tabs keep their place, the [+] opens the actions, a link opens a Vehicle
+name: The tabs keep their place, the [+] opens the actions, a link opens a car
 ---
+# Signing in stays off camera: a sign-in video can show the password.
 - stopApp
 - openLink: ${DEV_URL}
 - runFlow: sign-in.yaml
-# The test account's first Vehicle, read the way another device would, for the deep link.
 - runScript:
     file: scripts/first-vehicle.js
     env:
@@ -18,16 +15,9 @@ name: Tabs keep their place, the [+] opens the actions, a link opens a Vehicle
       TEST_EMAIL: ${TEST_EMAIL}
       TEST_PASSWORD: ${TEST_PASSWORD}
 - startRecording: app-shell
-# A cold start, already signed in: Inicio, the four tabs and the [+].
-- stopApp
-- openLink: ${DEV_URL}
 - extendedWaitUntil:
     visible:
-      id: home-screen
-    timeout: 120000
-- extendedWaitUntil:
-    visible:
-      id: home-stage-vehicle
+      id: 'home-sentence-title'
     timeout: 30000
 - assertVisible:
     id: tab-home
@@ -37,210 +27,69 @@ name: Tabs keep their place, the [+] opens the actions, a link opens a Vehicle
     id: tab-reminders
 - assertVisible:
     id: tab-estimates
-# Spoken labels: each tab says its name, the [+] says what it is for, the avatar says Perfil.
-- assertVisible: Inicio
-- assertVisible: Mi flota
-- assertVisible: Avisos
-- assertVisible: Estimados
-- assertVisible: Acciones rápidas
 - assertVisible:
     id: open-actions
-- assertVisible: Perfil
-- waitForAnimationToEnd
-- takeScreenshot: shell-01-home
-
-# --- Mi flota: open a Vehicle inside the tab; the bar and the [+] stay.
 - tapOn:
     id: tab-fleet
 - extendedWaitUntil:
     visible:
-      id: fleet-vehicle-0
+      id: 'fleet-vehicle-0'
     timeout: 15000
-- takeScreenshot: shell-02-fleet
 - tapOn:
     id: fleet-vehicle-0
 - extendedWaitUntil:
     visible:
-      id: vehicle-hero
-    timeout: 20000
-- assertVisible:
-    id: tab-fleet
+      id: 'vehicle-screen'
+    timeout: 15000
 - assertVisible:
     id: open-actions
-- waitForAnimationToEnd
-- takeScreenshot: shell-03-fleet-vehicle
-
-# --- Avisos: a long list; its end scrolls clear of the [+].
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shell-01-car
+# Another tab and back: the car is still open. The open tab again: its first screen.
 - tapOn:
     id: tab-reminders
-# Avisos (S9) names its Vehicle at the top; the placeholder's rows are gone.
 - extendedWaitUntil:
     visible:
-      id: avisos-vehicle-name
+      id: 'avisos-screen'
     timeout: 15000
-- takeScreenshot: shell-04-reminders
-- repeat:
-    times: 6
-    commands:
-      - swipe:
-          start: 50%, 75%
-          end: 50%, 15%
-          duration: 300
-- waitForAnimationToEnd
-- takeScreenshot: shell-05-reminders-end
-
-# --- Back to Mi flota: still on the Vehicle (each tab kept its place).
 - tapOn:
     id: tab-fleet
 - extendedWaitUntil:
     visible:
-      id: vehicle-hero
-    timeout: 20000
-- waitForAnimationToEnd
-- takeScreenshot: shell-06-fleet-kept-place
-# Back to the list: the system's back (Android) or the edge swipe (iOS).
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - swipe:
-          start: 1%, 50%
-          end: 80%, 50%
-          duration: 400
+      id: 'vehicle-screen'
+    timeout: 15000
+- tapOn:
+    id: tab-fleet
 - extendedWaitUntil:
     visible:
-      id: fleet-vehicle-0
+      id: 'fleet-screen'
     timeout: 15000
-
-# --- The [+] from each tab root opens the actions, «Agendar Cita» among them (S13).
-- tapOn:
-    id: open-actions
-- extendedWaitUntil:
-    visible:
-      id: actions-sheet
-    timeout: 15000
-- assertVisible:
-    id: action-record-service
-- assertVisible:
-    id: action-update-mileage
-- assertVisible:
-    id: action-schedule-appointment
-- assertVisible: '¿Qué quieres hacer\?'
-- waitForAnimationToEnd
-- takeScreenshot: shell-07-actions-from-fleet
-- runFlow: close-sheet.yaml
-- tapOn:
-    id: tab-reminders
-- tapOn:
-    id: open-actions
-- extendedWaitUntil:
-    visible:
-      id: actions-sheet
-    timeout: 15000
-- waitForAnimationToEnd
-- takeScreenshot: shell-08-actions-from-reminders
-# Registrar un Servicio swaps the actions for its own sheet.
-- tapOn:
-    id: action-record-service
-- extendedWaitUntil:
-    visible:
-      id: service-form
-    timeout: 15000
-- assertNotVisible:
-    id: actions-sheet
-- waitForAnimationToEnd
-- takeScreenshot: shell-09-record-service
-- tapOn:
-    id: service-close
 - extendedWaitUntil:
     notVisible:
-      id: service-form
-    timeout: 15000
-- tapOn:
-    id: tab-home
-- extendedWaitUntil:
-    visible:
-      id: home-screen
+      id: vehicle-screen
     timeout: 15000
 - tapOn:
     id: open-actions
 - extendedWaitUntil:
     visible:
-      id: actions-sheet
+      id: 'actions-sheet'
     timeout: 15000
-# Actualizar Kilometraje, likewise.
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shell-02-actions
 - tapOn:
-    id: action-update-mileage
-- extendedWaitUntil:
-    visible:
-      id: mileage-sheet
-    timeout: 15000
-- waitForAnimationToEnd
-- takeScreenshot: shell-10-update-mileage
-# The reading field autofocuses: a tap on a neutral line drops the number
-# pad and lets the sheet settle, so the close tap lands (see mileage.yaml).
-- tapOn: '.*próximos mantenimientos con este dato.*'
-- waitForAnimationToEnd
-- tapOn:
-    id: mileage-close
+    id: actions-close
 - extendedWaitUntil:
     notVisible:
-      id: mileage-sheet
+      id: actions-sheet
     timeout: 15000
-
-# --- The avatar opens Perfil inside the current tab, under its tab bar.
-- runFlow: open-profile.yaml
-- assertVisible:
-    id: tab-home
-# Perfil scrolls: bring it on screen first.
-- scrollUntilVisible:
-    element:
-      id: theme-check
-    direction: DOWN
-- assertVisible:
-    id: theme-check
-- waitForAnimationToEnd
-- takeScreenshot: shell-11-profile
-
-# --- A deep link to a Vehicle opens its detail in Mi flota, with the list under it.
 - openLink: ${APP_URL}vehicle/${output.vehicleId}
-- runFlow:
-    when:
-      platform: iOS
-      visible: 'Open|Abrir'
-    commands:
-      - tapOn: 'Open|Abrir'
-- extendedWaitUntil:
-    visible: '${output.vehicleName}.*'
-    timeout: 20000
-- assertVisible:
-    id: vehicle-hero
-- assertVisible:
-    id: tab-fleet
-- waitForAnimationToEnd
-- takeScreenshot: shell-12-deep-link-vehicle
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - swipe:
-          start: 1%, 50%
-          end: 80%, 50%
-          duration: 400
 - extendedWaitUntil:
     visible:
-      id: fleet-vehicle-0
+      id: 'vehicle-screen'
     timeout: 15000
-- waitForAnimationToEnd
-- takeScreenshot: shell-13-deep-link-back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shell-03-link
 - stopRecording

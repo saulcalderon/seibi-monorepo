@@ -1,149 +1,88 @@
-# Feature: Actualizar Kilometraje (features/mileage.md), on the shared
-# seibi-dev test account. Run through scripts/verify.sh drive <ios|android>
-# mileage. Every run permanently raises the active Vehicle's Mileage by 100
-# (readings are corrected, never deleted), so nothing is hardcoded: the
-# current odometer is read from Inicio's `home-odometer` before opening.
+# Feature: Actualizar kilometraje (features/mileage.md).
+# Run through scripts/verify.sh drive <ios|android> mileage.
+# Each run raises the odometer by 100: readings are corrected, never deleted.
 appId: ${APP_ID}
-name: Update Mileage opens from [+] and Inicio, validates and saves today's reading
+name: A reading must be above the last one, and moves the odometer
 ---
+# Signing in stays off camera: a sign-in video can show the password.
 - stopApp
 - openLink: ${DEV_URL}
 - runFlow: sign-in.yaml
 - startRecording: mileage
-- stopApp
-- openLink: ${DEV_URL}
 - extendedWaitUntil:
     visible:
-      id: home-screen
-    timeout: 120000
-# The current odometer, as digits, to build what the flow expects next.
+      id: 'home-odometer'
+    timeout: 30000
 - copyTextFrom:
     id: home-odometer
-- evalScript: ${output.current = maestro.copiedText.replace(/[^0-9]/g, '')}
-- evalScript: ${output.next = String(Number(output.current) + 100)}
-- evalScript: ${output.currentText = output.current.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+- evalScript: ${output.now = Number(/([0-9,]+) (km|mi)/.exec(maestro.copiedText)[1].replace(/,/g, ''))}
+- evalScript: ${output.next = String(output.now + 100)}
 - evalScript: ${output.nextText = output.next.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-# From the [+] actions sheet; closing with nothing typed asks nothing.
 - tapOn:
     id: open-actions
 - extendedWaitUntil:
     visible:
-      id: actions-sheet
+      id: 'actions-sheet'
     timeout: 15000
 - tapOn:
     id: action-update-mileage
 - extendedWaitUntil:
     visible:
-      id: mileage-sheet
+      id: 'mileage-sheet'
     timeout: 15000
-# The field autofocuses on open. On iOS the keyboard's rise shifts the
-# sheet's bounds mid-animation, so a tap aimed at the header can miss:
-# tapping a non-interactive line dismisses the number pad
-# (keyboardShouldPersistTaps) and lets the sheet settle. On Android the
-# sheet rises above the pad with its title, field and save in view
-# (SEI-76): the screenshot shows them with the pad open.
-- runFlow:
-    when:
-      platform: iOS
+# The same number again is refused.
+- evalScript: ${output.keys = String(output.now).split(""); output.i = 0}
+- repeat:
+    while:
+      true: ${output.i < output.keys.length}
     commands:
-      - tapOn: '.*próximos mantenimientos con este dato.*'
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - extendedWaitUntil:
-          visible:
-            id: mileage-reading
-            focused: true
-          timeout: 15000
-      - waitForAnimationToEnd
-      - assertVisible:
-          id: mileage-title
-      - assertVisible:
-          id: mileage-save
-- waitForAnimationToEnd
-- takeScreenshot: mileage-01-sheet
-- tapOn:
-    id: mileage-close
-- extendedWaitUntil:
-    notVisible:
-      id: mileage-sheet
-    timeout: 15000
-# From Inicio's «Actualizar», straight onto this Vehicle.
-- tapOn:
-    id: home-update-mileage
-# The container testID is intermittently invisible to XCUITest on a
-# re-presented formSheet (its children render fine): wait on a leaf instead.
-- extendedWaitUntil:
-    visible:
-      id: mileage-title
-    timeout: 15000
-- assertVisible:
-    id: mileage-context
-    text: '.*último: ${output.currentText} km.*'
-- assertVisible:
-    id: mileage-reading
-- assertVisible:
-    id: mileage-bump-100
-- assertVisible:
-    id: mileage-bump-500
-- assertVisible:
-    id: mileage-bump-1000
-# A number below the current odometer is refused, in es.json's words.
-- tapOn:
-    id: mileage-reading
-- inputText: '1'
+      - tapOn:
+          id: keypad-${output.keys[output.i]}
+      - evalScript: ${output.i = output.i + 1}
 - tapOn:
     id: mileage-save
 - extendedWaitUntil:
     visible:
-      id: mileage-error
-      text: 'Debe ser mayor que el último registro \(${output.currentText} km\)\.'
-    # The refused write still round-trips seibi-dev before it answers.
-    timeout: 30000
-- takeScreenshot: mileage-02-refused
-# «+100» fills current+100 and the save button says so.
-- tapOn:
-    id: mileage-reading
-- eraseText: 12
-# On iOS the number pad covers the bump chips: dismiss it the same way
-# before tapping or the key below eats the tap. On Android they stay above
-# it.
-- runFlow:
-    when:
-      platform: iOS
+      id: 'mileage-error'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: mileage-01-refused
+- evalScript: ${output.i = 0}
+- repeat:
+    while:
+      true: ${output.i < output.keys.length}
     commands:
-      - tapOn: '.*próximos mantenimientos con este dato.*'
-- waitForAnimationToEnd
-- tapOn:
-    id: mileage-bump-100
-- extendedWaitUntil:
-    visible:
-      id: mileage-save
-      text: 'Guardar ${output.nextText} km'
-    timeout: 10000
-- takeScreenshot: mileage-03-bumped
+      - tapOn:
+          id: keypad-delete
+      - evalScript: ${output.i = output.i + 1}
+# A hundred more is saved.
+- evalScript: ${output.keys = output.next.split(""); output.i = 0}
+- repeat:
+    while:
+      true: ${output.i < output.keys.length}
+    commands:
+      - tapOn:
+          id: keypad-${output.keys[output.i]}
+      - evalScript: ${output.i = output.i + 1}
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: mileage-02-typed
 - tapOn:
     id: mileage-save
-# The toast's custom view never enters Android's tree long enough to
-# catch; the save is proven by the closed sheet and the new odometer below.
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - extendedWaitUntil:
-          visible: 'Kilometraje actualizado'
-          timeout: 20000
+- extendedWaitUntil:
+    visible: 'Kilometraje actualizado.*'
+    timeout: 15000
 - extendedWaitUntil:
     notVisible:
       id: mileage-sheet
     timeout: 15000
-# Inicio's odometer moved to the new number.
 - extendedWaitUntil:
     visible:
-      id: home-odometer
+      id: 'home-odometer'
       text: '.*${output.nextText}.*'
-    # The refetch behind the sheet's close can take a while over the network.
-    timeout: 60000
-- takeScreenshot: mileage-04-saved
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: mileage-03-saved
 - stopRecording

@@ -27,6 +27,9 @@ name: Test sign-in, the session survives a relaunch, sign-out closes the app aga
           element:
             id: sign-out
           direction: DOWN
+          centerElement: true
+      - waitForAnimationToEnd:
+          timeout: 2000
       - tapOn:
           id: sign-out
       - extendedWaitUntil:
@@ -76,6 +79,9 @@ name: Test sign-in, the session survives a relaunch, sign-out closes the app aga
     element:
       id: sign-out
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
     id: sign-out
 - extendedWaitUntil:

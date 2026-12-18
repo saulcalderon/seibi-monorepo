@@ -9,18 +9,16 @@ import {
   computeReminders,
   effectiveSchedule,
   type GeneralTask,
-  type Reminder,
   type TaskInterval,
 } from '../../../packages/maintenance-engine/src/reminders.ts'
 import { mileagePrompt } from '../../../packages/maintenance-engine/src/mileagePrompt.ts'
-import { daysBetween } from '../../../packages/maintenance-engine/src/days.ts'
 import { applyTickets, checkReceipts, chunk, type PushTokenStore, sendExpoPush } from '../_shared/expoPush.ts'
 import { timingSafeEqual } from '../_shared/keys.ts'
 import { adminClient } from '../_shared/supabase.ts'
 import { buildNotification, expoMessages, type Line, sendWebPush, webPushPayload } from './notification.ts'
+import { carLines } from './nudges.ts'
 
 const TIMEZONE = { SV: 'America/El_Salvador', US: 'America/Chicago' } as const
-const SOON_NUDGE_DAYS = new Set([30, 14, 7, 3, 1])
 
 function todayIn(country: 'SV' | 'US' | null): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -29,17 +27,6 @@ function todayIn(country: 'SV' | 'US' | null): string {
     month: '2-digit',
     day: '2-digit',
   }).format(new Date())
-}
-
-/** Nudge on a few days only, so a Reminder does not ping every day. */
-function shouldNudge(r: Reminder, today: string): boolean {
-  if (r.snoozed) return false
-  if (r.status === 'overdue') {
-    const since = r.expectedOn ? daysBetween(r.expectedOn, today) : 0
-    return since % 3 === 0
-  }
-  if (r.status === 'soon') return r.remainingDays != null && SOON_NUDGE_DAYS.has(r.remainingDays)
-  return false
 }
 
 Deno.serve(async (req) => {
@@ -92,7 +79,7 @@ Deno.serve(async (req) => {
   for (const userId of users) {
     const { data: profile } = await db
       .from('profiles')
-      .select('notifications_enabled, country')
+      .select('notifications_enabled, notice_distance_km, notify_appointments, country')
       .eq('user_id', userId)
       .maybeSingle()
     if (profile && !profile.notifications_enabled) continue
@@ -101,13 +88,14 @@ Deno.serve(async (req) => {
     const { data: vehicles } = await db
       .from('vehicles')
       .select(`
-        id, brand, model, odometer_measure,
+        id, brand, model, odometer_measure, weekly_distance, weekly_distance_fixed,
         schedule:maintenance_schedules(status, items:maintenance_schedule_items(*)),
         readings:mileage_readings(reading, recorded_on),
         services(performed_on, deleted_at, reading:mileage_readings(reading), items:service_items(task_code)),
         routines(round_trip_distance, days_per_week),
-        states:reminder_states(task_code, last_unknown, snoozed_until, remembered_on, remembered_reading),
-        reminders(title, due_on, done_at, deleted_at)
+        states:reminder_states(task_code, last_unknown, snoozed_until, snoozed_until_reading, remembered_on, remembered_reading),
+        reminders(id, title, due_on, done_at, deleted_at),
+        appointments(scheduled_on, shop, service_id, canceled_at)
       `)
       .eq('user_id', userId)
       .is('deleted_at', null)
@@ -148,32 +136,35 @@ Deno.serve(async (req) => {
           taskCode: s.task_code,
           lastUnknown: s.last_unknown,
           snoozedUntil: s.snoozed_until,
+          snoozedUntilReading: s.snoozed_until_reading,
           rememberedOn: s.remembered_on,
           rememberedReading: s.remembered_reading,
         })),
+        stated: v.weekly_distance ? { perWeek: v.weekly_distance, fixed: v.weekly_distance_fixed } : null,
         today,
       })
 
-      for (const r of reminders) {
-        if (!shouldNudge(r, today)) continue
-        const task = taskName.get(r.taskCode) ?? r.taskCode
-        lines.push(
-          r.status === 'overdue'
-            ? { rank: 0, text: `${name}: ${task} está vencido`, vehicleId: v.id }
-            : { rank: 1, text: `${name}: ${task} en ${r.remainingDays} días`, vehicleId: v.id },
-        )
-      }
-      for (const m of v.reminders ?? []) {
-        if (m.done_at || m.deleted_at) continue
-        const days = daysBetween(today, m.due_on)
-        if (days === 0 || days === 1 || days === 7) {
-          lines.push({
-            rank: 0,
-            text: `${name}: ${m.title} ${days === 0 ? 'hoy' : days === 1 ? 'mañana' : 'en una semana'}`,
-            vehicleId: v.id,
-          })
-        }
-      }
+      lines.push(...carLines(
+        {
+          id: v.id,
+          name,
+          measure: v.odometer_measure,
+          reminders,
+          usage,
+          manual: (v.reminders ?? [])
+            .filter((m) => !m.done_at && !m.deleted_at)
+            .map((m) => ({ id: m.id, title: m.title, dueOn: m.due_on })),
+          appointments: (v.appointments ?? [])
+            .filter((a) => !a.service_id && !a.canceled_at)
+            .map((a) => ({ scheduledOn: a.scheduled_on, shop: a.shop })),
+        },
+        {
+          noticeKm: profile?.notice_distance_km ?? 500,
+          notifyAppointments: profile?.notify_appointments ?? true,
+          taskName: (code) => taskName.get(code) ?? code,
+          today,
+        },
+      ))
       const prompt = mileagePrompt(readings, usage, v.odometer_measure, today)
       if (prompt.due && (prompt.daysSinceLast == null || prompt.daysSinceLast % 7 === 0)) {
         lines.push({ rank: 2, text: `Actualiza el kilometraje de tu ${name}`, vehicleId: v.id })

@@ -1,19 +1,20 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { Image } from 'expo-image';
-import { StatusBar } from 'expo-status-bar';
 import { type ComponentType, useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo, useWindowDimensions, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { signInWithApple } from '@/auth/apple';
 import { googleSignInAvailable, signInWithGoogle } from '@/auth/google';
 import { AppleSignInButton, GoogleSignInButton } from '@/auth/provider-buttons';
+import { SAMPLE_CAR } from '@/intro/art';
 import { openLegal } from '@/lib/legal';
-import { Logo } from '@/ui/logo';
+import { Sky } from '@/ui/sky';
 import { Text } from '@/ui/text';
 import { Wordmark } from '@/ui/wordmark';
+import { CarStage } from '@/vehicle/car-stage';
+import { EMPTY_SEGMENTS } from '@/vehicle/platform';
 
 // Development and preview builds only (EXPO_PUBLIC_TEST_SIGN_IN=1 in their
 // eas.json profiles). In any other build the condition is `undefined === '1'`
@@ -24,34 +25,22 @@ const EmailSignIn: ComponentType | null =
       (require('@/auth/email-sign-in') as typeof import('@/auth/email-sign-in')).EmailSignIn
     : null;
 
-// The PWA's Login art: the Vehicle its carousel rests on, now the only one.
-const VEHICLE = require('../../../assets/images/sign-in-vehicle.png') as number;
-
 type Provider = 'apple' | 'google';
 
 /**
- * Login (S1), the PWA's look: the lockup, one still Vehicle, the headline,
- * Apple and Google, and the legal line. A first-run screen, so it stays on
- * the light Garage palette in night too (docs/DESIGN.md → Color), like the
- * PWA's `.intro-day .intro-v3`. The root layout's guards open it without a
+ * Login: the name, a car on its platform, what Seibi is for, Apple and
+ * Google, and the legal line. The root layout's guards open it without a
  * session and leave it as soon as one exists; nothing here navigates.
  */
 export default function SignInScreen() {
-  return (
-    <ScopedTheme name="garage">
-      <SignIn />
-    </ScopedTheme>
-  );
-}
-
-function SignIn() {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
+  const { width } = useWindowDimensions();
   const [appleAvailable, setAppleAvailable] = useState(false);
   const [busy, setBusy] = useState<Provider | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Apple's button can't grow with the text size; it matches Google's, which does.
-  const [googleHeight, setGoogleHeight] = useState<number>(theme.size.control.md);
+  const [googleHeight, setGoogleHeight] = useState<number>(theme.size.control.lg);
 
   useEffect(() => {
     if (process.env.EXPO_OS === 'ios') void AppleAuthentication.isAvailableAsync().then(setAppleAvailable);
@@ -76,27 +65,26 @@ function SignIn() {
   }
 
   return (
-    <>
-      {/* Light content whatever the theme; the root layout's `auto` returns when this screen closes. */}
-      <StatusBar style="dark" />
+    <View style={styles.screen}>
+      <Sky strength={1} />
       <KeyboardAwareScrollView
         testID="sign-in-screen"
-        style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         bottomOffset={theme.space[6]}
       >
         <View style={styles.main}>
           <View testID="sign-in-lockup" accessible accessibilityRole="image" accessibilityLabel={t('brand.name')} style={styles.lockup}>
-            <Logo size="md" />
-            <Wordmark step="title2" />
+            <Wordmark step="title1" />
           </View>
-          <Image testID="sign-in-vehicle" source={VEHICLE} contentFit="contain" style={styles.vehicle} accessible={false} />
+          <View style={styles.stage} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <CarStage testID="sign-in-vehicle" vehicle={SAMPLE_CAR} segments={EMPTY_SEGMENTS} width={width} />
+          </View>
           <View style={styles.copy}>
-            <Text testID="sign-in-title" heading step="title1" weight={300} align="center" style={styles.title}>
+            <Text testID="sign-in-title" heading step="display" family="display">
               {t('signIn.title')}
             </Text>
-            <Text step="subhead" tone="muted" align="center" style={styles.subtitle}>
+            <Text step="headline" tone="muted">
               {t('signIn.subtitle')}
             </Text>
           </View>
@@ -104,7 +92,7 @@ function SignIn() {
             {appleAvailable ? (
               <AppleSignInButton
                 testID="sign-in-apple"
-                height={googleSignInAvailable ? googleHeight : theme.size.control.md}
+                height={googleSignInAvailable ? googleHeight : theme.size.control.lg}
                 disabled={busy !== null}
                 onPress={() => void signIn('apple')}
               />
@@ -137,7 +125,7 @@ function SignIn() {
                   weight={600}
                   accessibilityRole="link"
                   style={styles.link}
-                  onPress={() => void openLegal('terms', theme.colors.radiant)}
+                  onPress={() => void openLegal('terms', theme.colors.accent)}
                 />
               ),
               privacy: (
@@ -146,67 +134,48 @@ function SignIn() {
                   weight={600}
                   accessibilityRole="link"
                   style={styles.link}
-                  onPress={() => void openLegal('privacy', theme.colors.radiant)}
+                  onPress={() => void openLegal('privacy', theme.colors.accent)}
                 />
               ),
             }}
           />
         </Text>
       </KeyboardAwareScrollView>
-      {/* Android draws content under its see-through status bar; iOS fades it under its own scroll edge. */}
-      {process.env.EXPO_OS === 'android' ? <View style={styles.statusBarScrim} /> : null}
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
-  scroll: {
+  screen: {
     flex: 1,
     backgroundColor: theme.colors.bg,
   },
   content: {
     flexGrow: 1,
-    paddingTop: rt.insets.top,
+    paddingTop: rt.insets.top + theme.space[3],
     paddingBottom: rt.insets.bottom + theme.space[3],
-    paddingHorizontal: theme.space[6],
+    paddingHorizontal: theme.space[5],
   },
-  statusBarScrim: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: rt.insets.top,
-    backgroundColor: theme.colors.bg,
-  },
-  // Centred in the space above the legal line, which sits at the bottom.
+  // The picture takes what the words and the buttons leave.
   main: {
     flex: 1,
-    justifyContent: 'center',
-    gap: theme.space[4],
-    paddingVertical: theme.space[5],
+    gap: theme.space[6],
+    paddingBottom: theme.space[4],
   },
   lockup: {
     alignItems: 'center',
-    gap: theme.space[1],
   },
-  vehicle: {
-    height: theme.size.hero,
-    // The PWA's `px-5` inside a `px-6` column would shrink it; it spans the column.
-    alignSelf: 'stretch',
+  stage: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    marginHorizontal: -theme.space[5],
   },
   copy: {
     gap: theme.space[2],
-    alignItems: 'center',
-  },
-  title: {
-    letterSpacing: theme.type.title1.fontSize * theme.heroType.tracking,
-    lineHeight: Math.round(theme.type.title1.fontSize * theme.heroType.leading),
-  },
-  subtitle: {
-    maxWidth: theme.size.readable,
+    paddingHorizontal: theme.space[1],
   },
   buttons: {
-    gap: theme.space[2],
+    gap: theme.space[2.5],
   },
   legal: {
     alignSelf: 'center',

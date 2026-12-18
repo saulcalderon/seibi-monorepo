@@ -10,7 +10,7 @@ import type { RenderInfo, ScheduleSource, VehicleRecord } from './types';
 
 const SELECT = `
   id, brand, model, year, plate, engine, trim_level, color, body_type, odometer_measure,
-  deleted_at, created_at,
+  weekly_distance, weekly_distance_fixed, deleted_at, created_at,
   readings:mileage_readings(id, reading, recorded_on),
   services(
     id, type, performed_on, shop, notes, total_cost, invoice_path, deleted_at, mileage_reading_id,
@@ -18,8 +18,8 @@ const SELECT = `
     items:service_items(id, task_code, name, cost, part_brand, part_number)
   ),
   routines(id, name, round_trip_distance, days_per_week),
-  states:reminder_states(task_code, last_unknown, snoozed_until, remembered_on, remembered_reading),
-  reminders(id, title, notes, due_on, done_at, deleted_at),
+  states:reminder_states(task_code, last_unknown, snoozed_until, snoozed_until_reading, snooze_count, remembered_on, remembered_reading),
+  reminders(id, title, notes, due_on, done_at, deleted_at, repeats_yearly),
   appointments(id, scheduled_on, shop, notes, task_codes, service_id, canceled_at),
   schedule:maintenance_schedules(
     id, status, has_severe, summary, sources,
@@ -69,6 +69,8 @@ export async function fetchGarage(userId: string): Promise<VehicleRecord[]> {
       color: v.color,
       bodyType: v.body_type,
       measure: v.odometer_measure,
+      weeklyDistance: v.weekly_distance,
+      weeklyDistanceFixed: v.weekly_distance_fixed,
       withdrawnAt: v.deleted_at,
       createdAt: v.created_at,
       readings: (v.readings ?? []).map((r) => ({ id: r.id, reading: r.reading, recordedOn: r.recorded_on })),
@@ -107,12 +109,14 @@ export async function fetchGarage(userId: string): Promise<VehicleRecord[]> {
         taskCode: s.task_code,
         lastUnknown: s.last_unknown,
         snoozedUntil: s.snoozed_until,
+        snoozedUntilReading: s.snoozed_until_reading,
+        snoozeCount: s.snooze_count,
         rememberedOn: s.remembered_on,
         rememberedReading: s.remembered_reading,
       })),
       manualReminders: (v.reminders ?? [])
         .filter((r) => !r.deleted_at)
-        .map((r) => ({ id: r.id, title: r.title, notes: r.notes, dueOn: r.due_on, doneAt: r.done_at })),
+        .map((r) => ({ id: r.id, title: r.title, notes: r.notes, dueOn: r.due_on, doneAt: r.done_at, repeatsYearly: r.repeats_yearly })),
       appointments: (v.appointments ?? []).map((a) => ({
         id: a.id,
         scheduledOn: a.scheduled_on,
@@ -143,8 +147,11 @@ export async function fetchGarage(userId: string): Promise<VehicleRecord[]> {
   });
 }
 
+/** Images made since SEI-91: cut-outs on a transparent 2:1 frame. Older posters have a background, so the app asks for a new image instead. */
+const CUTOUT = /^v2_/;
+
 function renderInfo(status: RenderInfo['status'], posterPath: string | null): RenderInfo {
-  // `poster_ready` is left over from the 3D pipeline: its poster is the whole
-  // render now, so only `pending` is still being drawn.
-  return { status, posterUrl: publicRenderUrl(posterPath), generating: status === 'pending' };
+  const path = posterPath && CUTOUT.test(posterPath) ? posterPath : null;
+  // `poster_ready` is left over from the 3D pipeline: only `pending` is still being drawn.
+  return { status, posterUrl: publicRenderUrl(path), generating: status === 'pending' };
 }

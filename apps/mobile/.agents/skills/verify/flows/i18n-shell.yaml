@@ -15,24 +15,25 @@ name: The tabs, Inicio and the actions sheet show their copy from es.json
 # tabs.home, tabs.fleet, tabs.reminders (also each tab's spoken label)
 - assertVisible: Inicio
 - assertVisible: Mi flota
-- assertVisible: Avisos
-# home.mileage.label (or home.empty.title), with greeting.* as Inicio's large title
+- assertVisible: 'Avisos.*'
+# home.next (or home.empty.title), under greeting.*
 - extendedWaitUntil:
-    visible: '.*Kilometraje.*|Sin Vehículos todavía'
+    visible: 'Próximos|Agrega tu carro'
     timeout: 30000
-- assertVisible: 'Buenos días|Buenas tardes|Buenas noches'
+- assertVisible: '(Buenos días|Buenas tardes|Buenas noches).*'
 # No raw key reaches the screen (Maestro matches text as a regular expression).
 - assertNotVisible:
     text: '(tabs|shell|home|fleet|greeting|update)\..*'
 - takeScreenshot: home-es
-# actions.title, actions.service.*, actions.mileage.*
+# actions.service.*, actions.mileage.*
 - tapOn:
     id: open-actions
 - extendedWaitUntil:
-    visible: '¿Qué quieres hacer\?'
+    visible:
+      id: actions-sheet
     timeout: 15000
-- assertVisible: '.*Registrar un Servicio.*'
-- assertVisible: '.*Actualizar Kilometraje.*'
+- assertVisible: '.*Registrar servicio.*'
+- assertVisible: '.*Actualizar kilometraje.*'
 - assertNotVisible:
     text: 'actions\..*'
 - takeScreenshot: actions-es

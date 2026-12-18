@@ -1,16 +1,15 @@
-# Feature: the first-run questions (features/first-run.md). Run through
-# scripts/verify.sh drive <ios|android> first-run. The test account has
-# usually finished its first run, so the flow first resets it the way a new
-# account starts (scripts/reset-first-run.js: the profile's name, level,
-# country, city and onboarded_at back to empty, nothing else). Then it
-# answers every question and adds a Vehicle — a Toyota Corolla 2018 plated
-# S3-RUN-01 — which ends the questions: «Se guardó tu información», then
-# Inicio. At the end it
-# withdraws the S3 Vehicle through Mi flota, so the next run starts from the
-# same state; `fleet-cleanup` withdraws any S3- Vehicle a failed run left.
+# Feature: The first run (features/first-run.md).
+# Run through scripts/verify.sh drive <ios|android> first-run.
+# It withdraws the account's cars and clears its first run, so the questions
+# open as for a new person. It adds a Toyota Yaris of this year: run
+# `verify.sh reset` afterwards.
 appId: ${APP_ID}
-name: The first-run questions save the profile and a first Vehicle
+name: Eleven short steps build the car's record and open Inicio
 ---
+# Signing in stays off camera: a sign-in video can show the password.
+- stopApp
+- openLink: ${DEV_URL}
+- runFlow: sign-in.yaml
 - runScript:
     file: scripts/reset-first-run.js
     env:
@@ -18,271 +17,175 @@ name: The first-run questions save the profile and a first Vehicle
       SUPABASE_KEY: ${SUPABASE_KEY}
       TEST_EMAIL: ${TEST_EMAIL}
       TEST_PASSWORD: ${TEST_PASSWORD}
+      WITHDRAW: 'yes'
+- startRecording: first-run
 - stopApp
 - openLink: ${DEV_URL}
-# A fresh install opens the Intro first: skip it (skip-intro.yaml).
-- runFlow: skip-intro.yaml
-# Signed out: sign in (not sign-in.yaml, which would answer the questions itself).
 - extendedWaitUntil:
     visible:
-      id: 'sign-in-title|first-run-name-field'
-    timeout: 120000
-- runFlow:
-    when:
-      visible:
-        id: sign-in-title
-    commands:
-      - tapOn:
-          id: test-sign-in-email
-      - inputText: ${TEST_EMAIL}
-      - pressKey: Enter
-      - inputText:
-          text: ${TEST_PASSWORD}
-          label: Type the test account's password
-      - pressKey: Enter
-      - runFlow:
-          when:
-            platform: iOS
-          commands:
-            - extendedWaitUntil:
-                visible:
-                  text: 'Not Now|Ahora no'
-                timeout: 10000
-                optional: true
-            - tapOn:
-                text: 'Not Now|Ahora no'
-                optional: true
-- extendedWaitUntil:
-    visible:
-      id: first-run-name-field
-    timeout: 30000
-- startRecording: first-run
-- assertNotVisible:
-    id: home-screen
-
-# --- Tú: «Continuar» waits for a name.
-- assertVisible:
-    id: first-run-name-title
-    text: '¡Bienvenido a Seibi!'
-- assertVisible:
-    id: first-run-name-continue
-    enabled: false
-- waitForAnimationToEnd
-- takeScreenshot: first-run-01-name
+      id: 'first-run-name-field'
+    timeout: 60000
 - tapOn:
     id: first-run-name-field
 - eraseText: 60
 - inputText: E2E
-- assertVisible:
-    id: first-run-name-continue
-    enabled: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-01-name
 - tapOn:
     id: first-run-name-continue
-
-# --- Conocimiento: the self-assessment, three checks, the result.
 - extendedWaitUntil:
     visible:
-      id: first-run-level-title
-    timeout: 10000
-- waitForAnimationToEnd
-- takeScreenshot: first-run-02-level
-- tapOn:
-    id: first-run-level-intermediate
-- extendedWaitUntil:
-    visible:
-      id: first-run-check-0-prevent
-    timeout: 10000
-- tapOn:
-    id: first-run-check-0-prevent
-- extendedWaitUntil:
-    visible:
-      id: first-run-check-1-checksAndDriving
-    timeout: 10000
-- tapOn:
-    id: first-run-check-1-checksAndDriving
-# The dashboard light sits beside the third question.
-- extendedWaitUntil:
-    visible:
-      id: first-run-check-2-overheating
-    timeout: 10000
-- waitForAnimationToEnd
-- takeScreenshot: first-run-03-coolant
-- tapOn:
-    id: first-run-check-2-overheating
-# «Tengo experiencia» (intermediate) and three right answers stay intermediate.
-- extendedWaitUntil:
-    visible:
-      id: first-run-result-title
-      text: 'Hablas el idioma del taller'
-    timeout: 10000
-- assertVisible: '.*Tu nivel.*Tengo experiencia.*'
-- tapOn:
-    id: first-run-result-other
-- assertVisible:
-    id: first-run-result-level-advanced
-- waitForAnimationToEnd
-- takeScreenshot: first-run-04-result
-- tapOn:
-    id: first-run-result-continue
-
-# --- Ubicación: «Continuar» waits for a city of two letters.
-- extendedWaitUntil:
-    visible:
-      id: first-run-location-title
-    timeout: 10000
-- tapOn:
-    id: first-run-location-city
-- eraseText: 80
-- inputText: S
-- assertVisible:
-    id: first-run-location-continue
-    enabled: false
-- inputText: anta Ana
-- assertVisible:
-    id: first-run-location-continue
-    enabled: true
-# The keyboard stays up: Maestro can't dismiss it on this field, and
-# Continue sits above it.
-- waitForAnimationToEnd
-- takeScreenshot: first-run-05-location
-- tapOn:
-    id: first-run-location-continue
-
-# --- Tu Vehículo: S5's form, with the first run's heading and «Lo agrego después».
-- extendedWaitUntil:
-    visible:
-      id: first-run-vehicle-form-brand
+      id: 'first-run-goals-title'
     timeout: 15000
-- assertVisible:
-    id: first-run-vehicle-title
-    text: 'Agrega tu Vehículo'
-- assertVisible:
-    id: first-run-vehicle-later
-- waitForAnimationToEnd
-- takeScreenshot: first-run-06-vehicle
 - tapOn:
-    id: first-run-vehicle-form-brand
+    id: first-run-goal-dont_miss
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-02-goals
+- tapOn:
+    id: first-run-goals-continue
 - extendedWaitUntil:
     visible:
-      id: pick-option-Toyota
+      id: 'first-run-car-title'
+    timeout: 15000
+- tapOn:
+    id: first-run-car-brand
+- extendedWaitUntil:
+    visible:
+      id: 'pick-brand'
     timeout: 15000
 - tapOn:
     id: pick-option-Toyota
 - extendedWaitUntil:
-    visible: 'Marca, Toyota.*'
-    timeout: 10000
-- tapOn:
-    id: first-run-vehicle-form-year
-- scrollUntilVisible:
-    element:
-      id: pick-option-2018
-    direction: DOWN
-- tapOn:
-    id: pick-option-2018
-- extendedWaitUntil:
-    visible: 'Año, 2018.*'
-    timeout: 10000
-- tapOn:
-    id: first-run-vehicle-form-model
-- extendedWaitUntil:
     visible:
-      id: pick-model
+      id: 'first-run-car-title'
     timeout: 15000
-- runFlow: fleet-search-field.yaml
-- inputText: Corolla
-# vPIC may be down: take the typed «Usar "Corolla"» row, else the listed model.
-- runFlow:
-    when:
-      visible:
-        id: pick-custom
-    commands:
-      - tapOn:
-          id: pick-custom
-- runFlow:
-    when:
-      visible:
-        id: pick-model
-      notVisible: 'Modelo, Corolla.*'
-    commands:
-      - tapOn:
-          id: pick-option-Corolla
-- extendedWaitUntil:
-    visible: 'Modelo, Corolla.*'
-    timeout: 10000
-- scrollUntilVisible:
-    element:
-      id: first-run-vehicle-form-plate
-    direction: DOWN
 - tapOn:
-    id: first-run-vehicle-form-plate
-- inputText: s3-run-01
-- pressKey: Enter
-- inputText: '30000'
-- assertVisible: '.*30,000.*'
-- tapOn:
-    id: first-run-vehicle-form-measure-km
-# The confirmation stays only the PWA's 2 s: don't spend them waiting
-# for the screen to settle.
-- tapOn:
-    id: first-run-vehicle-form-save
-    waitToSettleTimeoutMs: 500
-    retryTapIfNoChange: false
-
-# --- Saving the Vehicle ends the questions, as in the live PWA: the
-# confirmation, then Inicio on its own. The confirmation lasts the PWA's
-# 2 s, often gone before Maestro's iOS hierarchy catches it: screenshot it
-# when caught; the video always shows it, and onboarded_at in the
-# features/first-run.md query proves it saved.
-- runFlow:
-    when:
-      visible:
-        id: first-run-done-card
-        text: '.*Se guardó tu información.*'
-    commands:
-      - takeScreenshot: first-run-07-done
+    id: first-run-car-model
 - extendedWaitUntil:
     visible:
-      id: home-screen
+      id: 'pick-model'
     timeout: 30000
-- waitForAnimationToEnd
-- takeScreenshot: first-run-08-home
-
-# --- A cold start opens Inicio now: the questions don't come back.
-- stopApp
-- openLink: ${DEV_URL}
+- tapOn: 'Buscar modelo'
+- inputText: Yaris
 - extendedWaitUntil:
     visible:
-      id: home-screen
-    timeout: 60000
-- assertNotVisible:
-    id: first-run-name-field
-- takeScreenshot: first-run-09-relaunch
-
-# --- Clean up: withdraw the S3 Vehicle through Mi flota (never another one).
+      id: 'pick-option-Yaris'
+    timeout: 15000
 - tapOn:
-    id: tab-fleet
+    id: pick-option-Yaris
 - extendedWaitUntil:
     visible:
-      id: fleet-vehicle-0
-    timeout: 20000
-- runFlow: fleet-search-field.yaml
-- inputText: S3-RUN
-- extendedWaitUntil:
-    visible: '.*Toyota Corolla.*S3-RUN-01.*'
-    timeout: 10000
-- hideKeyboard
-- assertVisible:
-    id: fleet-vehicle-0
-    text: '.*S3-.*'
+      id: 'first-run-car-title'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-03-car
 - tapOn:
-    id: fleet-vehicle-0-menu
-- tapOn: 'Retirar de mi flota'
+    id: first-run-car-continue
 - extendedWaitUntil:
-    visible: 'Retirar Toyota Corolla'
-    timeout: 10000
-- tapOn: 'Retirar|RETIRAR'
+    visible:
+      id: 'first-run-paint-title'
+    timeout: 15000
+- tapOn:
+    id: first-run-paint-white
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-04-paint
+- tapOn:
+    id: first-run-paint-continue
 - extendedWaitUntil:
-    notVisible: '.*Toyota Corolla.*S3-RUN-01.*'
-    timeout: 20000
-- takeScreenshot: first-run-10-cleaned
+    visible:
+      id: 'first-run-mileage-title'
+    timeout: 30000
+- tapOn:
+    id: first-run-keypad-4
+- tapOn:
+    id: first-run-keypad-8
+- tapOn:
+    id: first-run-keypad-0
+- tapOn:
+    id: first-run-keypad-0
+- tapOn:
+    id: first-run-keypad-0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-05-mileage
+- tapOn:
+    id: first-run-mileage-continue
+- extendedWaitUntil:
+    visible:
+      id: 'first-run-weekly-title'
+    timeout: 30000
+- tapOn:
+    id: first-run-weekly-medium
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-06-weekly
+- tapOn:
+    id: first-run-weekly-continue
+- extendedWaitUntil:
+    visible:
+      id: 'first-run-recent-title'
+    timeout: 30000
+- tapOn:
+    id: first-run-recent-oil
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-07-recent
+- tapOn:
+    id: first-run-recent-continue
+- extendedWaitUntil:
+    visible:
+      id: 'first-run-level-title'
+    timeout: 30000
+- tapOn:
+    id: first-run-level-basic
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-08-level
+- runFlow:
+    when:
+      visible:
+        id: first-run-level-continue
+    commands:
+      - tapOn:
+          id: first-run-level-continue
+- extendedWaitUntil:
+    visible:
+      id: 'first-run-city-title'
+    timeout: 15000
+- tapOn:
+    id: first-run-city-0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-09-city
+- tapOn:
+    id: first-run-city-continue
+- extendedWaitUntil:
+    visible:
+      id: 'first-run-ready-title'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-10-ready
+- tapOn:
+    id: first-run-ready-continue
+- extendedWaitUntil:
+    visible:
+      id: 'first-run-notifications-title'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-11-notifications
+- tapOn:
+    id: first-run-notifications-later
+- extendedWaitUntil:
+    visible:
+      id: 'home-sentence-title'
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: primera-12-home
 - stopRecording

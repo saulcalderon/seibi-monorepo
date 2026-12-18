@@ -1,12 +1,14 @@
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import { Children, Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Linking, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { deleteAccount, signOut, useAuth } from '@/auth/session';
-import { useProfile } from '@/data/profile/queries';
+import { useProfile, useUpdateProfile } from '@/data/profile/queries';
+import { errorMessage } from '@/data/errors';
 import { levelTitle } from '@/lib/knowledge';
 import { CONTACT_EMAIL, openLegal, type LegalDocument } from '@/lib/legal';
 import { sendSentryTestError, SENTRY_TESTS_AVAILABLE, throwSentryTestCrash } from '@/lib/sentry';
@@ -16,42 +18,59 @@ import { identityFromUser, initials } from '@/shell/identity';
 import { TabScroll } from '@/shell/tab-scroll';
 import { setThemePreference, THEME_PREFERENCES, useThemePreference } from '@/theme/preference';
 import { Button } from '@/ui/button';
-import { Card, IconTile, ListRow, RowDivider, SectionHeader } from '@/ui/card';
-import { Toggle } from '@/ui/controls';
+import { Card, IconTile, RowDivider } from '@/ui/card';
 import { Segmented } from '@/ui/fields';
-import { GarageScope } from '@/ui/garage-scope';
+import { SettingRow, SettingSwitch } from '@/ui/setting-row';
 import { Text } from '@/ui/text';
 import { notify } from '@/ui/toast';
 
-import { headerName, locationSummary } from './profile-logic';
+import { headerName, noticeText } from './profile-logic';
 
 const DEV = process.env.EXPO_PUBLIC_APP_VARIANT === 'development';
 
 /**
- * Perfil (S11), opened from the header avatar inside the current tab. The
- * PWA's screen (apps/app/src/screens/Perfil.tsx) without its «Planes» card:
- * who is signed in; «Tú» (name, Knowledge level, location), each opening its
- * own sheet; «Preferencias» (notifications, «Tema»); «Legal y ayuda»;
- * sign-out and account deletion. In Seibi Dev it also links to the
- * development screens; in a preview build, Sentry's test errors.
+ * Perfil, from the avatar on Inicio: who you are, what Seibi asks you about,
+ * how it reaches you, how it looks, help, and the way out. In Seibi Dev it
+ * also links to the development screens; in a preview build, Sentry's test
+ * errors.
  */
 export function ProfileScreen() {
   return (
-    <GarageScope>
-      <TabScroll testID="profile-screen">
+    <TabScroll testID="profile-screen" headed sky={0.7}>
+      <View style={styles.content}>
         <Who />
         <You />
-        <Preferences />
-        <LegalAndHelp />
-        <Account />
+        <Notifications />
+        <Appearance />
+        <HelpAndLegal />
         {DEV ? <DevSection /> : null}
         {SENTRY_TESTS_AVAILABLE ? <SentryTest /> : null}
-      </TabScroll>
-    </GarageScope>
+        <Account />
+      </View>
+    </TabScroll>
   );
 }
 
-/** The card at the top: Google's picture or the initials, the name and the email. */
+/** A quiet title over a white card; its rows get a line between them. */
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const rows = Children.toArray(children);
+  return (
+    <View style={styles.section}>
+      <Text step="subhead" weight={500} tone="muted" heading style={styles.sectionTitle}>
+        {title}
+      </Text>
+      <Card style={styles.list}>
+        {rows.map((row, i) => (
+          <Fragment key={i}>
+            {i > 0 ? <RowDivider after="smallTile" /> : null}
+            {row}
+          </Fragment>
+        ))}
+      </Card>
+    </View>
+  );
+}
+
 function Who() {
   const { t } = useTranslation();
   const auth = useAuth();
@@ -59,164 +78,125 @@ function Who() {
   const identity = identityFromUser(auth.status === 'signed-in' ? auth.session.user : null);
   const name = headerName(profile.data, identity, t);
   return (
-    <Card testID="signed-in-as" accessible accessibilityLabel={[name, identity.email].filter(Boolean).join(', ')} style={styles.who}>
+    <View testID="signed-in-as" accessible accessibilityLabel={[name, identity.email].filter(Boolean).join(', ')} style={styles.who}>
       <View style={styles.avatar}>
         {identity.avatarUrl ? (
-          <Image source={identity.avatarUrl} style={styles.picture} accessible={false} />
+          <Image source={identity.avatarUrl} style={AVATAR} accessible={false} />
         ) : (
-          <Text step="title3" weight={700} tone="onInverse" maxFontSizeMultiplier={1}>
+          <Text step="display" family="display" maxFontSizeMultiplier={1}>
             {initials(name)}
           </Text>
         )}
       </View>
-      <View style={styles.whoText}>
-        <Text testID="profile-name" step="headline" weight={700} numberOfLines={1}>
-          {name}
+      <Text testID="profile-name" step="title1" family="display" align="center">
+        {name}
+      </Text>
+      {identity.email && identity.email !== name ? (
+        <Text step="subhead" tone="muted" align="center">
+          {identity.email}
         </Text>
-        {identity.email ? (
-          <Text step="subhead" tone="muted" numberOfLines={1}>
-            {identity.email}
-          </Text>
-        ) : null}
-      </View>
-    </Card>
+      ) : null}
+    </View>
   );
 }
 
-/** «Tú»: what Seibi knows about the person. Each row opens its sheet. */
+const AVATAR = { width: '100%', height: '100%' } as const;
+
 function You() {
   const { t } = useTranslation();
   const router = useRouter();
   const profile = useProfile().data;
   return (
-    <View style={styles.section}>
-      <SectionHeader title={t('profile.you')} />
-      <Card style={styles.list}>
-        <ListRow
-          testID="profile-name-row"
-          leading={<IconTile icon="person" size="sm" />}
-          title={t('profile.name.row')}
-          subtitle={profile?.displayName ?? t('profile.name.unset')}
-          onPress={() => router.push('/profile-name')}
-        />
-        <RowDivider />
-        <ListRow
-          testID="profile-level-row"
-          leading={<IconTile icon="knowledge" size="sm" />}
-          title={t('profile.level.row')}
-          subtitle={levelTitle(profile?.knowledgeLevel, t)}
-          onPress={() => router.push('/profile-level')}
-        />
-        <RowDivider />
-        <ListRow
-          testID="profile-location-row"
-          leading={<IconTile icon="location" size="sm" />}
-          title={t('profile.location.row')}
-          subtitle={locationSummary(profile, t)}
-          onPress={() => router.push('/profile-location')}
-        />
-      </Card>
-    </View>
-  );
-}
-
-/** «Preferencias»: notifications and «Tema». */
-function Preferences() {
-  const { t } = useTranslation();
-  const preference = useThemePreference();
-  return (
-    <View style={styles.section}>
-      <SectionHeader title={t('profile.preferences')} />
-      <Card style={styles.list}>
-        <NotificationsToggle />
-        <RowDivider />
-        <View style={styles.themeRow}>
-          <IconTile icon="theme" size="sm" />
-          <View style={styles.themeControl}>
-            <Segmented
-              testID="theme"
-              label={t('theme.label')}
-              value={preference}
-              onChange={setThemePreference}
-              options={THEME_PREFERENCES.map((value) => ({ value, label: t(`theme.${value}`) }))}
-            />
-          </View>
-        </View>
-      </Card>
-      {DEV ? <ThemeCheck /> : null}
-    </View>
+    <Section title={t('profile.you')}>
+      <SettingRow testID="profile-name-row" icon="person" title={t('profile.name.row')} value={profile?.displayName ?? t('profile.name.unset')} onPress={() => router.push('/profile-name')} />
+      <SettingRow testID="profile-level-row" icon="guide" title={t('profile.level.row')} value={levelTitle(profile?.knowledgeLevel, t)} onPress={() => router.push('/profile-level')} />
+      <SettingRow testID="profile-location-row" icon="location" title={t('profile.location.row')} value={profile?.city ?? t('profile.location.unset')} onPress={() => router.push('/profile-location')} />
+      <SettingRow testID="profile-one-row" icon="plan" title={t('one.name')} value={t('one.soon')} onPress={() => router.push('/one')} />
+    </Section>
   );
 }
 
 /**
- * «Notificaciones de avisos», the PWA's switch: on when the phone allows
- * push and `profiles.notifications_enabled` is on. Turning it on shows the
- * system prompt when the phone still can and registers this phone; off takes
- * this phone off the account and turns Reminders off (as the PWA, for every
- * device). Once the phone was told no for good, only Settings can turn it
- * on, and the switch says so.
+ * «Avisos» is on when the phone allows push and the person wants it. Turning
+ * it on shows the system's question while the phone still can; once it was
+ * told no for good, only Ajustes can, and the row opens them. How early and
+ * the day before a visit only matter while it is on.
  */
-function NotificationsToggle() {
+function Notifications() {
   const { t } = useTranslation();
-  const profile = useProfile();
+  const router = useRouter();
+  const profile = useProfile().data;
+  const update = useUpdateProfile();
   const permission = usePushPermission();
   const pushSwitch = usePushSwitch();
-  const status = pushStatus(permission.data, profile.data?.notificationsEnabled ?? true);
-
+  const status = pushStatus(permission.data, profile?.notificationsEnabled ?? true);
+  const on = status === 'on';
   return (
-    <Toggle
-      testID="profile-notifications"
-      label={t('profile.notifications.label')}
-      description={t(status === 'blocked' ? 'profile.notifications.blocked' : 'profile.notifications.description')}
-      value={status === 'on'}
-      onChange={(next) => void (next ? pushSwitch.enable() : pushSwitch.disable())}
-      disabled={pushSwitch.busy || status === 'blocked' || status === 'unknown'}
-    />
+    <Section title={t('profile.notifications.title')}>
+      {status === 'blocked' ? (
+        <SettingRow testID="profile-notifications-blocked" icon="remindersOff" title={t('profile.notifications.label')} value={t('profile.notifications.blocked')} onPress={() => void Linking.openSettings()} />
+      ) : (
+        <SettingSwitch
+          testID="profile-notifications"
+          icon="reminders"
+          title={t('profile.notifications.label')}
+          value={on}
+          onChange={(next) => void (next ? pushSwitch.enable() : pushSwitch.disable())}
+          disabled={pushSwitch.busy || status === 'unknown'}
+        />
+      )}
+      {on ? <SettingRow testID="profile-notice-row" icon="clock" title={t('profile.notice.row')} value={noticeText(profile?.noticeDistanceKm ?? 500, profile?.country, t)} onPress={() => router.push('/profile-notice')} /> : null}
+      {on ? (
+        <SettingSwitch
+          testID="profile-appointments"
+          icon="calendar"
+          title={t('profile.notifications.appointments')}
+          note={t('profile.notifications.appointmentsNote')}
+          value={profile?.notifyAppointments ?? true}
+          onChange={(notifyAppointments) => update.mutate({ notifyAppointments }, { onError: (error) => notify.error(errorMessage(error, t)) })}
+        />
+      ) : null}
+    </Section>
   );
 }
 
-/**
- * Seibi Dev only: the active theme as text, so a flow can wait for a switch.
- * It is the only part of the screen that re-renders when the theme changes
- * (`useUnistyles`); the colours everywhere else update without a render.
- */
-function ThemeCheck() {
+function Appearance() {
   const { t } = useTranslation();
-  const { rt } = useUnistyles();
   const preference = useThemePreference();
   return (
-    <Text testID="theme-check" step="footnote" family="mono" tone="muted" style={styles.themeCheck}>
-      {t('profile.themeCheck', {
-        theme: rt.themeName === 'dark' ? 'night' : 'light',
-        source: preference === 'system' ? 'system' : 'preference',
-      })}
-    </Text>
+    <Section title={t('profile.appearance')}>
+      <View style={styles.theme}>
+        <IconTile icon="appearance" size="sm" />
+        <View style={styles.grow}>
+          <Segmented testID="theme" label={t('theme.label')} value={preference} onChange={setThemePreference} options={THEME_PREFERENCES.map((value) => ({ value, label: t(`theme.${value}`) }))} />
+        </View>
+      </View>
+    </Section>
   );
 }
 
-/** «Legal y ayuda»: the Terms and Privacy Policy in the in-app browser, and Seibi's email. */
-function LegalAndHelp() {
+function HelpAndLegal() {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
-  const open = (document: LegalDocument) => void openLegal(document, theme.colors.radiant);
+  const open = (document: LegalDocument) => void openLegal(document, theme.colors.accent);
   const write = () => {
     Linking.openURL(`mailto:${CONTACT_EMAIL}`).catch(() => notify.error(t('profile.legal.mailFailed', { email: CONTACT_EMAIL })));
   };
   return (
-    <View style={styles.section}>
-      <SectionHeader title={t('profile.legal.title')} />
-      <Card style={styles.list}>
-        <ListRow testID="profile-terms" leading={<IconTile icon="document" size="sm" />} title={t('profile.legal.terms')} onPress={() => open('terms')} />
-        <RowDivider />
-        <ListRow testID="profile-privacy" leading={<IconTile icon="privacy" size="sm" />} title={t('profile.legal.privacy')} onPress={() => open('privacy')} />
-        <RowDivider />
-        <ListRow testID="profile-contact" leading={<IconTile icon="guide" size="sm" />} title={t('profile.legal.contact')} subtitle={CONTACT_EMAIL} onPress={write} />
-      </Card>
-    </View>
+    <>
+      <Section title={t('profile.help')}>
+        <SettingRow testID="profile-contact" icon="mail" title={t('profile.legal.contact')} value={CONTACT_EMAIL} onPress={write} />
+        <SettingRow testID="profile-version" icon="info" title={t('profile.version')} value={Constants.expoConfig?.version ?? ''} />
+      </Section>
+      <Section title={t('profile.legal.title')}>
+        <SettingRow testID="profile-terms" icon="document" title={t('profile.legal.terms')} onPress={() => open('terms')} />
+        <SettingRow testID="profile-privacy" icon="lock" title={t('profile.legal.privacy')} onPress={() => open('privacy')} />
+      </Section>
+    </>
   );
 }
 
-/** Sign-out and account deletion (SEI-44's), then the app's version. */
+/** Sign-out and account deletion. */
 function Account() {
   const { t } = useTranslation();
 
@@ -243,28 +223,28 @@ function Account() {
 
   return (
     <View style={styles.account}>
-      <Button testID="sign-out" variant="secondary" icon="signOut" label={t('account.signOut.action')} onPress={signOutOrSay} block />
-      <Button testID="delete-account" variant="ghostDanger" icon="delete" label={t('account.delete.action')} onPress={confirmDeleteAccount} block />
-      <Text testID="profile-version" step="caption" tone="subtle" align="center" style={styles.version}>
-        {t('profile.version', { version: Constants.expoConfig?.version ?? '' })}
-      </Text>
+      <Button testID="sign-out" variant="secondary" size="lg" label={t('account.signOut.action')} onPress={signOutOrSay} block />
+      <Button testID="delete-account" variant="ghostDanger" size="lg" label={t('account.delete.action')} onPress={confirmDeleteAccount} block />
     </View>
   );
 }
 
-/** Seibi Dev only: the development screens, which no real screen links to. */
+/** Seibi Dev only: the development screens, which no real screen links to, and the theme in use, for a flow to read. */
 function DevSection() {
   const { t } = useTranslation();
+  const { rt } = useUnistyles();
   const router = useRouter();
+  const preference = useThemePreference();
   return (
-    <View style={styles.section}>
-      <SectionHeader title={t('profile.dev')} />
-      <Card style={styles.list}>
-        <ListRow testID="open-data-check" title={t('dataCheck.open')} onPress={() => router.push('/data-check')} />
-        <RowDivider />
-        <ListRow testID="open-ui-kit" title={t('uiKit.open')} onPress={() => router.push('/ui-kit')} />
-      </Card>
-    </View>
+    <>
+      <Section title={t('profile.dev')}>
+        <SettingRow testID="open-data-check" icon="inspection" title={t('dataCheck.open')} onPress={() => router.push('/data-check')} />
+        <SettingRow testID="open-ui-kit" icon="theme" title={t('uiKit.open')} onPress={() => router.push('/ui-kit')} />
+      </Section>
+      <Text testID="theme-check" step="footnote" numeric tone="muted" style={styles.sectionTitle}>
+        {t('profile.themeCheck', { theme: rt.themeName === 'dark' ? 'night' : 'light', source: preference === 'system' ? 'system' : 'preference' })}
+      </Text>
+    </>
   );
 }
 
@@ -276,73 +256,54 @@ function SentryTest() {
     notify.success(t('profile.sentryTest.sent'));
   }
   return (
-    <View style={styles.section}>
-      <SectionHeader title={t('profile.sentryTest.title')} />
-      <Card style={styles.list}>
-        <ListRow testID="send-sentry-test-error" title={t('profile.sentryTest.action')} onPress={send} chevron={false} />
-        <RowDivider />
-        <ListRow
-          testID="throw-sentry-test-crash"
-          title={t('profile.sentryTest.crash')}
-          subtitle={t('profile.sentryTest.crashHint')}
-          onPress={throwSentryTestCrash}
-          chevron={false}
-        />
-      </Card>
-    </View>
+    <Section title={t('profile.sentryTest.title')}>
+      <SettingRow testID="send-sentry-test-error" icon="info" title={t('profile.sentryTest.action')} onPress={send} />
+      <SettingRow testID="throw-sentry-test-crash" icon="warning" title={t('profile.sentryTest.crash')} onPress={throwSentryTestCrash} />
+    </Section>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
+  grow: {
+    flex: 1,
+  },
+  content: {
+    gap: theme.space[5],
+    paddingHorizontal: theme.space[4],
+  },
   who: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.space[4],
-    padding: theme.space[5],
+    gap: theme.space[1],
   },
   avatar: {
     width: theme.size.profileAvatar,
     height: theme.size.profileAvatar,
-    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    marginBottom: theme.space[1.5],
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.inverse,
-  },
-  picture: {
-    width: '100%',
-    height: '100%',
-  },
-  whoText: {
-    flex: 1,
-    minWidth: 0,
-    gap: theme.space[0.5],
+    backgroundColor: theme.colors.surface,
   },
   section: {
-    gap: theme.space[3],
+    gap: theme.space[2],
+  },
+  sectionTitle: {
+    paddingHorizontal: theme.space[1.5],
   },
   // Rows highlight to the card's edge, so the card clips them to its corners.
   list: {
     overflow: 'hidden',
   },
-  themeRow: {
+  theme: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.space[3],
-    paddingHorizontal: theme.space[4],
-    paddingVertical: theme.space[3.5],
-  },
-  themeControl: {
-    flex: 1,
-  },
-  themeCheck: {
-    paddingHorizontal: theme.space[1],
+    paddingHorizontal: theme.space[3],
+    paddingVertical: theme.space[2.5],
   },
   account: {
     gap: theme.space[2],
-  },
-  version: {
-    paddingBottom: theme.space[2],
+    paddingTop: theme.space[1],
   },
 }));

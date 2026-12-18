@@ -21,48 +21,61 @@ export default function AppLayout() {
   usePushSync();
   useNotificationTaps();
   const { theme } = useUnistyles();
+  const ios = process.env.EXPO_OS === 'ios';
   const sheet = {
     presentation: 'formSheet',
     sheetGrabberVisible: true,
-    sheetCornerRadius: theme.radius['3xl'],
-    contentStyle: { backgroundColor: theme.colors.bg },
+    sheetCornerRadius: theme.radius.sheet,
+    contentStyle: { backgroundColor: theme.colors.surface },
   } as const;
+  /** As tall as what it holds. */
+  const fitted = { ...sheet, sheetAllowedDetents: 'fitToContents' } as const;
+  /** Nearly the whole screen, for a list or a form longer than it. */
+  const tall = { ...sheet, sheetAllowedDetents: [0.92] };
+  /** Two thirds, with room to grow for a calendar or a long list. */
+  const medium = { ...sheet, sheetAllowedDetents: [0.66, 0.92] };
+  const modal = { presentation: 'modal', contentStyle: { backgroundColor: theme.colors.bg } } as const;
   return (
-    <Stack screenOptions={{ headerShown: false }} screenLayout={sheetScreenLayout}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }} screenLayout={sheetScreenLayout}>
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="actions" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
-      {/* The Service form (S7): tall, as the PWA's sheet; record-service?vehicleId= | serviceId= | tasks=. */}
-      <Stack.Screen name="record-service" options={{ ...sheet, sheetAllowedDetents: [0.92] }} />
-      <Stack.Screen name="update-mileage" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
-      {/* «Corregir lectura» (S6): a reading row in the Vehicle's Historial. */}
-      <Stack.Screen name="correct-reading" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
-      {/* The Routine sheet (S6): a row in Uso's «Rutinas semanales» or its «Agregar rutina». */}
-      <Stack.Screen name="routine" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
-      {/* Perfil's sheets (S11): name, level and location. */}
-      <Stack.Screen name="profile-name" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
-      <Stack.Screen name="profile-level" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
-      <Stack.Screen name="profile-location" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
-      {/* Avisos' sheets (S9): a Reminder's detail, «¿Cuándo fue…?» and «Nuevo Recordatorio». */}
-      <Stack.Screen name="reminder" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
-      <Stack.Screen name="last-done" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
-      <Stack.Screen name="new-reminder" options={{ ...sheet, sheetAllowedDetents: 'fitToContents' }} />
-      {/* «Agendar Cita» (S13): the [+], the Vehicle detail and a Reminder's «Agendar». Tall, as the PWA's
-          sheet: its 14 task chips make it longer than a phone's screen, where a fitted sheet hid «Guardar Cita». */}
-      <Stack.Screen name="schedule-appointment" options={{ ...sheet, sheetAllowedDetents: [0.92] }} />
-      {/* A Service's invoice photo (S12): «Factura» on a Service's card in the Vehicle's Historial. */}
-      <Stack.Screen name="invoice" options={{ presentation: 'modal', contentStyle: { backgroundColor: theme.colors.bg } }} />
-      {/* The Vehicle form (S5): a modal with its own stack, so its pickers push inside it. */}
-      <Stack.Screen name="vehicle" options={{ presentation: 'modal', contentStyle: { backgroundColor: theme.colors.bg } }} />
-      {/* The data check and Inicio's sample screen exist in Seibi Dev (the development variant) only. */}
+      {/* [+] and what it opens. */}
+      <Stack.Screen name="actions" options={fitted} />
+      <Stack.Screen name="record-service" options={modal} />
+      <Stack.Screen name="update-mileage" options={fitted} />
+      <Stack.Screen name="schedule-appointment" options={medium} />
+      <Stack.Screen name="new-reminder" options={medium} />
+      <Stack.Screen name="vehicle" options={modal} />
+      {/* Inicio and the car's page. */}
+      <Stack.Screen name="switch-vehicle" options={fitted} />
+      <Stack.Screen name="service" options={fitted} />
+      <Stack.Screen name="invoice" options={modal} />
+      <Stack.Screen name="correct-reading" options={fitted} />
+      <Stack.Screen name="weekly-usage" options={fitted} />
+      {/* A Reminder's page, pushed over the tabs, and its sheets. */}
+      <Stack.Screen
+        name="reminder"
+        options={{
+          headerShown: true,
+          title: '',
+          headerTransparent: ios,
+          headerShadowVisible: false,
+          headerStyle: ios ? undefined : { backgroundColor: theme.colors.bg },
+          headerTintColor: theme.colors.ink,
+          headerBackButtonDisplayMode: 'minimal',
+        }}
+      />
+      <Stack.Screen name="last-done" options={fitted} />
+      <Stack.Screen name="snooze" options={fitted} />
+      <Stack.Screen name="complete-record" options={tall} />
+      {/* Perfil. */}
+      <Stack.Screen name="profile-name" options={fitted} />
+      <Stack.Screen name="profile-level" options={fitted} />
+      <Stack.Screen name="profile-location" options={fitted} />
+      <Stack.Screen name="profile-notice" options={fitted} />
+      <Stack.Screen name="one" options={modal} />
+      {/* The data check exists in Seibi Dev (the development variant) only. */}
       <Stack.Protected guard={process.env.EXPO_PUBLIC_APP_VARIANT === 'development'}>
-        <Stack.Screen
-          name="data-check"
-          options={{ headerShown: true, title: t('dataCheck.title'), headerBackButtonDisplayMode: 'minimal' }}
-        />
-        <Stack.Screen
-          name="garage-fixture"
-          options={{ headerShown: true, title: t('home.fixture.title'), headerBackButtonDisplayMode: 'minimal' }}
-        />
+        <Stack.Screen name="data-check" options={{ headerShown: true, title: t('dataCheck.title'), headerBackButtonDisplayMode: 'minimal' }} />
       </Stack.Protected>
     </Stack>
   );

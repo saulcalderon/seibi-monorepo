@@ -1,14 +1,11 @@
 // The first-run questions (Onboarding, CONTEXT.md), as plain functions: which
-// screen opens, which step comes next, what each answer saves. Ported from
-// the PWA's apps/app/src/screens/Onboarding.tsx and lib/routing.ts; the
+// screen opens, which step comes next and what each answer stands for. The
 // screens in src/app/onboarding/ only draw them.
-
-import { calibrateLevel, type KnowledgeLevel } from '@/lib/knowledge';
 
 /**
  * Where a signed-in person lands: the questions until Onboarding is finished
  * (`profiles.onboarded_at`), then Inicio. A profile that can't load opens
- * Inicio, as the PWA's `homePathFor` does: Inicio shows its own error.
+ * Inicio, which shows its own error.
  */
 export function firstRunStatus({
   signedIn,
@@ -24,27 +21,30 @@ export function firstRunStatus({
   return failed ? 'done' : 'unknown';
 }
 
-export type Step = 'name' | 'level' | 'check' | 'result' | 'location' | 'vehicle';
+const ORDER = ['name', 'goals', 'car', 'paint', 'mileage', 'weekly', 'recent', 'level', 'city', 'ready', 'notifications'] as const;
 
-/**
- * The steps in the order the PWA asks them. Its code also has a Routine, a
- * last-maintenance and a push step, but the live PWA never shows them
- * (leaving the Vehicle step goes straight to the confirmation), and the port
- * follows the live PWA. Each step's eyebrow is `onboarding.category.<step>`.
- */
-const ORDER: readonly Step[] = ['name', 'level', 'check', 'result', 'location', 'vehicle'];
+export type Step = (typeof ORDER)[number];
 
-/** The step after `from`, or `done`: «Se guardó tu información», then Inicio. The Vehicle step, added or skipped, ends the questions. */
-export function nextStep(from: Step): Step | 'done' {
-  return ORDER[ORDER.indexOf(from) + 1] ?? 'done';
+/** Steps about the car; «Lo agrego después» skips them. */
+const ABOUT_THE_CAR: readonly Step[] = ['paint', 'mileage', 'weekly', 'recent', 'ready'];
+
+export function stepsFor(withCar: boolean): readonly Step[] {
+  return withCar ? ORDER : ORDER.filter((step) => !ABOUT_THE_CAR.includes(step));
 }
 
-/** Where `step` sits among the steps: «Paso N de M» and the dots. */
-export function stepPosition(step: Step) {
-  return { index: ORDER.indexOf(step), count: ORDER.length };
+/** The step after `from`, or null after the last one. */
+export function nextStep(from: Step, withCar: boolean): Step | null {
+  const steps = stepsFor(withCar);
+  return steps[steps.indexOf(from) + 1] ?? null;
 }
 
-/** «¿Cómo te llamamos?» starts from the saved name, else the first word of the account's full name. */
+/** Where `step` sits among the steps: the bar and «3 de 11». */
+export function stepPosition(step: Step, withCar: boolean) {
+  const steps = stepsFor(withCar);
+  return { index: steps.indexOf(step), count: steps.length };
+}
+
+/** «¿Cómo te llamas?» starts from the saved name, else the first word of the account's full name. */
 export function initialName(displayName: string | null | undefined, fullName: string | null | undefined) {
   return displayName ?? fullName?.split(' ')[0] ?? '';
 }
@@ -63,12 +63,31 @@ export function canContinueCity(city: string) {
   return city.trim().length >= 2;
 }
 
+/** «¿Qué quieres lograr con Seibi?», as stored in `profiles.goals`. */
+export const GOALS = ['dont_miss', 'spend_less', 'fair_price', 'resale_history', 'understand'] as const;
+
+export type Goal = (typeof GOALS)[number];
+
 /**
- * The Knowledge level saved after the last check question: the self-assessment
- * calibrated by the right answers (`calibrateLevel`). `picked[i]` is whether
- * the answer to question `i` was right; going back and answering again
- * replaces it.
+ * «¿Qué le hiciste en los últimos 6 meses?»: each answer and the
+ * Maintenance tasks it settles. Brakes and tyres mean the parts themselves,
+ * so a check alone never quiets the Reminder to change them.
  */
-export function levelFromChecks(self: KnowledgeLevel, picked: readonly (boolean | undefined)[]): KnowledgeLevel {
-  return calibrateLevel(self, picked.filter(Boolean).length);
+export const RECENT_WORK = [
+  { id: 'oil', tasks: ['engine_oil', 'oil_filter'], icon: 'engineOil' },
+  { id: 'brakes', tasks: ['brake_pads_front', 'brake_inspection'], icon: 'brakePads' },
+  { id: 'tires', tasks: ['tires', 'tire_rotation'], icon: 'tires' },
+  { id: 'battery', tasks: ['battery'], icon: 'battery' },
+  { id: 'airFilter', tasks: ['air_filter'], icon: 'airFilter' },
+] as const;
+
+export type RecentWork = (typeof RECENT_WORK)[number]['id'];
+
+/** What to save: the tasks now chosen as done, and those unchosen since the last save as unknown again. */
+export function recentChanges(saved: readonly RecentWork[], chosen: readonly RecentWork[]) {
+  const tasksOf = (ids: readonly RecentWork[]) => RECENT_WORK.filter((work) => ids.includes(work.id)).flatMap((work) => [...work.tasks]);
+  return {
+    done: tasksOf(chosen),
+    unknown: tasksOf(saved.filter((id) => !chosen.includes(id))),
+  };
 }

@@ -4,7 +4,7 @@ import { InputError } from '../errors';
 
 import { manualReminderRow } from './rules';
 
-const input = { vehicleId: 'v1', title: '  Renovar el seguro ', dueOn: '2026-12-01', notes: '  ' };
+const input = { vehicleId: 'v1', title: '  Renovar el seguro ', dueOn: '2026-12-01', notes: '  ', repeatsYearly: false };
 
 const failure = (run: () => unknown) => {
   try {
@@ -17,7 +17,7 @@ const failure = (run: () => unknown) => {
 
 describe('manualReminderRow', () => {
   it('writes the trimmed title, the day and no notes for blank notes', () => {
-    expect(manualReminderRow(input)).toEqual({ vehicle_id: 'v1', title: 'Renovar el seguro', due_on: '2026-12-01', notes: null });
+    expect(manualReminderRow(input)).toEqual({ vehicle_id: 'v1', title: 'Renovar el seguro', due_on: '2026-12-01', notes: null, repeats_yearly: false });
   });
 
   it('needs something to remember', () => {

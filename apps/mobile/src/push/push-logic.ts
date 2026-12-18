@@ -32,12 +32,19 @@ export function showPushCard(permission: PermissionAnswer | undefined, notificat
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Where a tapped notification opens: the Vehicle in its `data.vehicleId`
- * (set by reminders-daily), inside Mi flota as any link to a Vehicle. A
- * notification without one opens nothing: the app stays where it was.
+ * Where a tapped notification opens, from the data reminders-daily puts in
+ * it: the Reminder it is about, Avisos when it told several, or the Vehicle
+ * inside Mi flota as any link to one. A notification without a Vehicle
+ * opens nothing: the app stays where it was.
  */
 export function notificationTarget(data: unknown): string | null {
-  const vehicleId = (data as { vehicleId?: unknown } | null | undefined)?.vehicleId;
+  const { vehicleId, task, reminder, screen } = (data ?? {}) as { vehicleId?: unknown; task?: unknown; reminder?: unknown; screen?: unknown };
   if (typeof vehicleId !== 'string' || !UUID.test(vehicleId)) return null;
+  if (screen === 'avisos') return '/reminders';
+  if (typeof task === 'string' && TASK.test(task)) return `/reminder?vehicleId=${vehicleId}&task=${task}`;
+  if (typeof reminder === 'string' && UUID.test(reminder)) return `/reminder?vehicleId=${vehicleId}&manual=${reminder}`;
   return vehicleLinkTarget(`/vehicle/${vehicleId}`);
 }
+
+/** A Maintenance task's code in the catalog: `engine_oil`. */
+const TASK = /^[a-z][a-z0-9_]*$/;

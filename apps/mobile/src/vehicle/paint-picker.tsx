@@ -3,33 +3,28 @@ import { Pressable, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { LIGHT_PAINTS, PAINT_CODES, type PaintCode } from '@/lib/paint';
-import { Field } from '@/ui/fields';
+import { paintHex } from '@/theme/scene';
 import { Icon } from '@/ui/icon';
 import { PressScale, usePressed } from '@/ui/press';
+import { Text } from '@/ui/text';
 
 /**
- * The Vehicle's paint: the PWA's 13 swatches, one of a group (a tap on the
- * chosen one clears it, so the paint stays optional). Each swatch says its
- * name; the chosen one has a ring and a check, so colour is never the only
- * signal.
+ * The car's paint: its name in large and the 13 swatches, one of a group.
+ * The chosen one has a ring and a check, so colour is never the only signal.
  */
-export function PaintPicker({ value, onChange, testID }: { value: PaintCode | null; onChange: (value: PaintCode | null) => void; testID?: string }) {
+export function PaintPicker({ value, onChange, testID }: { value: PaintCode | null; onChange: (value: PaintCode) => void; testID?: string }) {
   const { t } = useTranslation();
   return (
-    <Field label={t('vehicleForm.color')} optional>
+    <View style={styles.stack}>
+      <Text testID={testID ? `${testID}-name` : undefined} step="title1" family="display" align="center" tone={value ? 'ink' : 'subtle'}>
+        {value ? t(`paint.${value}`) : t('vehicleForm.choosePaint')}
+      </Text>
       <View accessibilityRole="radiogroup" accessibilityLabel={t('vehicleForm.color')} style={styles.grid} testID={testID}>
         {PAINT_CODES.map((code) => (
-          <Swatch
-            key={code}
-            code={code}
-            label={t(`paint.${code}`)}
-            selected={value === code}
-            onPress={() => onChange(value === code ? null : code)}
-            testID={testID ? `${testID}-${code}` : undefined}
-          />
+          <Swatch key={code} code={code} label={t(`paint.${code}`)} selected={value === code} onPress={() => onChange(code)} testID={testID ? `${testID}-${code}` : undefined} />
         ))}
       </View>
-    </Field>
+    </View>
   );
 }
 
@@ -38,22 +33,12 @@ function Swatch({ code, label, selected, onPress, testID }: { code: PaintCode; l
   const { pressed, pressHandlers } = usePressed();
   styles.useVariants({ selected });
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="radio"
-      accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
-      onPress={onPress}
-      hitSlop={(theme.size.target - theme.size.swatch) / 2}
-      {...pressHandlers}
-    >
+    <Pressable testID={testID} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: selected }} onPress={onPress} {...pressHandlers}>
       <PressScale pressed={pressed}>
-        {/* The ring is always drawn (transparent when not chosen), so choosing never moves the grid. */}
+        {/* The ring always takes its room, so choosing never moves the grid. */}
         <View style={styles.ring}>
-          <View style={[styles.swatch, { backgroundColor: theme.art.paint[code] }]}>
-            {selected ? (
-              <Icon name="check" size="sm" color={LIGHT_PAINTS.includes(code) ? theme.art.paintCheckOnLight : theme.art.paintCheckOnDark} fixed />
-            ) : null}
+          <View style={[styles.swatch, { backgroundColor: paintHex(code) }]}>
+            {selected ? <Icon name="check" size="sm" color={LIGHT_PAINTS.includes(code) ? theme.art.paintCheckOnLight : theme.art.paintCheckOnDark} fixed /> : null}
           </View>
         </View>
       </PressScale>
@@ -62,19 +47,23 @@ function Swatch({ code, label, selected, onPress, testID }: { code: PaintCode; l
 }
 
 const styles = StyleSheet.create((theme) => ({
+  stack: {
+    gap: theme.space[4],
+  },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: theme.space[2],
+    justifyContent: 'center',
+    gap: theme.space[1],
   },
   ring: {
-    padding: theme.size.border.focus,
+    padding: theme.space[1],
     borderRadius: theme.radius.pill,
     borderWidth: theme.size.border.focus,
     variants: {
       selected: {
-        true: { borderColor: theme.colors.radiant },
-        false: { borderColor: theme.colors.bg },
+        true: { borderColor: theme.colors.ink },
+        false: { borderColor: 'transparent' },
       },
     },
   },

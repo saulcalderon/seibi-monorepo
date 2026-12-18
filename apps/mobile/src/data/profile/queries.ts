@@ -18,6 +18,12 @@ export type Profile = {
   /** Set when Onboarding is finished; until then the app opens Onboarding. */
   onboardedAt: string | null;
   notificationsEnabled: boolean;
+  /** What they want from Seibi, from the first run (`src/onboarding/goals.ts`). */
+  goals: string[];
+  /** How far ahead of a Maintenance task the notification goes out, in km (or a week before, whichever comes first). */
+  noticeDistanceKm: number;
+  /** A notification the day before an Appointment. */
+  notifyAppointments: boolean;
 };
 
 export async function fetchProfile(userId: string): Promise<Profile> {
@@ -31,6 +37,9 @@ export async function fetchProfile(userId: string): Promise<Profile> {
     knowledgeLevel: data?.knowledge_level ?? null,
     onboardedAt: data?.onboarded_at ?? null,
     notificationsEnabled: data?.notifications_enabled ?? true,
+    goals: data?.goals ?? [],
+    noticeDistanceKm: data?.notice_distance_km ?? 500,
+    notifyAppointments: data?.notify_appointments ?? true,
   };
 }
 
@@ -45,7 +54,7 @@ export function useProfile() {
 }
 
 export type ProfilePatch = Partial<
-  Pick<Profile, 'displayName' | 'country' | 'city' | 'knowledgeLevel' | 'onboardedAt' | 'notificationsEnabled'>
+  Pick<Profile, 'displayName' | 'country' | 'city' | 'knowledgeLevel' | 'onboardedAt' | 'notificationsEnabled' | 'goals' | 'noticeDistanceKm' | 'notifyAppointments'>
 >;
 
 /** Saves part of the profile. The change shows at once and goes back if the save fails. */
@@ -62,6 +71,9 @@ export function useUpdateProfile() {
       if ('knowledgeLevel' in patch) row.knowledge_level = patch.knowledgeLevel ?? null;
       if ('onboardedAt' in patch) row.onboarded_at = patch.onboardedAt ?? null;
       if ('notificationsEnabled' in patch) row.notifications_enabled = patch.notificationsEnabled;
+      if ('goals' in patch) row.goals = patch.goals;
+      if ('noticeDistanceKm' in patch) row.notice_distance_km = patch.noticeDistanceKm;
+      if ('notifyAppointments' in patch) row.notify_appointments = patch.notifyAppointments;
       const { error } = await supabase.from('profiles').update(row).eq('user_id', userId);
       if (error) throw error;
     },
@@ -82,13 +94,9 @@ export function useUpdateProfile() {
   });
 }
 
-/** How long «Se guardó tu información» stays up before Inicio (the PWA's 2 s). */
-const CONFIRMATION_MS = 2000;
-
 /**
- * Finishes Onboarding: saves `onboarded_at`, then, once the confirmation has
- * been up its 2 s, puts it in the profile, which moves the root layout from
- * the questions to Inicio. Not optimistic, unlike `useUpdateProfile`: the
+ * Finishes Onboarding: saves `onboarded_at`, then puts it in the profile,
+ * which moves the root layout from the questions to Inicio. Not optimistic, unlike `useUpdateProfile`: the
  * questions stay open until the save lands, so a failed save can be retried
  * there instead of starting over.
  */
@@ -101,11 +109,8 @@ export function useFinishFirstRun() {
       // A refetch still running from an earlier answer must not land after this with the old profile.
       await queryClient.cancelQueries({ queryKey: profileKeys.user(userId) });
       const onboardedAt = new Date().toISOString();
-      const save = async () => {
-        const { error } = await supabase.from('profiles').update({ onboarded_at: onboardedAt }).eq('user_id', userId);
-        if (error) throw error;
-      };
-      await Promise.all([save(), new Promise((resolve) => setTimeout(resolve, CONFIRMATION_MS))]);
+      const { error } = await supabase.from('profiles').update({ onboarded_at: onboardedAt }).eq('user_id', userId);
+      if (error) throw error;
       return onboardedAt;
     },
     onSuccess: (onboardedAt) => {

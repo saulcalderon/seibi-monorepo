@@ -2,28 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { t } from '@/data/test-i18n';
 
-import { calibrateLevel, CHECK_QUESTIONS, checkOptionText, KNOWLEDGE_LEVELS, knowledgeProfile, levelTitle, taskLabel } from './knowledge';
+import { KNOWLEDGE_CHOICES, knowledgeProfile, levelChoice, levelTitle, taskLabel } from './knowledge';
 
-// Expected levels are what the PWA's apps/app/src/lib/knowledge.ts gives.
-
-describe('calibrateLevel', () => {
-  it('averages the self-assessment and the check answers, rounding down', () => {
-    const table = {
-      none: ['none', 'none', 'basic', 'basic'],
-      basic: ['none', 'basic', 'basic', 'intermediate'],
-      intermediate: ['basic', 'basic', 'intermediate', 'intermediate'],
-      advanced: ['basic', 'intermediate', 'intermediate', 'advanced'],
-    } as const;
-    for (const [self, byCorrect] of Object.entries(table)) {
-      byCorrect.forEach((level, correct) => {
-        expect(calibrateLevel(self as keyof typeof table, correct), `${self}/${correct}`).toBe(level);
-      });
-    }
-  });
-
-  it('clamps an impossible count of right answers', () => {
-    expect(calibrateLevel('advanced', 9)).toBe('advanced');
-    expect(calibrateLevel('none', -2)).toBe('none');
+describe('levelChoice', () => {
+  it("shows the PWA's four levels as three", () => {
+    expect((['none', 'basic', 'intermediate', 'advanced'] as const).map(levelChoice)).toEqual(['none', 'basic', 'advanced', 'advanced']);
+    expect(levelChoice(null)).toBe('basic');
   });
 });
 
@@ -62,26 +46,8 @@ describe('knowledgeProfile', () => {
 
 describe('copy', () => {
   it('names every level, and says so when it is unset', () => {
-    expect(KNOWLEDGE_LEVELS.map((l) => levelTitle(l, t))).toEqual([
-      'Estoy empezando',
-      'Conozco lo básico',
-      'Tengo experiencia',
-      'Tengo bastante conocimiento',
-    ]);
+    expect(KNOWLEDGE_CHOICES.map((l) => levelTitle(l, t))).toEqual(['Casi nada', 'Lo básico', 'Bastante']);
+    expect(levelTitle('intermediate', t)).toBe('Bastante');
     expect(levelTitle(null, t)).toBe('Sin definir');
-  });
-
-  it('has three check questions with exactly one right answer each', () => {
-    expect(CHECK_QUESTIONS).toHaveLength(3);
-    for (const q of CHECK_QUESTIONS) expect(q.options.filter((o) => o.correct)).toHaveLength(1);
-  });
-});
-
-describe('checkOptionText', () => {
-  it('finds the copy of every option of every check question', () => {
-    for (const q of CHECK_QUESTIONS) {
-      for (const o of q.options) expect(checkOptionText(q, o.id as never, t)).not.toMatch(/^knowledge\./);
-    }
-    expect(checkOptionText(CHECK_QUESTIONS[2], 'overheating', t)).toBe('Que el motor está sobrecalentándose');
   });
 });

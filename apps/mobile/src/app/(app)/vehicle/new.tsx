@@ -1,9 +1,6 @@
-import { useRouter } from 'expo-router';
-
 import { VehicleForm } from '@/vehicle/vehicle-form';
 
-/** «Agregar Vehículo»: the Vehicle form, empty. Saving closes it; the new Vehicle is in Mi flota. */
+/** «Agregar carro». Saving closes it, with the new car on Inicio. */
 export default function NewVehicleScreen() {
-  const router = useRouter();
-  return <VehicleForm vehicle={null} onSaved={() => router.back()} />;
+  return <VehicleForm vehicle={null} />;
 }

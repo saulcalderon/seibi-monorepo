@@ -1,9 +1,6 @@
-import { Archivo_300Light } from '@expo-google-fonts/archivo/300Light';
-import { Archivo_400Regular } from '@expo-google-fonts/archivo/400Regular';
-import { Archivo_500Medium } from '@expo-google-fonts/archivo/500Medium';
-import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold';
-import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
-import { GeistMono_400Regular } from '@expo-google-fonts/geist-mono/400Regular';
+import { IBMPlexSans_400Regular } from '@expo-google-fonts/ibm-plex-sans/400Regular';
+import { IBMPlexSans_500Medium } from '@expo-google-fonts/ibm-plex-sans/500Medium';
+import { IBMPlexSans_600SemiBold } from '@expo-google-fonts/ibm-plex-sans/600SemiBold';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -46,15 +43,11 @@ function RootLayout() {
     setSentryUser(userId);
   }, [userId]);
 
-  // The fonts docs/DESIGN.md names. Headings use Archivo 600 until Clash
-  // Display can ship without its file in this public repo (docs/PLAN.md).
+  // The one family docs/DESIGN.md names, in its three weights.
   const [loaded, error] = useFonts({
-    Archivo_300Light,
-    Archivo_400Regular,
-    Archivo_500Medium,
-    Archivo_600SemiBold,
-    Archivo_700Bold,
-    GeistMono_400Regular,
+    IBMPlexSans_400Regular,
+    IBMPlexSans_500Medium,
+    IBMPlexSans_600SemiBold,
   });
   // A font that fails to load must not keep the app on the splash forever.
   if (!(loaded || error !== null) || auth.status === 'loading') return null;

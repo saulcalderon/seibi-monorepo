@@ -1,13 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { ReminderDetailSheet } from '@/reminders/reminder-detail';
+import { ReminderScreen } from '@/reminders/reminder-screen';
 
-/**
- * A Reminder's detail (S9), a form sheet over the tabs. Params: `vehicleId`
- * and `task` (its Maintenance task code), from a Reminder row in Avisos,
- * the Vehicle detail or Inicio's «Estado».
- */
-export default function ReminderSheet() {
-  const { vehicleId, task } = useLocalSearchParams<{ vehicleId?: string; task?: string }>();
-  return <ReminderDetailSheet vehicleId={vehicleId} taskCode={task} />;
+/** A Reminder's page over the tabs: `task` for a Maintenance task of `vehicleId`, `manual` for a hand-written one. */
+export default function ReminderRoute() {
+  const { vehicleId, task, manual } = useLocalSearchParams<{ vehicleId?: string; task?: string; manual?: string }>();
+  return <ReminderScreen vehicleId={vehicleId} taskCode={task} manualId={manual} />;
 }

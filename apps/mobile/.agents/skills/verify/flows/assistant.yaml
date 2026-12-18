@@ -1,0 +1,44 @@
+# Feature: Asistente (features/assistant.md).
+# Run through scripts/verify.sh drive <ios|android> assistant.
+# It spends one of the day's AI calls unless the Estimate is cached.
+appId: ${APP_ID}
+name: A price question is answered with a range and its sources
+---
+# Signing in stays off camera: a sign-in video can show the password.
+- stopApp
+- openLink: ${DEV_URL}
+- runFlow: sign-in.yaml
+- startRecording: assistant
+- tapOn:
+    id: tab-estimates
+- extendedWaitUntil:
+    visible:
+      id: 'assistant-screen'
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: 'assistant-composer'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: asistente-01
+- tapOn:
+    id: assistant-input
+- inputText: Cuanto cuesta el cambio de aceite
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: asistente-02-typed
+- tapOn:
+    id: assistant-send
+- extendedWaitUntil:
+    visible:
+      id: 'assistant-waiting'
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: 'estimate-range'
+    timeout: 120000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: asistente-03-answer
+- stopRecording

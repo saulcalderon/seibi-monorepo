@@ -19,6 +19,8 @@ import { Text } from '@/ui/text';
 export function EmailSignIn() {
   const { t } = useTranslation();
   const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
+  // Folded away, so the screen looks as it will in the App Store.
+  const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,11 +36,9 @@ export function EmailSignIn() {
     if (result.error) setError(result.error.message);
   }
 
+  if (!open) return <Button testID="test-sign-in-open" variant="ghost" block label={t('testSignIn.title')} onPress={() => setOpen(true)} />;
   return (
     <View testID="test-sign-in" style={styles.form}>
-      <Text step="footnote" weight={600} tone="muted" align="center">
-        {t('testSignIn.title')}
-      </Text>
       <TextField
         testID="test-sign-in-email"
         label={t('testSignIn.email')}
@@ -97,8 +97,5 @@ const styles = StyleSheet.create((theme) => ({
   form: {
     alignSelf: 'stretch',
     gap: theme.space[3],
-    paddingTop: theme.space[4],
-    borderTopWidth: theme.size.border.thin,
-    borderTopColor: theme.colors.line,
   },
 }));

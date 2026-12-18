@@ -1,7 +1,5 @@
-// The Intro (S2) as plain functions: when it opens, when it is done, what
-// its buttons do. Ported from the PWA's apps/app/src/lib/routing.ts
-// (`pathAfterSplash`, `markIntroDone`) and screens/Intro.tsx; the screen in
-// src/intro/intro-screen.tsx only draws them.
+// The Intro as plain functions: when it opens, when it is done, what its
+// buttons do. The screen in src/intro/intro-screen.tsx only draws them.
 
 import type { AuthState } from '@/auth/session';
 
@@ -20,7 +18,7 @@ export function introOpen({ auth, introDone }: IntroGate): boolean {
 }
 
 /**
- * A session marks the Intro done, as the PWA's splash does: someone already
+ * A session marks the Intro done, because someone already
  * signed in never needs it, and after a sign-out Login opens, not the Intro.
  * True only when there is something to write.
  */
@@ -30,9 +28,15 @@ export function introDoneBySession({ auth, introDone }: IntroGate): boolean {
 
 /**
  * The main button goes to the next slide, and on the last one («Empezar»)
- * ends the Intro. «Saltar» shows on every slide but the last, as in the PWA.
+ * ends the Intro. «Saltar» shows on every slide but the last.
  */
 export function slideControls(index: number, count: number): { next: number | 'finish'; skip: boolean } {
   const last = index >= count - 1;
   return { next: last ? 'finish' : index + 1, skip: !last };
+}
+
+/** The page a paging scroll view rests on at `x`. */
+export function pageAt(x: number, width: number, count: number): number {
+  if (width <= 0) return 0;
+  return Math.min(count - 1, Math.max(0, Math.round(x / width)));
 }

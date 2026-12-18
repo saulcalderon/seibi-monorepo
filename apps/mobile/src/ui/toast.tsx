@@ -9,7 +9,7 @@ const DURATION = 3200;
 
 /**
  * The toasts' host, mounted once at the root (`UIProvider`). Toasts keep the
- * PWA's look: an inverse pill for success, the «Vencido» red for errors,
+ * look of the app: a black pill for success, the «Vencido» red for errors,
  * with the text in `onInverse` on both (AA in every palette). With Reduce
  * Motion on, sonner-native shows and hides them without sliding.
  */
@@ -29,7 +29,7 @@ export function Toaster() {
       toastOptions={{
         style: {
           backgroundColor: theme.colors.inverse,
-          borderRadius: theme.radius.xl,
+          borderRadius: theme.radius.card,
           borderCurve: 'continuous',
           boxShadow: theme.shadow.float,
           paddingHorizontal: theme.space[4],
@@ -50,9 +50,9 @@ export function Toaster() {
  * find it on screen. Pass text from `t()`.
  */
 export const notify = {
-  success(message: string) {
-    sonner.success(message);
-    AccessibilityInfo.announceForAccessibility(message);
+  success(message: string, detail?: string) {
+    sonner.success(message, { description: detail });
+    AccessibilityInfo.announceForAccessibility([message, detail].filter(Boolean).join('. '));
   },
   error(message: string) {
     sonner.error(message);

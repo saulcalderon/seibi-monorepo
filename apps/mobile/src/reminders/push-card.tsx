@@ -32,7 +32,7 @@ export function PushCard() {
     <Card style={styles.card} testID="avisos-push">
       <IconTile icon="remindersOn" />
       <View style={styles.text}>
-        <Text step="subhead" weight={700}>
+        <Text step="subhead" weight={600}>
           {t('reminders.push.title')}
         </Text>
         <Text step="footnote" tone="muted">

@@ -248,7 +248,7 @@ const styles = StyleSheet.create((theme) => ({
     boxShadow: theme.shadow.card,
   },
   title: {
-    ...theme.type.callout,
+    ...theme.type.body,
     fontFamily: theme.fonts.sans[600],
     color: theme.colors.ink,
   },
@@ -273,7 +273,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space[2],
   },
   input: {
-    ...theme.type.callout,
+    ...theme.type.body,
     flex: 1,
     // 44 pt: the minimum touch target (docs/DESIGN.md → Accessibility).
     minHeight: theme.space[11],
@@ -293,7 +293,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   mono: {
     ...theme.type.footnote,
-    fontFamily: theme.fonts.mono,
+    fontFamily: theme.fonts.sans[500],
     color: theme.colors.ink,
   },
 }));

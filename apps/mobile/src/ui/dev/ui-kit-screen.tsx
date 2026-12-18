@@ -3,7 +3,7 @@ import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { formatDate } from '@/lib/date';
 import { setThemePreference, useThemePreference, type ThemePreference } from '@/theme/preference';
@@ -16,15 +16,13 @@ import { EmptyState, ErrorState, ListRowSkeleton, ProgressBar, SkeletonGroup, St
 import { MileageField, NumberField, Segmented, TextAreaField, TextField } from '@/ui/fields';
 import { KEYBOARD_DISMISS } from '@/ui/form';
 import { Icon, icons, type IconName } from '@/ui/icon';
-import { Logo } from '@/ui/logo';
-import { BODY_TYPES, Silhouette } from '@/ui/silhouette';
 import { Text, TextFitContext, type TextTone } from '@/ui/text';
 import { createTextFitStore, type TextFitStore } from '@/ui/text-fit';
 import { confirm, notify } from '@/ui/toast';
 
 const STEPS = Object.keys(typeScale) as TypeStep[];
-const TONES: TextTone[] = ['ink', 'muted', 'subtle', 'radiant', 'ok', 'soon', 'overdue', 'unknown'];
-const TILE_TONES: TileTone[] = ['neutral', 'radiant', 'ok', 'soon', 'overdue', 'unknown'];
+const TONES: TextTone[] = ['ink', 'muted', 'subtle', 'accent', 'ok', 'soon', 'overdue', 'unknown'];
+const TILE_TONES: TileTone[] = ['neutral', 'accent', 'ok', 'soon', 'overdue', 'unknown'];
 const ICON_NAMES = Object.keys(icons) as IconName[];
 const STATUSES = [
   { status: 'ok', value: 0.3 },
@@ -65,7 +63,6 @@ export function UIKitScreen() {
         <StatesSection />
         <LoadingSection />
         <AlertsSection />
-        <BrandSection />
         {/* Last: the icon grid is the longest section, so flows reach the others sooner. */}
         <IconsSection />
         {/* The fit check again, so a flow that ends down here reads it without the long way up. */}
@@ -87,13 +84,13 @@ function Checks({ fit }: { fit: TextFitStore }) {
   const preference = useThemePreference();
   return (
     <View style={styles.checks}>
-      <Text testID="kit-theme-check" step="caption" family="mono" tone="muted">
+      <Text testID="kit-theme-check" step="caption" numeric tone="muted">
         {t('uiKit.checks.theme', { theme: rt.themeName === 'dark' ? 'night' : 'light', source: preference === 'system' ? 'system' : 'preference' })}
       </Text>
-      <Text testID="kit-motion-check" step="caption" family="mono" tone="muted">
+      <Text testID="kit-motion-check" step="caption" numeric tone="muted">
         {t('uiKit.checks.motion', { motion: reduced ? 'reduced' : 'full' })}
       </Text>
-      <Text testID="kit-text-check" step="caption" family="mono" tone="muted">
+      <Text testID="kit-text-check" step="caption" numeric tone="muted">
         {t('uiKit.checks.text', { scale: rt.fontScale.toFixed(2) })}
       </Text>
       <FitCheck fit={fit} testID="kit-fit-check" />
@@ -106,7 +103,7 @@ function FitCheck({ fit, testID }: { fit: TextFitStore; testID: string }) {
   const { t } = useTranslation();
   const cut = useSyncExternalStore(fit.subscribe, fit.misfits);
   return (
-    <Text testID={testID} step="caption" family="mono" tone="muted">
+    <Text testID={testID} step="caption" numeric tone="muted">
       {t('uiKit.checks.fit', {
         result: cut.length === 0 ? t('uiKit.checks.fitOk') : t('uiKit.checks.fitCut', { count: cut.length, texts: cut.join(' | ') }),
       })}
@@ -138,7 +135,7 @@ function TypeSection() {
       <Text step="title1" family="display" heading>
         {t('uiKit.type.display')}
       </Text>
-      <Text step="callout" family="mono">
+      <Text step="headline" numeric>
         {t('uiKit.type.mono')}
       </Text>
       <View style={styles.wrap}>
@@ -163,7 +160,7 @@ function IconsSection() {
         {ICON_NAMES.map((name) => (
           <View key={name} style={styles.iconCell}>
             <Icon name={name} size="lg" />
-            <Text step="caption" family="mono" tone="muted" align="center" numberOfLines={1} adjustsFontSizeToFit>
+            <Text step="caption" numeric tone="muted" align="center" numberOfLines={1} adjustsFontSizeToFit>
               {name}
             </Text>
           </View>
@@ -204,7 +201,7 @@ function ButtonsSection() {
         <IconButton icon="edit" variant="secondary" label={t('uiKit.buttons.edit')} onPress={press} />
         <IconButton icon="add" variant="inverse" label={t('uiKit.buttons.add')} onPress={press} />
       </View>
-      <Text testID="kit-button-presses" step="footnote" family="mono" tone="muted">
+      <Text testID="kit-button-presses" step="footnote" numeric tone="muted">
         {t('uiKit.buttons.presses', { count: presses })}
       </Text>
     </Section>
@@ -238,7 +235,7 @@ function ChipsSection() {
       <View style={styles.wrap}>
         <Chip icon="vehicle" label={t('uiKit.sections.chips')} />
       </View>
-      <Text testID="kit-chip-check" step="footnote" family="mono" tone="muted">
+      <Text testID="kit-chip-check" step="footnote" numeric tone="muted">
         {t('uiKit.chips.selected', { filter })}
       </Text>
     </Section>
@@ -287,15 +284,15 @@ function CardsSection() {
         <RowDivider />
         <ListRow
           title={t('uiKit.cards.odometer')}
-          leading={<IconTile icon="mileage" tone="radiant" />}
+          leading={<IconTile icon="mileage" tone="accent" />}
           trailing={
-            <Text step="body" family="mono">
+            <Text step="body" numeric>
               {t('uiKit.cards.odometerValue')}
             </Text>
           }
         />
       </Card>
-      <Text testID="kit-row-check" step="footnote" family="mono" tone="muted">
+      <Text testID="kit-row-check" step="footnote" numeric tone="muted">
         {t('uiKit.cards.rowPressed', { row: row || t('uiKit.cards.rowNone') })}
       </Text>
       <Text step="footnote" weight={600} tone="muted">
@@ -392,7 +389,7 @@ function NativeSection() {
       <DateField testID="kit-date" label={t('uiKit.native.date')} value={date} onChange={setDate} />
       <View style={styles.menuRow}>
         <MenuButton testID="kit-menu" label={t('uiKit.native.menu')} actions={actions} onAction={(id) => setAction(actions.find((item) => item.id === id)?.title ?? id)} />
-        <Text testID="kit-menu-check" step="footnote" family="mono" tone="muted" style={styles.flex}>
+        <Text testID="kit-menu-check" step="footnote" numeric tone="muted" style={styles.flex}>
           {action ? t('uiKit.native.menuChosen', { action }) : t('uiKit.native.menuNone')}
         </Text>
       </View>
@@ -407,7 +404,7 @@ function NativeSection() {
           { value: 'night', label: t('theme.night') },
         ]}
       />
-      <Text testID="kit-native-check" step="footnote" family="mono" tone="muted">
+      <Text testID="kit-native-check" step="footnote" numeric tone="muted">
         {t('uiKit.native.values', { type: typeLabel, toggle: notifications ? t('uiKit.native.on') : t('uiKit.native.off'), date: formatDate(date) })}
       </Text>
     </Section>
@@ -439,7 +436,7 @@ function StatesSection() {
       <Card>
         <ErrorState testID="kit-error" onRetry={() => setRetries((count) => count + 1)} />
       </Card>
-      <Text testID="kit-retry-check" step="footnote" family="mono" tone="muted">
+      <Text testID="kit-retry-check" step="footnote" numeric tone="muted">
         {t('uiKit.states.retries', { count: retries })}
       </Text>
     </Section>
@@ -479,7 +476,7 @@ function LoadingSection() {
           </View>
         )}
       </Card>
-      <Text testID="kit-loading-check" step="footnote" family="mono" tone="muted">
+      <Text testID="kit-loading-check" step="footnote" numeric tone="muted">
         {t('uiKit.loading.heights', { content: measured(heights.content), loading: measured(heights.loading) })}
       </Text>
     </Section>
@@ -512,47 +509,9 @@ function AlertsSection() {
           )
         }
       />
-      <Text testID="kit-confirm-check" step="footnote" family="mono" tone="muted">
+      <Text testID="kit-confirm-check" step="footnote" numeric tone="muted">
         {answer === null ? t('uiKit.alerts.none') : answer ? t('uiKit.alerts.confirmed') : t('uiKit.alerts.cancelled')}
       </Text>
-    </Section>
-  );
-}
-
-function BrandSection() {
-  const { t } = useTranslation();
-  const { theme } = useUnistyles();
-  return (
-    <Section id="brand" title={t('uiKit.sections.brand')}>
-      <View style={styles.logos}>
-        <Logo size="sm" testID="kit-logo" />
-        <Logo size="md" />
-        <Logo size="lg" />
-      </View>
-      <View style={styles.wrap}>
-        <ScopedTheme name="light">
-          <View style={styles.logoSurface}>
-            <Logo size="md" surface="light" />
-            <Text step="caption">{t('uiKit.brand.onLight')}</Text>
-          </View>
-        </ScopedTheme>
-        <ScopedTheme name="dark">
-          <View style={styles.logoSurface}>
-            <Logo size="md" surface="dark" />
-            <Text step="caption">{t('uiKit.brand.onDark')}</Text>
-          </View>
-        </ScopedTheme>
-      </View>
-      <View style={styles.wrap}>
-        {BODY_TYPES.map((bodyType) => (
-          <View key={bodyType} style={styles.silhouette}>
-            <Silhouette bodyType={bodyType} width={theme.size.silhouette.sm} testID={`kit-silhouette-${bodyType}`} />
-            <Text step="caption" tone="muted" align="center">
-              {t(`vehicle.bodyTypes.${bodyType}`)}
-            </Text>
-          </View>
-        ))}
-      </View>
     </Section>
   );
 }
@@ -604,23 +563,5 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.space[3],
-  },
-  logos: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: theme.space[6],
-  },
-  logoSurface: {
-    alignItems: 'center',
-    gap: theme.space[2],
-    padding: theme.space[4],
-    borderRadius: theme.radius.xl,
-    borderCurve: 'continuous',
-    backgroundColor: theme.colors.surface,
-    boxShadow: theme.shadow.card,
-  },
-  silhouette: {
-    alignItems: 'center',
-    gap: theme.space[1],
   },
 }));

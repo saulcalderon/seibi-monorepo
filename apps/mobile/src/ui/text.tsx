@@ -2,23 +2,23 @@ import { createContext, useContext, useEffect, useId, useRef, type ReactNode } f
 import { Platform, Text as RNText, type TextProps as RNTextProps } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { typeScale, type TypeStep } from '@/theme/tokens';
+import type { TypeStep } from '@/theme/tokens';
 
 import { textFits, type DrawnLine, type TextFitStore } from './text-fit';
 
-/** Text colours. Each maps to the role that passes AA as text (`radiant` → `radiantText`). */
+/** Text colours. Each maps to the role that passes AA as text (`accent` → `accentText`). */
 export type TextTone =
   | 'ink'
   | 'muted'
   | 'subtle'
-  | 'radiant'
+  | 'accent'
   | 'ok'
   | 'soon'
   | 'overdue'
   | 'unknown'
   | 'onInverse'
   | 'onInverseMuted'
-  | 'onRadiant'
+  | 'onAccent'
   /** The screen's background colour, as text on an `ink` fill: the primary button's label. */
   | 'bg';
 
@@ -26,13 +26,15 @@ export interface TextProps extends RNTextProps {
   /** A step of the type scale (docs/DESIGN.md → Type). */
   step?: TypeStep;
   /**
-   * `display` for headings, `sans` for everything else, `mono` for numbers.
+   * `display` for headings, `sans` for everything else.
    * `system` is the platform's own font at medium weight (SF Pro, Roboto),
    * only where a third party's brand rules ask for it (Google's sign-in button).
    */
-  family?: 'display' | 'sans' | 'mono' | 'system';
-  /** Archivo's weight. Ignored by `display` (600), `mono` (400) and `system` (500). */
-  weight?: 300 | 400 | 500 | 600 | 700;
+  family?: 'display' | 'sans' | 'system';
+  /** Tabular figures, so numbers line up and don't jump while they change. */
+  numeric?: boolean;
+  /** IBM Plex Sans' weight. Ignored by `display` (600) and `system` (500). */
+  weight?: 400 | 500 | 600;
   tone?: TextTone;
   align?: 'left' | 'center' | 'right';
   /** Marks the text as a heading for VoiceOver and TalkBack. */
@@ -62,6 +64,7 @@ const HANG = Platform.OS === 'android';
 export function Text({
   step = 'body',
   family = 'sans',
+  numeric = false,
   weight = 400,
   tone = 'ink',
   align,
@@ -73,7 +76,7 @@ export function Text({
   onTextLayout,
   ...rest
 }: TextProps) {
-  styles.useVariants({ step, family, weight: family === 'sans' ? weight : undefined, tone, align });
+  styles.useVariants({ step, family, weight: family === 'sans' ? weight : undefined, numeric, tone, align });
   const nested = useContext(InText);
   const store = useContext(TextFitContext);
   const fit = useFitCheck(nested ? null : store, !rest.adjustsFontSizeToFit);
@@ -137,50 +140,33 @@ function useFitCheck(store: TextFitStore | null, widths: boolean) {
   };
 }
 
-/** `display` tracks tighter, by the same em at every step: one compound variant per step. */
-const STEPS = Object.keys(typeScale) as TypeStep[];
-
 const styles = StyleSheet.create((theme) => ({
   text: {
     variants: {
-      step: {
-        caption: theme.type.caption,
-        footnote: theme.type.footnote,
-        subhead: theme.type.subhead,
-        body: theme.type.body,
-        callout: theme.type.callout,
-        headline: theme.type.headline,
-        title3: theme.type.title3,
-        title2: theme.type.title2,
-        title1: theme.type.title1,
-        largeTitle: theme.type.largeTitle,
-        display: theme.type.display,
-      },
+      step: theme.type,
       family: {
         display: { fontFamily: theme.fonts.display },
         sans: {},
-        mono: { fontFamily: theme.fonts.mono, fontVariant: ['tabular-nums'] },
         system: { fontWeight: '500' },
       },
       weight: {
-        300: { fontFamily: theme.fonts.sans[300] },
         400: { fontFamily: theme.fonts.sans[400] },
         500: { fontFamily: theme.fonts.sans[500] },
         600: { fontFamily: theme.fonts.sans[600] },
-        700: { fontFamily: theme.fonts.sans[700] },
       },
+      numeric: { true: { fontVariant: ['tabular-nums'] }, false: {} },
       tone: {
         ink: { color: theme.colors.ink },
         muted: { color: theme.colors.muted },
         subtle: { color: theme.colors.subtle },
-        radiant: { color: theme.colors.radiantText },
+        accent: { color: theme.colors.accentText },
         ok: { color: theme.colors.okText },
         soon: { color: theme.colors.soonText },
         overdue: { color: theme.colors.overdueText },
         unknown: { color: theme.colors.unknownText },
         onInverse: { color: theme.colors.onInverse },
         onInverseMuted: { color: theme.colors.onInverseMuted },
-        onRadiant: { color: theme.colors.onRadiant },
+        onAccent: { color: theme.colors.onAccent },
         bg: { color: theme.colors.bg },
       },
       align: {
@@ -189,13 +175,8 @@ const styles = StyleSheet.create((theme) => ({
         right: { textAlign: 'right' },
       },
     },
-    compoundVariants: STEPS.map((name) => ({
-      family: 'display' as const,
-      step: name,
-      styles: { letterSpacing: theme.type[name].fontSize * theme.displayTracking },
-    })),
   },
-  // Archivo whatever the family (GeistMono's space is three times wider), and no tracking of its own:
+  // The regular weight whatever the family, and no tracking of its own:
   // a display heading's negative tracking would eat the space.
   hang: {
     fontFamily: theme.fonts.sans[400],

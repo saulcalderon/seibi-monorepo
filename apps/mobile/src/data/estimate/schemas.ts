@@ -17,6 +17,8 @@ export const estimateResult = z.object({
   includes: z.array(z.string()),
   factors: z.array(z.string()),
   confidence: z.enum(['low', 'medium', 'high']),
+  /** The part to ask for by its number. Estimates saved before the redesign have none. */
+  part: z.object({ name: z.string(), number: z.string() }).nullish(),
   sources: z.array(source),
 });
 

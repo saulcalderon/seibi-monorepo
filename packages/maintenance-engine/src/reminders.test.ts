@@ -386,3 +386,29 @@ describe('effectiveSchedule', () => {
     ])
   })
 })
+
+describe('stated usage and distance snoozes', () => {
+  const today = '2026-12-17'
+  const schedule = [{ taskCode: 'engine_oil', distanceKm: 5000, months: null }]
+  const events = [{ taskCode: 'engine_oil', performedOn: '2026-11-01', reading: 10_000 }]
+  const base = { measure: 'km' as const, schedule, events, routines: [], today }
+  const one = [{ reading: 12_000, recordedOn: today }]
+  const two = [{ reading: 11_000, recordedOn: '2026-12-07' }, ...one]
+
+  it('uses what the person said until the readings can tell', () => {
+    const stated = { perWeek: 210, fixed: false }
+    expect(computeReminders({ ...base, readings: one, stated }).usage).toEqual({ perDay: 30, source: 'stated' })
+    expect(computeReminders({ ...base, readings: two, stated }).usage).toEqual({ perDay: 100, source: 'readings' })
+  })
+  it('lets a corrected estimate win over the readings', () => {
+    const stated = { perWeek: 210, fixed: true }
+    expect(computeReminders({ ...base, readings: two, stated }).usage).toEqual({ perDay: 30, source: 'stated' })
+  })
+  it('stays snoozed until the odometer reaches the number', () => {
+    const state = { taskCode: 'engine_oil', lastUnknown: false, snoozedUntil: null }
+    const at = (snoozedUntilReading: number) =>
+      computeReminders({ ...base, readings: one, states: [{ ...state, snoozedUntilReading }] }).reminders[0].snoozed
+    expect(at(12_500)).toBe(true)
+    expect(at(12_000)).toBe(false)
+  })
+})

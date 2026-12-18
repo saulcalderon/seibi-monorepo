@@ -45,6 +45,7 @@ export function deriveVehicle(v: VehicleRecord, tasks: readonly MaintenanceTask[
     events,
     routines: v.routines,
     states: v.states,
+    stated: v.weeklyDistance ? { perWeek: v.weeklyDistance, fixed: v.weeklyDistanceFixed } : null,
     today,
   });
   const current = currentOdometer(readings);
@@ -65,6 +66,9 @@ export function deriveVehicle(v: VehicleRecord, tasks: readonly MaintenanceTask[
     upcomingAppointments: v.appointments
       .filter((a) => !a.canceledAt && !a.serviceId && a.scheduledOn >= today)
       .sort((a, b) => (a.scheduledOn < b.scheduledOn ? -1 : 1)),
+    pastAppointments: v.appointments
+      .filter((a) => !a.canceledAt && !a.serviceId && a.scheduledOn < today)
+      .sort((a, b) => (a.scheduledOn < b.scheduledOn ? 1 : -1)),
     scheduleSource: v.schedule?.status === 'ready' ? 'model' : v.schedule?.status === 'pending' ? 'pending' : 'general',
   };
 }

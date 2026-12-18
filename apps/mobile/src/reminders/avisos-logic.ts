@@ -1,132 +1,60 @@
-// The decisions behind Avisos (S9, SEI-64) as plain functions, ported from
-// the PWA's screens/Avisos.tsx, components/ReminderDetail.tsx,
-// components/UnknownTasks.tsx and forms/SmallForms.tsx (LastDoneForm) as of
-// 6e3b818. The Reminders themselves come from the engine; nothing here
-// re-derives a status.
-import { addDays, addMonths } from '@seibi/maintenance-engine/days';
-import type { Reminder, VehicleHealth } from '@seibi/maintenance-engine/reminders';
+// What Avisos lists, as plain functions: one car or all of them together.
+import type { Appointment, VehicleView } from '@/data/garage/types';
+import { recordProgress } from '@/vehicle-detail/detail-logic';
 
-import { byUrgency } from '@/data/garage/derive';
-import type { VehicleView } from '@/data/garage/types';
-import { COMMON_TASKS, type MaintenanceTask } from '@/data/task/catalog';
+import { dueItems, snoozedItems, type DueItem } from './due';
 
-/** Soonest expected first; a Reminder with no expected day goes last. */
-const byExpected = (a: Reminder, b: Reminder) => ((a.expectedOn ?? '9999') < (b.expectedOn ?? '9999') ? -1 : 1);
+export interface Entry {
+  item: DueItem;
+  vehicle: VehicleView;
+}
 
-export type ReminderGroups = {
-  overdue: Reminder[];
-  soon: Reminder[];
-  ok: Reminder[];
-  /** «Pospuestos»: snoozed, whatever their status, except unknown ones. */
-  snoozed: Reminder[];
-  /** «Completa tu historial»: no last time known. */
-  unknown: Reminder[];
-};
+export interface VisitEntry {
+  appointment: Appointment;
+  vehicle: VehicleView;
+}
 
-/** One Vehicle's Reminders by the group Avisos shows them in. */
-export function groupReminders(reminders: readonly Reminder[]): ReminderGroups {
-  const awake = (status: Reminder['status']) => reminders.filter((r) => !r.snoozed && r.status === status).sort(byExpected);
+export interface Avisos {
+  /** «¿Ya fuiste al taller?»: the day went by and nothing was recorded. */
+  past: VisitEntry[];
+  overdue: Entry[];
+  /** Due soon, and the hand-written ones with their day. */
+  coming: Entry[];
+  visits: VisitEntry[];
+  /** Unknown and up to date. */
+  later: Entry[];
+  snoozed: Entry[];
+  /** Cars whose record still has something to tell. */
+  incomplete: { vehicle: VehicleView; progress: number }[];
+}
+
+const RANK = { overdue: 0, soon: 1, personal: 2, ok: 3, unknown: 4 } as const;
+const when = ({ item }: Entry) => item.manual?.dueOn ?? item.reminder?.expectedOn ?? '9999';
+
+/** Cars mixed by how soon each thing comes, whichever car it belongs to. */
+const sorted = (entries: Entry[]) => entries.sort((a, b) => RANK[a.item.status] - RANK[b.item.status] || when(a).localeCompare(when(b)));
+
+export function avisos(vehicles: readonly VehicleView[], today?: string): Avisos {
+  const all = sorted(vehicles.flatMap((vehicle) => dueItems(vehicle, today).map((item) => ({ item, vehicle }))));
   return {
-    overdue: awake('overdue'),
-    soon: awake('soon'),
-    ok: awake('ok'),
-    snoozed: reminders.filter((r) => r.snoozed && r.status !== 'unknown').sort(byExpected),
-    unknown: reminders.filter((r) => r.status === 'unknown'),
+    past: vehicles.flatMap((vehicle) => vehicle.pastAppointments.map((appointment) => ({ vehicle, appointment }))),
+    overdue: all.filter((e) => e.item.status === 'overdue'),
+    coming: all.filter((e) => e.item.status === 'soon' || e.item.status === 'personal'),
+    visits: vehicles
+      .flatMap((vehicle) => vehicle.upcomingAppointments.map((appointment) => ({ vehicle, appointment })))
+      .sort((a, b) => a.appointment.scheduledOn.localeCompare(b.appointment.scheduledOn)),
+    later: all.filter((e) => e.item.status === 'ok' || e.item.status === 'unknown'),
+    snoozed: vehicles.flatMap((vehicle) => snoozedItems(vehicle).map((item) => ({ item, vehicle }))),
+    incomplete: vehicles.map((vehicle) => ({ vehicle, progress: recordProgress(vehicle) })).filter((v) => v.progress < 100),
   };
 }
 
-export type VehicleBadge = { kind: 'pending'; count: number } | { kind: 'noData' } | { kind: 'ok' };
-
-/** The word beside the Vehicle's name: «N por atender» (overdue, not snoozed), «Sin datos» or «Al día». */
-export function vehicleBadge({ overdue, health }: { overdue: number; health: VehicleHealth }): VehicleBadge {
-  if (overdue > 0) return { kind: 'pending', count: overdue };
-  return health === 'unknown' ? { kind: 'noData' } : { kind: 'ok' };
+/** Nothing asks for anything: only then does «Todo al día» show. A car Seibi knows nothing about is not up to date. */
+export function allClear({ past, overdue, coming, later }: Avisos): boolean {
+  return past.length === 0 && overdue.length === 0 && !coming.some((e) => e.item.status === 'soon') && later.some((e) => e.item.status === 'ok');
 }
 
-/** «Nada pendiente»: nothing overdue or soon, and no Appointment or hand-written Reminder open. */
-export function nothingPending(groups: ReminderGroups, agenda: number) {
-  return groups.overdue.length === 0 && groups.soon.length === 0 && agenda === 0;
-}
-
-/** The snoozes the Reminder detail offers, in days (the PWA's «Posponer 7 días» and «Posponer 30 días»). */
-export const SNOOZE_DAYS = [7, 30] as const;
-
-/**
- * What the detail offers about snoozing: «Reactivar aviso» when it is
- * snoozed, «Posponer» while it is overdue or soon, nothing otherwise.
- */
-export function snoozeOffer(reminder: Pick<Reminder, 'snoozed' | 'status'>): 'restore' | 'snooze' | null {
-  if (reminder.snoozed) return 'restore';
-  return reminder.status === 'overdue' || reminder.status === 'soon' ? 'snooze' : null;
-}
-
-/** The `reminder_states` change: snoozed until today + `days`, or cleared with `null`. */
-export function snoozePatch(days: number | null, today: string) {
-  return { snoozed_until: days == null ? null : addDays(today, days) };
-}
-
-/**
- * «Completa tu historial»: the unknown tasks as chips, the ones people know
- * best first (COMMON_TASKS), then the catalog's order; the first `initial`
- * until «Ver N más» (`more`) opens the rest. `dontKnow` counts the «No sé»
- * answers, which the card asks to check at the next Service.
- */
-export function historyPrompt(
-  unknown: readonly Reminder[],
-  tasks: ReadonlyMap<string, Pick<MaintenanceTask, 'sortOrder'>>,
-  initial: number,
-  showAll: boolean,
-) {
-  const rank = (code: string) => {
-    const i = COMMON_TASKS.indexOf(code);
-    return i === -1 ? COMMON_TASKS.length + (tasks.get(code)?.sortOrder ?? 0) : i;
-  };
-  const ordered = [...unknown].sort((a, b) => rank(a.taskCode) - rank(b.taskCode));
-  return {
-    shown: showAll ? ordered : ordered.slice(0, initial),
-    more: Math.max(0, unknown.length - initial),
-    dontKnow: unknown.filter((r) => r.unknownReason === 'dont_know').length,
-  };
-}
-
-/**
- * «¿Cuándo fue la última vez?»'s rough answers, each remembered as that many
- * months back (the PWA's APPROX): «Hace menos de 1 mes» is today, «Hace más
- * de un año» 15 months back. The words are es.json `reminders.lastDone.ranges.<key>`.
- */
-export const LAST_DONE_RANGES = [
-  { key: 'underMonth', months: 0 },
-  { key: 'oneToThree', months: 2 },
-  { key: 'threeToSix', months: 4 },
-  { key: 'sixToTwelve', months: 9 },
-  { key: 'overYear', months: 15 },
-] as const;
-
-export type LastDoneRange = (typeof LAST_DONE_RANGES)[number];
-
-/**
- * The `reminder_states` change for a remembered last time: a rough range or
- * an exact day, with the odometer then when known. It is not a Service and
- * has no Mileage reading (CONTEXT.md → Reminder).
- */
-export function rememberedPatch(when: LastDoneRange | string, today: string, reading: number | null) {
-  return {
-    last_unknown: false,
-    remembered_on: typeof when === 'string' ? when : addMonths(today, -when.months),
-    remembered_reading: reading == null ? null : Math.round(reading),
-  };
-}
-
-/** «No sé»: Seibi stops asking and suggests checking it at the next Service. */
-export const DONT_KNOW_PATCH = { last_unknown: true, remembered_on: null, remembered_reading: null } as const;
-
-/**
- * The line over Avisos for the Vehicles not shown: the most urgent other
- * Vehicle with something pending leads («Corolla · 2 por atender · y 1
- * más»); unfolded, every other Vehicle, most urgent first, to switch to.
- */
-export function otherVehicles(active: VehicleView, vehicles: readonly VehicleView[]) {
-  const others = vehicles.filter((v) => v.id !== active.id).sort(byUrgency);
-  const pending = others.filter((v) => v.pending > 0);
-  return { others, lead: pending[0] ?? null, alsoPending: Math.max(0, pending.length - 1) };
+/** Everything is «Sin dato»: the one useful thing is to tell Seibi when. */
+export function knowsNothing({ past, overdue, coming, later }: Avisos): boolean {
+  return past.length === 0 && overdue.length === 0 && coming.length === 0 && later.length > 0 && later.every((e) => e.item.status === 'unknown');
 }

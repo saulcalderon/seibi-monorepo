@@ -75,8 +75,8 @@ export function ListRowSkeleton({ tile = true, subtitle = true }: { tile?: boole
     <View style={styles.row}>
       {tile ? <View style={styles.rowTile} /> : null}
       <View style={styles.rowText}>
-        <TextSkeleton step="body" width="62%" />
-        {subtitle ? <TextSkeleton step="footnote" width="40%" /> : null}
+        <TextSkeleton step="headline" width="62%" />
+        {subtitle ? <TextSkeleton step="subhead" width="40%" /> : null}
       </View>
     </View>
   );
@@ -91,7 +91,7 @@ export function EmptyState({ icon, title, body, action, testID }: { icon: IconNa
   return (
     <View style={styles.state} testID={testID}>
       <View style={[styles.stateTile, styles.emptyTile]}>
-        <Icon name={icon} size="xl" tone="radiant" fixed />
+        <Icon name={icon} size="xl" tone="accent" fixed />
       </View>
       <Text testID={testID ? `${testID}-title` : undefined} step="headline" family="display" align="center" heading>
         {title}
@@ -143,7 +143,7 @@ export function StatusBadge({ status, label, testID }: { status: ReminderStatus;
   return (
     <View style={styles.badge} testID={testID}>
       <Icon name={STATUS_ICON[status]} size="xs" tone={status} />
-      <Text step="caption" weight={700} tone={status}>
+      <Text step="caption" weight={600} tone={status}>
         {label ?? t(`status.${status}`)}
       </Text>
     </View>
@@ -152,7 +152,7 @@ export function StatusBadge({ status, label, testID }: { status: ReminderStatus;
 
 /**
  * How much of a Reminder's interval is used, in the status's colour. It fills
- * to its value on mount (the PWA's 0.7 s); with Reduce Motion it is drawn
+ * to its value on mount (0.7 s); with Reduce Motion it is drawn
  * full at once. Pair it with a StatusBadge: the bar alone is colour only.
  */
 export function ProgressBar({ value, status, testID }: { value: number; status: ReminderStatus; testID?: string }) {
@@ -224,7 +224,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     gap: theme.space[3],
     paddingHorizontal: theme.space[4],
-    paddingVertical: theme.space[3.5],
+    paddingVertical: theme.space[3],
     minHeight: theme.size.row,
   },
   rowTile: {
@@ -254,7 +254,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderCurve: 'continuous',
   },
   emptyTile: {
-    backgroundColor: theme.colors.radiantSoft,
+    backgroundColor: theme.colors.accentSoft,
   },
   errorTile: {
     backgroundColor: theme.colors.overdueSoft,
@@ -283,12 +283,11 @@ const styles = StyleSheet.create((theme, rt) => ({
       },
     },
   },
-  // 4 pt on Garage's track colour (`--g-track`).
   track: {
     height: theme.size.track,
     overflow: 'hidden',
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.garage.track,
+    backgroundColor: theme.scene.track,
   },
   fill: {
     position: 'absolute',

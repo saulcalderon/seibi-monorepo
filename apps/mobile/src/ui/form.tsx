@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { keyboardCover, sheetBottomOffset, sheetRoom, type SheetPlatform } from './sheet-keyboard';
+import { Sky } from './sky';
 
 const platform: SheetPlatform = Platform.OS === 'android' ? 'android' : 'ios';
 
@@ -18,6 +19,9 @@ export const KEYBOARD_DISMISS = 'on-drag';
 
 /** True inside a `formSheet` route of a stack that uses `sheetScreenLayout`. */
 const InSheet = createContext(false);
+
+/** Whether this is drawn on a white sheet, where a field takes the soft fill instead of white. */
+export const useInSheet = () => use(InSheet);
 
 /**
  * A stack's `screenLayout` that tells each `formSheet` route it is one, so
@@ -46,12 +50,21 @@ export function FormLayout({
   testID,
   scrollRef,
   divider = true,
+  header,
+  sky,
+  paint,
 }: {
   children: ReactNode;
   footer: ReactNode;
   testID?: string;
   /** The line over the action bar. The first-run questions leave it out, as the PWA's do. */
   divider?: boolean;
+  /** Stays at the top while the form scrolls (a modal's bar). */
+  header?: ReactNode;
+  /** The light behind a full-screen form, 0 to 1. A sheet has none. */
+  sky?: number;
+  /** The paint that tints that light. */
+  paint?: string | null;
   /** The scroll view, to bring a field with an error into view. */
   scrollRef?: RefObject<ScrollViewInstance | null>;
 }) {
@@ -63,7 +76,7 @@ export function FormLayout({
   const [sheetHeight, setSheetHeight] = useState(0);
   const room = inSheet ? sheetRoom({ windowHeight: window.height, topInset: insets.top, sheetHeight }) : 0;
   const clearance = footerHeight + theme.space[4];
-  styles.useVariants({ divider });
+  styles.useVariants({ divider, inSheet });
   const bar = (
     <View onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)} style={[styles.footer, { paddingBottom: insets.bottom + theme.space[3] }]}>
       {footer}
@@ -75,6 +88,8 @@ export function FormLayout({
       testID={testID}
       onLayout={inSheet ? (event) => setSheetHeight(event.nativeEvent.layout.height) : undefined}
     >
+      {inSheet ? null : <Sky strength={sky ?? 0.5} paint={paint} />}
+      {header}
       <KeyboardAwareScrollView
         // Its ref is a ScrollView; the library's own ref type resolves against a second copy of React's types.
         ref={scrollRef as never}
@@ -110,7 +125,10 @@ function SheetActionBar({ room, bottomInset, children }: { room: number; bottomI
 const styles = StyleSheet.create((theme) => ({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.bg,
+    variants: {
+      // A sheet is white; a full screen has the sky.
+      inSheet: { true: { backgroundColor: theme.colors.surface }, false: { backgroundColor: theme.colors.bg } },
+    },
   },
   content: {
     gap: theme.space[4],
@@ -122,8 +140,8 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space[2],
     paddingHorizontal: theme.space[5],
     paddingTop: theme.space[3],
-    backgroundColor: theme.colors.bg,
     variants: {
+      inSheet: { true: { backgroundColor: theme.colors.surface }, false: { backgroundColor: theme.colors.bg } },
       divider: {
         true: { borderTopWidth: theme.size.border.thin, borderTopColor: theme.colors.line },
         false: {},

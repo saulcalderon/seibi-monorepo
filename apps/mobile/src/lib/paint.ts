@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 /**
  * Paint codes stored on `vehicles.color` (English, CONTEXT.md). Labels live in
  * es.json under `paint.<code>`; their colours are the theme's `art.paint`
- * (`src/theme/palettes.ts`). The Inicio accent comes with Inicio (S4).
+ * (`src/theme/palettes.ts`).
  */
 export const PAINT_CODES = [
   'white',
@@ -35,7 +35,7 @@ export function paintLabel(code: string | null | undefined, t: TFunction): strin
 /** Paints light enough that the chosen swatch's check is drawn dark (the PWA's list). */
 export const LIGHT_PAINTS: readonly PaintCode[] = ['white', 'silver', 'beige', 'yellow'];
 
-/** A paint's colour from the theme (`theme.art.paint`), or `undefined` for none, so a silhouette stays silver. */
+/** A paint's colour from the theme (`theme.art.paint`), or `undefined` for none. */
 export function paintColor(code: string | null | undefined, swatches: Record<PaintCode, string>): string | undefined {
   return isPaintCode(code) ? swatches[code] : undefined;
 }

@@ -1,59 +1,101 @@
 # Subflow, not driven alone: answers the first-run questions the shortest
-# way, without a Vehicle, starting on «¡Bienvenido a Seibi!» (id:
-# first-run-name) and ending on Inicio. sign-in.yaml runs it when the test
-# account hasn't finished its first run (a new or reset account), and
-# first-run-skip.yaml proves it. It saves the profile a person would:
-# name «E2E», level, El Salvador · San Salvador. Feature:
+# way, from the name (id: first-run-name-field) to Inicio. sign-in.yaml runs
+# it when the test account hasn't finished its first run. With a car already
+# in the garage the questions start from it, so its steps only go on; with
+# none it taps «Lo agrego después», which skips them. Feature:
 # features/first-run.md.
 appId: ${APP_ID}
-name: Finish the first-run questions without a Vehicle
+name: Finish the first-run questions
 ---
-- extendedWaitUntil:
-    visible:
-      id: first-run-name-field
-    timeout: 30000
 - tapOn:
     id: first-run-name-field
 - eraseText: 60
 - inputText: E2E
 - tapOn:
     id: first-run-name-continue
-# «¿Cuánto sabes de carros?», then the three check questions.
+- extendedWaitUntil:
+    visible:
+      id: 'first-run-goals-title'
+    timeout: 15000
+- tapOn:
+    id: first-run-goals-continue
+- extendedWaitUntil:
+    visible:
+      id: 'first-run-car-title'
+    timeout: 15000
+- runFlow:
+    when:
+      visible:
+        id: first-run-car-later
+    commands:
+      - tapOn:
+          id: first-run-car-later
+- runFlow:
+    when:
+      visible:
+        id: first-run-car-title
+    commands:
+      - tapOn:
+          id: first-run-car-continue
+      - extendedWaitUntil:
+          visible:
+            id: first-run-paint-title
+          timeout: 30000
+      - tapOn:
+          id: 'first-run-paint-continue'
+      - extendedWaitUntil:
+          visible:
+            id: first-run-mileage-title
+          timeout: 30000
+      - tapOn:
+          id: 'first-run-mileage-continue|first-run-mileage-later'
+      - extendedWaitUntil:
+          visible:
+            id: first-run-weekly-title
+          timeout: 30000
+      - tapOn:
+          id: 'first-run-weekly-continue'
+      - extendedWaitUntil:
+          visible:
+            id: first-run-recent-title
+          timeout: 30000
+      - tapOn:
+          id: 'first-run-recent-continue'
+- extendedWaitUntil:
+    visible:
+      id: 'first-run-level-title'
+    timeout: 30000
 - tapOn:
     id: first-run-level-basic
-- tapOn:
-    id: first-run-check-0-prevent
-- tapOn:
-    id: first-run-check-1-checksAndDriving
-- tapOn:
-    id: first-run-check-2-dontKnow
+- runFlow:
+    when:
+      visible:
+        id: first-run-level-continue
+    commands:
+      - tapOn:
+          id: first-run-level-continue
 - extendedWaitUntil:
     visible:
-      id: first-run-result-level
-    timeout: 10000
-- tapOn:
-    id: first-run-result-continue
-# «¿Dónde usas tu Vehículo?»: El Salvador is the default.
-- tapOn:
-    id: first-run-location-city
-- eraseText: 80
-- inputText: San Salvador
-- tapOn:
-    id: first-run-location-continue
-# «Agrega tu Vehículo» → «Lo agrego después», which ends the questions.
-- extendedWaitUntil:
-    visible:
-      id: first-run-vehicle-later
+      id: 'first-run-city-title'
     timeout: 15000
-# The confirmation stays only the PWA's 2 s: don't spend them waiting
-# for the screen to settle.
 - tapOn:
-    id: first-run-vehicle-later
-    waitToSettleTimeoutMs: 500
-    retryTapIfNoChange: false
-# The confirmation's 2 s are often over before Maestro looks (see
-# first-run.yaml): wait for Inicio, which only opens once it saved.
+    id: first-run-city-0
+- tapOn:
+    id: first-run-city-continue
+- runFlow:
+    when:
+      visible:
+        id: first-run-ready-title
+    commands:
+      - tapOn:
+          id: first-run-ready-continue
 - extendedWaitUntil:
     visible:
-      id: home-screen
+      id: 'first-run-notifications-title'
+    timeout: 15000
+- tapOn:
+    id: first-run-notifications-later
+- extendedWaitUntil:
+    visible:
+      id: 'home-screen'
     timeout: 30000

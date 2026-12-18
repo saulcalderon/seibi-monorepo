@@ -32,8 +32,8 @@ Done when:
 | Decision | Why |
 | --- | --- |
 | The redesign and the new features ship in the launch, not after it. App Store by 2027-02-15; every screen designed and approved by 2026-12-19. The date moves before the scope does | The redesign changes every screen: launching the port and redesigning weeks later would build each screen twice and show early users two different apps (2026-12-01) |
-| New identity, «Seibi»: a car's service manual, set clean, clean JDM era. Midnight Purple for drawing only, IBM Plex Sans and Mono, 6 px corners, gray ground with white cards, system icons, colour only for the four statuses. Two signature motions: Plot (the blueprint draws itself) and Roll (the odometer rolls) | The PWA felt too gray; a manual with clear numbers keeps the professional feel. Red clashed with «Vencido»; purple competes with no status |
-| Source of truth for design: the «Seibi» design system in Claude Design (tokens, brand book, components, SEI-86) and the screens in Paper (SEI-89). `docs/DESIGN.md` describes the app as built and is rewritten by SEI-90 and SEI-92 | One place to design, one place that says what the code does |
+| New identity, «Claro»: a showroom. The car on a lit platform, white cards on a near-white violet ground, black actions, violet `#5b45e0` as the accent, IBM Plex Sans, system icons, colour only for the four statuses. Light by default; dark works but is not art-directed. The app says «carro». It replaces the service-manual blueprint of 2026-12-01 | The realistic car is the base of the app, and a light showroom shows it best. Saúl approved the Paper screens («· Claro» in «Seibi — Flujos») on 2026-12-17 |
+| Source of truth for design: the «· Claro» artboards in the Paper file «Seibi — Flujos» (SEI-89). `docs/DESIGN.md` describes the app as built | One place to design, one place that says what the code does |
 | Agents build from the Paper screen named in the ticket. Behaviour the design doesn't change (Mileage write rules, the maintenance engine, data layer) stays as ported | Reuse what is proven; only what the design changes is new |
 | Scope is set per ticket: each lists what is in and out (in Spanish, in Linear) and can be edited or cancelled before it starts | Granular control, without leaving scope to the agent that picks it up |
 | Sign-in: Apple and Google only. No email at launch. Test sign-in: email + password in the `development` and `preview` EAS builds only, never in `production` | Fewer screens and support; Apple and Google sign-in can't be automated, and a hidden production login breaks App Review guideline 2.3.1 |
@@ -63,7 +63,7 @@ unchanged behaviour, new look only.
 | 2 | First run | Intro: 3 animated slides with «Saltar» («Tu auto, en una ficha», «Sabes qué toca y cuándo», «Cuánto cuesta, antes de ir al taller») | Redo | SEI-94 |
 | 3 | First run | Build the car's record: name, goals, make/model/year (Plot), paint, km (optional), km per week («No sé»), last 6 months of maintenance, knowledge level, city, the record revealed, «Avísame a tiempo» and push permission. Car required; no nickname; tips only with a cited source | Redo | SEI-95 |
 | 4 | Inicio | Avatar and greeting, the car's name, the car's image on its platform with the status ring, odometer with «Actualizar», «Cambiar auto» under the car panel (2+ cars), «Próximos» top 3 with a count capsule, «Último servicio» | Redo | SEI-96 |
-| 5 | Inicio | Savings: «Ahorraste $X este año» against dealership Estimates, with «Invertido en tu {car}: $Y»; never negative | New | SEI-97 |
+| 5 | Inicio | Savings: «Ahorraste $X este año» against the dealership range of Estimates the person already asked for, computed when shown, with «Invertido en tu {car}: $Y»; never negative | New | SEI-97 |
 | 6 | Mi flota | Rows with the car's image, name, year, plate, odometer, worst status; active car first; search with 5+ cars; «Agregar auto» in the header [+] and the empty state | Redo | SEI-98 |
 | 7 | Vehicle | Car panel; Historial (default, with savings) · Plan (intervals and sources) · Ficha (data, «Uso estimado», readings and corrections, «Retirar auto») | Redo | SEI-98 |
 | 8 | Vehicle | Weekly Routines | Drop: «Uso estimado» replaces them | — |
@@ -89,6 +89,11 @@ interactive 3D car.
 Each ticket's Linear description holds its "in", "out", dependencies and
 proof tier in Spanish. Milestone 1 is done but for SEI-79; milestone 2
 (the port, SEI-53 to SEI-69 and SEI-80 to SEI-84) is done.
+
+**State on 2026-12-17.** SEI-91 is built (its own PR). SEI-90, SEI-92 to
+SEI-103 and the stand-in cars of SEI-88 are built together in one PR,
+because the new theme changes every screen at once and Saúl asked for the
+whole flow to try it. Left in milestone 4: (A), (B), SEI-104 and SEI-105.
 
 ### 3 · Diseño del lanzamiento (by 2026-12-19)
 
@@ -228,7 +233,5 @@ Rules:
   (A) decides, from what is sold and registered in El Salvador.
 - **How many new images per car.** «No se parece a mi auto» costs about
   $0.04 each time, so it needs a limit; (B) decides.
-- **Dealership prices for savings.** Whether the dealership Estimate is
-  stored per Service or computed when shown; SEI-97 decides.
 - **Play's "App access" credentials.** A dedicated test Google account
   for reviewers; confirm the form in SEI-106.

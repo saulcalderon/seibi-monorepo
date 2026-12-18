@@ -8,6 +8,7 @@ import {
   type MileageReading,
   type OdometerMeasure,
   type Routine,
+  type StatedUsage,
   type UsageRate,
 } from './odometer.ts'
 
@@ -34,6 +35,8 @@ export type ReminderState = {
   taskCode: string
   lastUnknown: boolean
   snoozedUntil: string | null
+  /** Snoozed until the odometer reaches this number («Posponer 500 km»). */
+  snoozedUntilReading?: number | null
   /** Remembered last time, used only when no Service item exists for the task. */
   rememberedOn?: string | null
   rememberedReading?: number | null
@@ -75,6 +78,8 @@ export type ComputeInput = {
   events: readonly TaskEvent[]
   routines: readonly Routine[]
   states?: readonly ReminderState[]
+  /** What the person said they drive a week, when they did. */
+  stated?: StatedUsage | null
   today: string
 }
 
@@ -116,7 +121,7 @@ function lastEvent(events: readonly TaskEvent[], taskCode: string): TaskEvent | 
 export function computeReminders(input: ComputeInput): ComputeResult {
   const { measure, schedule, readings, events, routines, today } = input
   const states = new Map((input.states ?? []).map((s) => [s.taskCode, s]))
-  const usage = usageRate(readings, routines, today)
+  const usage = usageRate(readings, routines, today, input.stated)
   const severe = isSevereUse(usage, routines, measure)
   const odometer = projectedOdometer(currentOdometer(readings), usage, today)
 
@@ -133,7 +138,9 @@ export function computeReminders(input: ComputeInput): ComputeResult {
       months,
     }
     const state = states.get(item.taskCode)
-    const snoozed = !!state?.snoozedUntil && state.snoozedUntil >= today
+    const snoozed =
+      (!!state?.snoozedUntil && state.snoozedUntil >= today) ||
+      (state?.snoozedUntilReading != null && odometer != null && odometer < state.snoozedUntilReading)
     const recorded = lastEvent(events, item.taskCode)
     const last: (TaskEvent & { remembered: boolean }) | null = recorded
       ? { ...recorded, remembered: false }

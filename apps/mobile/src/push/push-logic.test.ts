@@ -13,6 +13,13 @@ describe('notificationTarget', () => {
     expect(notificationTarget({ vehicleId: VEHICLE })).toBe(`/(app)/(tabs)/(fleet)/vehicle/${VEHICLE}`);
   });
 
+  it('opens the one Reminder it is about, and Avisos when there are several', () => {
+    expect(notificationTarget({ vehicleId: VEHICLE, task: 'engine_oil' })).toBe(`/reminder?vehicleId=${VEHICLE}&task=engine_oil`);
+    expect(notificationTarget({ vehicleId: VEHICLE, reminder: VEHICLE })).toBe(`/reminder?vehicleId=${VEHICLE}&manual=${VEHICLE}`);
+    expect(notificationTarget({ vehicleId: VEHICLE, screen: 'avisos' })).toBe('/reminders');
+    expect(notificationTarget({ vehicleId: VEHICLE, task: '../profile' })).toBe(`/(app)/(tabs)/(fleet)/vehicle/${VEHICLE}`);
+  });
+
   it('opens nothing for a notification without a Vehicle, or with something else in its place', () => {
     expect(notificationTarget({})).toBeNull();
     expect(notificationTarget(undefined)).toBeNull();

@@ -34,69 +34,64 @@ export const space = {
 export const radius = {
   xs: 4,
   sm: 6,
-  md: 8,
-  lg: 12,
+  md: 10,
+  /** Small icon tiles. */
+  lg: 14,
+  /** Icon tiles, date tiles. */
   xl: 16,
+  /** Fields and keypad keys. */
   '2xl': 20,
-  '3xl': 24,
+  /** Options and quick actions. */
+  '3xl': 22,
+  /** Cards. */
+  card: 26,
+  /** Sheets. */
+  sheet: 34,
   pill: 999,
 } as const;
 
 /**
- * Font family names as `useFonts` registers them in `src/app/_layout.tsx`.
- * Each weight is its own file, so pick the weight with the family, never with
- * `fontWeight`.
- *
- * `display` is for headings. It is Clash Display 600 in the PWA; until the
- * app can bundle that file (see ARCHITECTURE.md → Splash and fonts) it uses
- * Archivo 600, the PWA's own fallback for Clash Display.
+ * Font family names as `useFonts` registers them in `src/app/_layout.tsx`:
+ * IBM Plex Sans, one file per weight, so pick the weight with the family,
+ * never with `fontWeight`. `display` is for headings; numbers use the same
+ * family with tabular figures.
  */
 export const fonts = {
-  display: 'Archivo_600SemiBold',
+  display: 'IBMPlexSans_600SemiBold',
   sans: {
-    300: 'Archivo_300Light',
-    400: 'Archivo_400Regular',
-    500: 'Archivo_500Medium',
-    600: 'Archivo_600SemiBold',
-    700: 'Archivo_700Bold',
+    400: 'IBMPlexSans_400Regular',
+    500: 'IBMPlexSans_500Medium',
+    600: 'IBMPlexSans_600SemiBold',
   },
-  mono: 'GeistMono_400Regular',
 } as const;
 
-/** Headings track tighter: `-0.01em`, as in the PWA. Multiply by the font size. */
-export const displayTracking = -0.01;
-
-/**
- * The first-run headline (the sign-in screen's «Mantenimiento con total
- * claridad»): Archivo 300, `tracking-[-0.025em]`, `leading-[1.12]`. Multiply
- * both by the font size.
- */
-export const heroType = { tracking: -0.025, leading: 1.12 } as const;
-
-/** The PWA's body line height (15 px at 1.45). */
-const LEADING = 1.45;
-
-function step(fontSize: number) {
-  return { fontSize, lineHeight: Math.round(fontSize * LEADING) };
+function step(fontSize: number, lineHeight: number, tracking = 0) {
+  return { fontSize, lineHeight, letterSpacing: Math.round(fontSize * tracking * 100) / 100 };
 }
 
 /**
- * The named type scale (pt). Each PWA size maps to the nearest step
- * (docs/DESIGN.md → Type). Text grows with the system text size, so never
- * give text a fixed height.
+ * The type scale, from the Claro screens. The larger the step, the tighter
+ * it tracks. Text grows with the system text size, so never give text a
+ * fixed height.
  */
 export const typeScale = {
-  caption: step(12),
-  footnote: step(13),
-  subhead: step(14),
-  body: step(15),
-  callout: step(16),
-  headline: step(18),
-  title3: step(20),
-  title2: step(22),
-  title1: step(26),
-  largeTitle: step(32),
-  display: step(38),
+  caption: step(12, 16),
+  footnote: step(13, 18),
+  subhead: step(14, 19),
+  body: step(16, 23),
+  /** Buttons, field values and row titles (600). */
+  headline: step(17, 22, -0.005),
+  title3: step(20, 25, -0.02),
+  /** Section and sheet titles. */
+  title2: step(22, 27, -0.02),
+  title1: step(26, 31, -0.025),
+  /** A screen's title and Inicio's sentence. */
+  largeTitle: step(32, 36, -0.03),
+  display: step(40, 42, -0.04),
+  /** The odometer on Inicio. */
+  odometer: step(46, 50, -0.045),
+  /** The one number a sheet or a first-run step is about. */
+  figure: step(60, 66, -0.05),
 } as const;
 
 export type TypeStep = keyof typeof typeScale;
@@ -109,62 +104,61 @@ export type TypeStep = keyof typeof typeScale;
 export const size = {
   /** The minimum touch target. Anything smaller gets `hitSlop` up to it. */
   target: 44,
-  /** Button heights: `h-9`, `h-11`, `h-14`. */
+  /** Button heights. They are pills, so the radius is half of it. */
   control: { sm: 36, md: 44, lg: 56 },
-  /** Text, number and select fields: `h-13`. */
-  field: 52,
-  /** Chips: `min-h-10`. */
-  chip: 40,
+  /** Text, number and select fields. */
+  field: 60,
+  chip: 46,
   /** Status badges: `h-7`. */
   badge: 28,
-  /** A tappable list row: `min-h-14`. */
-  row: 56,
-  /** Icon tiles: `size-9`, `size-11`, and the empty state's `size-16`. */
-  tile: { sm: 36, md: 44, lg: 64 },
-  /**
-   * Icon sides: `size-3.5` (badges), `size-4`, `size-5`, `size-6`, `size-7`
-   * (empty states); `quick` is the [+] sheet's icons, `stat` the Vehicle
-   * detail's tiles and `option` an option of Estimados' mode switch (all
-   * `size-[18px]`).
-   */
-  icon: { xs: 14, sm: 16, quick: 18, stat: 18, option: 18, md: 20, lg: 24, xl: 28 },
-  /** A progress bar's track: `h-1`. */
-  track: 4,
-  /** A card in the [+] sheet's grid, under the first action (`min-h-28`). */
-  quickAction: 112,
+  /** A segment inside its 4 pt track: 48 pt tall together. */
+  segment: 40,
+  /** A tappable list row. */
+  row: 64,
+  /** Icon tiles: in a settings row, in a list row, and over an empty state. */
+  tile: { sm: 34, md: 46, lg: 60 },
+  /** Icon sides: `quick` in chips and small tiles, `nav` in the tab bar. */
+  icon: { xs: 14, sm: 16, quick: 18, md: 20, nav: 22, lg: 24, xl: 28 },
+  /** A Reminder's ring: in a list row, and on Avisos' urgent card. `stroke` is its line. */
+  ring: { md: 52, lg: 66, stroke: 4.5 },
+  /** A progress bar's track. */
+  track: 8,
+  /** The track a price range sits on. */
+  priceTrack: 12,
+  /** The Asistente's suggestions: the first, with the car in it, and the two under it. */
+  offer: { large: 186, small: 154 },
+  /** The car's year on its ruler: the room a year takes, the ruler's height and the mark over it. */
+  ruler: { year: 60, height: 46, needle: 4 },
+  /** «¿Cuánto manejas por semana?»: the bars, from the least to the most. */
+  weeklyBars: { low: 104, medium: 158, high: 216, top: 284 },
+  /** The first run's bar of steps: each step's line. */
+  stepBar: 5,
   /** A status dot beside a label: `size-1.5` (a pending task on a Service's task chip). */
   dot: 6,
   /** The longest comfortable line for centred body text: `max-w-[18rem]`. */
   readable: 288,
-  /** The isotype's height. Its width follows its 658 × 444 proportions. */
-  logo: { sm: 24, md: 44, lg: 72 },
-  /** A body-type silhouette's width; its height follows its 240 × 96 proportions. */
-  silhouette: { sm: 136, lg: 240 },
   /** A Vehicle's picture on its Mi flota card: `h-16 w-24`. */
   thumb: { width: 96, height: 64 },
   /** A paint swatch in the Vehicle form: `size-10`, with `hitSlop` up to `target`. */
   swatch: 40,
   /** A still hero image's height: the Vehicle on the sign-in screen (`h-48`). */
   hero: 192,
+  /** How far down the light at the top of a screen reaches. */
+  sky: 620,
   /** The header's avatar, which opens Perfil: `size-9`, with `hitSlop` up to `target`. */
-  avatar: 36,
+  avatar: 44,
   /** The picture or initials on Perfil's card: `size-16`. */
-  profileAvatar: 64,
-  /** The floating [+] that opens the actions sheet: Material's 56 pt FAB (the PWA's dock button is 52). */
-  fab: 56,
-  /**
-   * The tab bar's own height above the bottom safe area, which the floating
-   * [+] sits on: NativeTabs can't be measured from JavaScript. iOS 26's
-   * floating glass bar and Material 3's navigation bar; checked on both
-   * platforms' screenshots (SEI-55).
-   */
-  tabBar: { ios: 49, android: 80 },
+  profileAvatar: 92,
+  /** The floating tab bar and the [+] beside it. */
+  tabBar: 62,
+  /** The red dot on Avisos' tab. */
+  alertDot: 10,
   /** Borders: the PWA's `ring-1` around fields and cards, `ring-2` on focus. */
   border: { thin: 1, focus: 2 },
   /**
    * The font size of the space Text hangs after its words on Android, so a
-   * line is never cut (docs/DESIGN.md → Text that fits). Archivo's space is
-   * 0.2 em, so 1.2 pt: wider than the pixel lost to rounding, too thin to see.
+   * line is never cut (docs/DESIGN.md → Text that fits). IBM Plex Sans's space is
+   * about 0.2 em, so 1 pt or a little more: wider than the pixel lost to rounding, too thin to see.
    */
   hangingSpace: 6,
   /**
@@ -177,32 +171,11 @@ export const size = {
   pagerDot: { side: 6, active: 18 },
   /** A status card's interval bar on Inicio (`h-1`). */
   bar: 4,
-  /** The first run's confirmation check (`size-16`). */
-  firstRunCheck: 64,
-  /** An Estimate's three confidence bars, each `h-3 w-1.5`. */
-  confidenceBar: { width: 6, height: 12 },
   /** The question and the waiting line on Estimados, and the chat's bubbles, take at most this share of the row (`max-w-[85%]`). */
   bubble: '85%',
   /** The chat's question field grows with its text up to this height, then scrolls (`max-h-32`). */
   composerMax: 128,
 } as const;
-
-/**
- * Garage v3's type, which sits outside the scale: the Vehicle's name, «Sin
- * lectura» and every in-app screen's large title at 32/34, Archivo 300,
- * `tracking-[-0.025em]`; a garage sheet's title at 26/28; the
- * odometer at 52/54, Archivo 300, `tracking-[-0.03em]`, tabular figures.
- * Multiply `tracking` by the font size.
- */
-export const garageType = {
-  display: { fontSize: 32, lineHeight: 34, tracking: -0.025 },
-  /** A garage sheet's title (the PWA's Sheet `look="v3"`): 26/28, Archivo 300, `tracking-[-0.025em]`. */
-  sheetTitle: { fontSize: 26, lineHeight: 28, tracking: -0.025 },
-  odometer: { fontSize: 52, lineHeight: 54, tracking: -0.03 },
-} as const;
-
-/** fal's posters are 2368 × 1792; the stage sizes a poster by this until it has loaded. */
-export const posterAspect = 2368 / 1792;
 
 /** Opacities for states. Colours never change opacity for any other reason. */
 export const opacity = {
@@ -222,18 +195,28 @@ export const opacity = {
 export const motion = {
   /** Press feedback on buttons and chips: lands on press-in. */
   press: { duration: 120, scale: 0.97 },
+  /** A car driving onto its platform, and its own image fading in over the stand-in. */
+  car: { enter: 700, fade: 350 },
+  /** A screen's main block rising into place. */
+  section: 420,
+  /** A tab opening or closing around its name. */
+  tab: 260,
+  /** The platform settling on a segment after a drag, and the car's lean springing back. */
+  platform: { settle: 520, lean: { damping: 14, stiffness: 180 } },
+  /** A Reminder's ring filling when it first shows. */
+  ring: { fill: 900 },
   /** The skeleton's pulse, one way (it then reverses). */
   skeleton: { duration: 900 },
   /** A progress bar filling to its value on mount (the PWA's 0.7 s). */
   progress: { duration: 700 },
-  /** The first run: the pause after choosing an answer before the next question, and the confirmation's entrance. */
-  firstRun: { chosen: 180, confirmFade: 350, checkDelay: 120 },
   /** An Estimate's result rising into place (the PWA's 0.35 s). */
   estimate: { duration: 350 },
   /** The chat's three typing dots: each pulses once a second (half of it each way), the next 150 ms later (the PWA's). */
   typing: { duration: 500, stagger: 150 },
   /** Cubic-bézier control points: `cubicBezier(...motion.curve.out)`. */
   curve: {
+    /** A long, soft landing: cars, rings and numbers. */
+    glide: [0.16, 1, 0.3, 1],
     /** Strong ease-out, for press feedback. */
     out: [0.23, 1, 0.32, 1],
     /** The PWA's `--ease-smooth`: screen transitions and the progress fill. */

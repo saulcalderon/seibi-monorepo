@@ -1,62 +1,36 @@
-import type { Reminder } from '@seibi/maintenance-engine/reminders';
 import { describe, expect, it } from 'vitest';
 
-import { COMMON_TASKS, type MaintenanceTask } from '@/data/task/catalog';
+import type { VehicleView } from '@/data/garage/types';
 
-import { sameTasks, taskChoices } from './appointment-logic';
+import { dayChoices, knownShops, sameTasks } from './appointment-logic';
 
-// «¿Para qué es?» on «Agendar Cita», the PWA's AppointmentBody
-// (forms/SmallForms.tsx at 6e3b818): what the Vehicle needs first, then the
-// common tasks, then the catalog, 14 at most.
-
-const task = (code: string): MaintenanceTask => ({
-  code,
-  name: code,
-  plainName: code,
-  description: '',
-  sortOrder: 0,
-  generalDistanceKm: null,
-  generalMonths: null,
+describe('dayChoices', () => {
+  it('offers tomorrow, Saturday and Monday', () => {
+    // A Wednesday.
+    expect(dayChoices('2026-12-09')).toEqual(['2026-12-10', '2026-12-12', '2026-12-14']);
+  });
+  it('never repeats tomorrow when it is one of them', () => {
+    // A Friday: tomorrow is Saturday.
+    expect(dayChoices('2026-12-11')).toEqual(['2026-12-12', '2026-12-14', '2026-12-19']);
+  });
 });
-const catalog = [...COMMON_TASKS, 'timing_belt', 'wipers', 'transmission_fluid'].map(task);
-const reminder = (taskCode: string, status: Reminder['status']) => ({ taskCode, status }) as Reminder;
 
-describe('taskChoices', () => {
-  it('puts the overdue and soon tasks first, then the common ones, 14 at most', () => {
-    const choices = taskChoices({
-      reminders: [reminder('wipers', 'soon'), reminder('battery', 'ok'), reminder('timing_belt', 'overdue')],
-      openedWith: [],
-      tasks: catalog,
-    });
-    expect(choices).toHaveLength(14);
-    expect(choices.slice(0, 4)).toEqual(['wipers', 'timing_belt', 'engine_oil', 'oil_filter']);
-  });
-
-  it('shows the task the form was opened for even when it would fall past the 14', () => {
-    const choices = taskChoices({ reminders: [], openedWith: ['transmission_fluid'], tasks: catalog });
-    expect(choices).toHaveLength(14);
-    expect(choices[0]).toBe('transmission_fluid');
-  });
-
-  it('keeps every chosen task on screen, after the 14, when the Vehicle changes under it', () => {
-    const choices = taskChoices({ reminders: [], openedWith: [], chosen: ['engine_oil', 'transmission_fluid'], tasks: catalog });
-    expect(choices).toHaveLength(15);
-    expect(choices[0]).toBe('engine_oil');
-    expect(choices[14]).toBe('transmission_fluid');
-  });
-
-  it('leaves out codes the catalog does not have', () => {
-    expect(taskChoices({ reminders: [], openedWith: ['not_a_task'], tasks: catalog })).not.toContain('not_a_task');
+describe('knownShops', () => {
+  it('lists the latest ones once, this car first', () => {
+    const other = { id: 'b', services: [{ shop: 'Mazda', performedOn: '2026-12-01' }], appointments: [] } as unknown as VehicleView;
+    const car = {
+      id: 'a',
+      services: [{ shop: 'Hnos. Pérez', performedOn: '2026-01-20' }, { shop: ' Hnos. Pérez ', performedOn: '2026-05-20' }, { shop: null, performedOn: '2026-06-01' }],
+      appointments: [{ shop: 'Autofácil', scheduledOn: '2026-03-01' }],
+    } as unknown as VehicleView;
+    expect(knownShops([other, car], 'a')).toEqual(['Hnos. Pérez', 'Autofácil']);
+    expect(knownShops([other, car], 'b')).toEqual(['Mazda', 'Hnos. Pérez']);
   });
 });
 
 describe('sameTasks', () => {
-  it('is true for the same tasks tapped in another order', () => {
-    expect(sameTasks(['engine_oil', 'oil_filter'], ['oil_filter', 'engine_oil'])).toBe(true);
-  });
-
-  it('is false when one was added or removed', () => {
-    expect(sameTasks(['engine_oil'], ['engine_oil', 'oil_filter'])).toBe(false);
-    expect(sameTasks(['engine_oil', 'oil_filter'], ['engine_oil', 'wipers'])).toBe(false);
+  it('ignores the order', () => {
+    expect(sameTasks(['a', 'b'], ['b', 'a'])).toBe(true);
+    expect(sameTasks(['a'], ['a', 'b'])).toBe(false);
   });
 });

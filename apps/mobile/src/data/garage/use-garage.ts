@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { isoDate } from '@/lib/format';
 
@@ -50,6 +50,15 @@ export function useGarage() {
       void tasks.refetch();
     },
   };
+}
+
+/** Reads the garage again, from anywhere. */
+export function useGarageRefresh() {
+  const userId = useUserId();
+  const queryClient = useQueryClient();
+  return useCallback(() => {
+    if (userId) void queryClient.invalidateQueries({ queryKey: garageKeys.user(userId) });
+  }, [userId, queryClient]);
 }
 
 /** A write to anything in the garage. However it ends, the garage refetches so every screen sees it. */

@@ -121,11 +121,6 @@ name: The UI kit draws in night
 - takeScreenshot: night-10-toast-success
 - scrollUntilVisible:
     element:
-      id: kit-silhouette-wagon
-    timeout: 60000
-- takeScreenshot: night-11-brand
-- scrollUntilVisible:
-    element:
       id: kit-section-icons
     timeout: 60000
 - swipe:

@@ -1,4 +1,4 @@
-import { EstimatesScreen } from '@/estimates/estimates-screen';
+import { AssistantScreen } from '@/assistant/assistant-screen';
 
-/** Estimados (S10, SEI-65): price ranges for a job on the chosen Vehicle, in the person's city. */
-export default EstimatesScreen;
+/** Asistente: questions and prices about the active car. The route keeps its first name, which links and notifications use. */
+export default AssistantScreen;

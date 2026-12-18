@@ -1,11 +1,11 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-import { art, garageStage, palettes, shadows, type PaletteName } from './palettes';
+import { art, palettes, scenes, shadows, type PaletteName } from './palettes';
 import { Appearance } from 'react-native';
 
 import { getThemePreference } from './preference';
 import { themePlan } from './theme-choice';
-import { displayTracking, fonts, garageType, heroType, largeTextScale, maxIconScale, opacity, radius, size, space, typeScale } from './tokens';
+import { fonts, largeTextScale, maxIconScale, opacity, radius, size, space, typeScale } from './tokens';
 
 /**
  * Seibi's Unistyles themes. Imported once, from the app entry (`index.ts`),
@@ -21,17 +21,14 @@ function themeFrom(palette: PaletteName) {
     colors: palettes[palette],
     shadow: shadows[palette],
     art: art[palette],
-    /** Inicio's stage colours (Garage v3). */
-    garage: garageStage[palette],
+    /** The sky, the platform and the tracks. */
+    scene: scenes[palette],
     space,
     radius,
     size,
     opacity,
     type: typeScale,
     fonts,
-    displayTracking,
-    heroType,
-    garageType,
     largeTextScale,
     maxIconScale,
   };
@@ -39,13 +36,11 @@ function themeFrom(palette: PaletteName) {
 
 /**
  * `light` and `dark` follow the system (Unistyles reserves those two names
- * for adaptive themes; `dark` is the night palette). `garage` is the light
- * Garage palette, applied to a subtree with `<ScopedTheme name="garage">`.
+ * for adaptive themes; `dark` is the night palette).
  */
 export const themes = {
   light: themeFrom('light'),
   dark: themeFrom('night'),
-  garage: themeFrom('garage'),
 };
 
 type AppThemes = typeof themes;

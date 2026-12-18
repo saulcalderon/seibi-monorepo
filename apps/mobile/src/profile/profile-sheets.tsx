@@ -1,25 +1,26 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { errorMessage } from '@/data/errors';
 import { COUNTRIES, countryName, type Country } from '@/data/profile/countries';
 import { useProfile, useUpdateProfile, type Profile } from '@/data/profile/queries';
-import { KNOWLEDGE_LEVELS, levelDescription, levelTitle, type KnowledgeLevel } from '@/lib/knowledge';
+import { KNOWLEDGE_CHOICES, levelChoice, levelDescription, levelTitle, type KnowledgeLevel } from '@/lib/knowledge';
 import { CITY_MAX, NAME_MAX } from '@/onboarding/flow';
-import { Button, IconButton } from '@/ui/button';
+import { SheetError } from '@/reminders/sheet-parts';
+import { Button } from '@/ui/button';
 import { SelectField } from '@/ui/controls';
 import { ErrorState, Skeleton, SkeletonGroup, TextSkeleton } from '@/ui/feedback';
 import { TextField } from '@/ui/fields';
 import { FormLayout } from '@/ui/form';
 import { Icon } from '@/ui/icon';
-import { usePressed } from '@/ui/press';
-import { Text } from '@/ui/text';
+import { SheetBody, SheetHeader } from '@/ui/sheet';
+import { SheetRow } from '@/ui/sheet-row';
 import { useUnsavedGuard } from '@/ui/use-unsaved-guard';
 
-import { locationDraft, nameDraft, unsaved } from './profile-logic';
+import { locationDraft, nameDraft, NOTICE_DISTANCES, noticeText, unsaved } from './profile-logic';
 
 /*
  * Perfil's three sheets (S11), the PWA's NameSheet, LevelSheet and
@@ -49,8 +50,8 @@ function NameForm({ profile }: { profile: Profile }) {
   };
 
   return (
-    <FormLayout testID="profile-name-sheet" footer={<SaveButton testID="profile-name-save" loading={update.isPending} error={error} onPress={save} />}>
-      <SheetHeader testID="profile-name-title" closeTestID="profile-name-close" title={t('profile.name.title')} />
+    <FormLayout divider={false} testID="profile-name-sheet" footer={<SaveButton testID="profile-name-save" loading={update.isPending} error={error} onPress={save} />}>
+      <Header testID="profile-name" title={t('profile.name.title')} />
       <TextField
         testID="profile-name-field"
         ref={input}
@@ -86,7 +87,8 @@ function LevelForm({ profile }: { profile: Profile }) {
   const update = useUpdateProfile();
   const [error, setError] = useState<string | null>(null);
   // The optimistic save already shows the new level; the sheet reads it from the cache.
-  const current = useProfile().data?.knowledgeLevel ?? profile.knowledgeLevel;
+  const stored = useProfile().data?.knowledgeLevel ?? profile.knowledgeLevel;
+  const current = stored && levelChoice(stored);
 
   const choose = (level: KnowledgeLevel) => {
     if (update.isPending) return;
@@ -98,49 +100,51 @@ function LevelForm({ profile }: { profile: Profile }) {
   };
 
   return (
-    <View testID="profile-level-sheet" style={styles.sheet}>
-      <SheetHeader testID="profile-level-title" closeTestID="profile-level-close" title={t('profile.level.title')} body={t('profile.level.body')} />
-      <View accessibilityRole="radiogroup" accessibilityLabel={t('profile.level.group')} style={styles.levels}>
-        {KNOWLEDGE_LEVELS.map((level) => (
-          <LevelOption
-            key={level}
-            testID={`profile-level-${level}`}
-            title={levelTitle(level, t)}
-            description={levelDescription(level, t)}
-            selected={current === level}
-            onPress={() => choose(level)}
-          />
+    <SheetBody testID="profile-level-sheet">
+      <Header testID="profile-level" title={t('profile.level.title')} body={t('profile.level.body')} />
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('profile.level.group')} style={styles.options}>
+        {KNOWLEDGE_CHOICES.map((level) => (
+          <SheetRow key={level} testID={`profile-level-${level}`} title={levelTitle(level, t)} subtitle={levelDescription(level, t)} selected={current === level} trailing={<Mark on={current === level} />} onPress={() => choose(level)} />
         ))}
       </View>
       {error ? <SheetError testID="profile-level-error" message={error} /> : null}
-    </View>
+    </SheetBody>
   );
 }
 
-/** One level: its name and what it means; the chosen one is tinted, ringed and marked, as the PWA's. */
-function LevelOption({ title, description, selected, onPress, testID }: { title: string; description: string; selected: boolean; onPress: () => void; testID: string }) {
-  const { pressed, pressHandlers } = usePressed();
-  styles.useVariants({ selected, pressed });
+/** The chosen one carries a check; the others keep its place. */
+function Mark({ on }: { on: boolean }) {
+  return <View style={styles.mark}>{on ? <Icon name="successFill" size="lg" tone="ink" /> : null}</View>;
+}
+
+/** «Avisar antes»: how far ahead the notification for a Maintenance task goes out. */
+export function NoticeSheet() {
+  return <WithProfile testID="profile-notice-sheet">{(profile) => <NoticeForm profile={profile} />}</WithProfile>;
+}
+
+function NoticeForm({ profile }: { profile: Profile }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const update = useUpdateProfile();
+  const [error, setError] = useState<string | null>(null);
+  const choose = (noticeDistanceKm: number) => {
+    if (update.isPending) return;
+    setError(null);
+    update.mutateAsync({ noticeDistanceKm }).then(
+      () => router.back(),
+      (cause: unknown) => setError(errorMessage(cause, t)),
+    );
+  };
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="radio"
-      accessibilityLabel={`${title}, ${description}`}
-      accessibilityState={{ checked: selected }}
-      onPress={onPress}
-      style={styles.level}
-      {...pressHandlers}
-    >
-      <View style={styles.levelText}>
-        <Text step="body" weight={700}>
-          {title}
-        </Text>
-        <Text step="subhead" tone="muted">
-          {description}
-        </Text>
+    <SheetBody testID="profile-notice-sheet">
+      <Header testID="profile-notice" title={t('profile.notice.row')} body={t('profile.notice.body')} />
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('profile.notice.row')} style={styles.options}>
+        {NOTICE_DISTANCES.map((distance) => (
+          <SheetRow key={distance} testID={`profile-notice-${distance}`} title={noticeText(distance, profile.country, t)} selected={profile.noticeDistanceKm === distance} trailing={<Mark on={profile.noticeDistanceKm === distance} />} onPress={() => choose(distance)} />
+        ))}
       </View>
-      {selected ? <Icon name="forward" size="sm" tone="radiant" /> : null}
-    </Pressable>
+      {error ? <SheetError testID="profile-notice-error" message={error} /> : null}
+    </SheetBody>
   );
 }
 
@@ -164,8 +168,8 @@ function LocationForm({ profile }: { profile: Profile }) {
   };
 
   return (
-    <FormLayout testID="profile-location-sheet" footer={<SaveButton testID="profile-location-save" loading={update.isPending} error={error} onPress={save} />}>
-      <SheetHeader testID="profile-location-title" closeTestID="profile-location-close" title={t('profile.location.title')} body={t('profile.location.body')} />
+    <FormLayout divider={false} testID="profile-location-sheet" footer={<SaveButton testID="profile-location-save" loading={update.isPending} error={error} onPress={save} />}>
+      <Header testID="profile-location" title={t('profile.location.title')} body={t('profile.location.body')} />
       <SelectField
         testID="profile-location-country"
         label={t('profile.location.country')}
@@ -221,25 +225,10 @@ function WithProfile({ children, testID }: { children: (profile: Profile) => Rea
   );
 }
 
-/** The sheet's title, an optional line under it, and «Cerrar». */
-function SheetHeader({ title, body, testID, closeTestID }: { title: string; body?: string; testID: string; closeTestID: string }) {
-  const { t } = useTranslation();
+/** The shared header, closing the sheet. */
+function Header({ title, body, testID }: { title: string; body?: string; testID: string }) {
   const router = useRouter();
-  return (
-    <View style={styles.header}>
-      <View style={styles.headerRow}>
-        <Text testID={testID} step="title3" family="display" heading style={styles.title}>
-          {title}
-        </Text>
-        <IconButton testID={closeTestID} icon="close" label={t('profile.close')} onPress={() => router.back()} />
-      </View>
-      {body ? (
-        <Text step="subhead" tone="muted">
-          {body}
-        </Text>
-      ) : null}
-    </View>
-  );
+  return <SheetHeader testID={testID} title={title} subtitle={body} onClose={() => router.back()} />;
 }
 
 function SaveButton({ testID, loading, error, onPress }: { testID: string; loading: boolean; error: string | null; onPress: () => void }) {
@@ -249,16 +238,6 @@ function SaveButton({ testID, loading, error, onPress }: { testID: string; loadi
       {error ? <SheetError testID={`${testID}-error`} message={error} /> : null}
       <Button testID={testID} block size="lg" label={t('profile.save')} loading={loading} onPress={onPress} />
     </>
-  );
-}
-
-function SheetError({ message, testID }: { message: string; testID: string }) {
-  return (
-    <View style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
-      <Text testID={testID} step="subhead" weight={500} tone="overdue">
-        {message}
-      </Text>
-    </View>
   );
 }
 
@@ -287,46 +266,10 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space[4],
     padding: theme.space[5],
   },
-  header: {
-    gap: theme.space[1],
-    paddingTop: theme.space[4],
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.space[3],
-  },
-  title: {
-    flex: 1,
-  },
-  levels: {
+  options: {
     gap: theme.space[2],
   },
-  level: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.space[3],
-    padding: theme.space[4],
-    borderRadius: theme.radius['2xl'],
-    borderCurve: 'continuous',
-    // The PWA's `ring-1`: an outline, so choosing never moves the layout.
-    outlineStyle: 'solid',
-    outlineWidth: theme.size.border.thin,
-    variants: {
-      selected: {
-        true: { backgroundColor: theme.colors.radiantSoft, outlineColor: theme.colors.radiant },
-        false: { backgroundColor: theme.colors.surface, outlineColor: theme.colors.line },
-      },
-      pressed: { true: {}, false: {} },
-    },
-    // Pressed, an option highlights its background, as a row does (it never scales).
-    compoundVariants: [{ selected: false, pressed: true, styles: { backgroundColor: theme.colors.surface2 } }],
-  },
-  levelText: {
-    flex: 1,
-    gap: theme.space[0.5],
-  },
-  error: {
-    marginBottom: theme.space[2],
+  mark: {
+    width: theme.size.icon.lg,
   },
 }));
