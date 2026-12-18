@@ -12,7 +12,7 @@ export const vehicleLookupResponse = z.object({
 
 /**
  * `vehicle-render`: starts or reuses the Model render. 202 `{ renderId }`, or
- * 200 `{ renderId: null, status: 'unavailable' }` when fal isn't set (the
+ * 200 `{ renderId: null, status: 'unavailable' }` when OpenAI isn't set (the
  * Vehicle keeps its silhouette).
  */
 export const vehicleRenderResponse = z.object({

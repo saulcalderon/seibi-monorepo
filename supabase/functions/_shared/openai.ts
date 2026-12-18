@@ -6,9 +6,13 @@ export type Source = { title: string; url: string }
 
 type JsonSchema = Record<string, unknown>
 
+type InputPart =
+  | { type: 'input_text'; text: string }
+  | { type: 'input_image'; image_url: string; detail: 'low' | 'high' | 'auto' }
+
 export type RespondOptions = {
   instructions: string
-  input: string | Array<{ role: 'user' | 'assistant'; content: string }>
+  input: string | Array<{ role: 'user' | 'assistant'; content: string | InputPart[] }>
   schemaName: string
   schema: JsonSchema
   webSearch?: boolean
